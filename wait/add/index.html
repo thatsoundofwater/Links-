@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ece8e3">
+<title>someone sent you a w@it</title>
+<meta property="og:title" content="someone sent you a w@it">
+<meta property="og:description" content="tap to add this countdown to w@it.">
+<style>
+  :root { --canvas:#ece8e3; --top:#f1ede8; --low:#dad6d2; --raised:#f9f7f4; --track:#e4dfda;
+          --ink:#1d1d1f; --soft:#86868b; --blue:#0066cc; --engraved:#dad5cf; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; min-height:100%; }
+  body { background:linear-gradient(180deg,var(--top) 0%,var(--canvas) 55%,var(--low) 100%) fixed;
+         color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",sans-serif;
+         -webkit-font-smoothing:antialiased; }
+  main { max-width:420px; margin:0 auto; padding:64px 24px 48px; min-height:100vh;
+         display:flex; flex-direction:column; }
+  .mark { display:flex; align-items:baseline; gap:8px; font-weight:600; font-size:30px; letter-spacing:-.9px; }
+  .mark .cant { color:var(--engraved); text-shadow:0 1px 0 #fff, 0 -.5px 0 rgba(0,0,0,.11); }
+  .mark .at { color:var(--blue); }
+  .lead { margin:28px 4px 14px; font-size:15px; color:var(--soft); }
+  .card { background:var(--raised); border-radius:24px; padding:20px 20px 18px;
+          box-shadow:0 14px 30px rgba(70,50,30,.08),0 1px 3px rgba(70,50,30,.05); }
+  .row { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+  .name { font-size:24px; font-weight:600; letter-spacing:-.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .left { font-size:15px; color:var(--soft); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .when { font-size:13px; color:var(--soft); margin-top:4px; }
+  .bar { height:8px; border-radius:4px; background:var(--track); margin:16px 0 0; overflow:hidden; position:relative; }
+  .bar i { position:absolute; top:0; bottom:0; width:38%; border-radius:4px; background:var(--blue);
+           animation:load 2.6s cubic-bezier(.45,0,.25,1) infinite; }
+  @keyframes load { 0% { left:-38%; } 100% { left:100%; } }
+  @media (prefers-reduced-motion: reduce) { .bar i { animation:none; left:0; width:12%; } }
+  .btn { display:block; text-align:center; text-decoration:none; font-weight:600; font-size:17px;
+         height:54px; line-height:54px; border-radius:27px; margin-top:28px;
+         background:var(--raised); color:var(--blue);
+         box-shadow:0 8px 14px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04); }
+  .btn:active { transform:scale(.97); }
+  .get { display:block; text-align:center; margin-top:16px; font-size:15px; color:var(--soft); text-decoration:none; }
+  .get b { color:var(--blue); font-weight:600; }
+  .note { margin-top:auto; padding-top:40px; text-align:center; font-size:12px; color:var(--soft); }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <div class="mark"><span class="cant">can't</span><span>w<span class="at">@</span>it</span></div>
+
+  <div id="ok" class="hidden">
+    <p class="lead">someone sent you a w@it.</p>
+    <div class="card">
+      <div class="row"><span class="name" id="name"></span><span class="left" id="left"></span></div>
+      <div class="when" id="when"></div>
+      <div class="bar"><i></i></div>
+    </div>
+    <a class="btn" id="open" href="#">add to w@it</a>
+    <a class="get" href="https://apps.apple.com/app/id6833760502">don't have w@it? <b>get it free</b></a>
+  </div>
+
+  <div id="bad" class="hidden">
+    <p class="lead">this link looks broken. ask for a new one.</p>
+    <a class="get" href="https://apps.apple.com/app/id6833760502">get <b>w@it</b> free on the App Store</a>
+  </div>
+
+  <p class="note">the countdown lives in the link itself. nothing is stored or sent anywhere.</p>
+</main>
+<script>
+(function () {
+  var raw = (location.hash || "").replace(/^#/, "");
+  var p = new URLSearchParams(raw);
+  var t = parseInt(p.get("t") || "", 10);
+  if (!raw || !t) { document.getElementById("bad").classList.remove("hidden"); return; }
+
+  var name = (p.get("n") || "something").slice(0, 40).toLowerCase();
+  var allDay = p.get("a") === "1";
+  var rule = p.get("r") || "never";
+  var end = new Date(t * 1000);
+
+  document.getElementById("name").textContent = name;   // textContent: never treated as HTML
+
+  function left() {
+    var ms = end - new Date();
+    if (ms <= 0) return "installed";
+    var d = Math.floor(ms / 86400000), h = Math.floor(ms % 86400000 / 3600000), m = Math.floor(ms % 3600000 / 60000);
+    if (d >= 2) return d + " days";
+    if (d === 1) return h ? "1 day " + h + (h === 1 ? " hr" : " hrs") : "1 day";
+    if (h >= 1) return h + (h === 1 ? " hr " : " hrs ") + m + " min";
+    return Math.max(m, 1) + " min";
+  }
+  function tick() { document.getElementById("left").textContent = left(); }
+  tick(); setInterval(tick, 30000);
+
+  var titles = { daily:"every day", weekdays:"weekdays", weekly:"every week", biweekly:"every 2 weeks",
+                 monthly:"every month", yearly:"every year" };
+  var opts = allDay ? { weekday:"short", month:"short", day:"numeric" }
+                    : { weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit" };
+  var when = end.toLocaleString(undefined, opts).toLowerCase();
+  document.getElementById("when").textContent = titles[rule] ? titles[rule] + " · " + when : when;
+
+  // Same details, handed to the app.
+  // encodeURIComponent (not URLSearchParams) so spaces stay %20, never "+".
+  var keep = ["n","t","a","r","k"].filter(function (k) { return p.get(k) !== null; })
+    .map(function (k) { return k + "=" + encodeURIComponent(p.get(k)); }).join("&");
+  document.getElementById("open").href = "cantwait://add?" + keep;
+
+  document.getElementById("ok").classList.remove("hidden");
+})();
+</script>
+</body>
+</html>
