@@ -156,7 +156,7 @@
 
   const MIST_PAL = ['214,166,118', '176,158,214', '122,178,186', '130,168,214', '222,186,104', '214,150,168', '150,186,150', '206,150,120', '120,150,214'];
   let mistI = 0;
-  const applyMist = () => { const m = $('#mist'); const L = MIST_PAL.length;
+  const applyMist = () => { const m = document.documentElement; const L = MIST_PAL.length;
     m.style.setProperty('--tint', 'rgb(' + MIST_PAL[mistI % L] + ')');
     m.style.setProperty('--tint2', 'rgb(' + MIST_PAL[(mistI + 3) % L] + ')');
     m.style.setProperty('--tint3', 'rgb(' + MIST_PAL[(mistI + 6) % L] + ')'); };
@@ -164,7 +164,7 @@
   if (!reduced.matches) setInterval(() => { if (document.hidden) return; mistI = (mistI + 1) % MIST_PAL.length; applyMist(); }, 6000);
   const TINTS = { 'r&b': '214,166,118', 'lo-fi': '176,158,214', 'piano soul': '122,178,186', pop: '130,168,214', gospel: '222,186,104', 'hip-hop': '150,150,170', soul: '206,150,120', afrobeats: '224,164,96', country: '196,160,118' };
   const setBeatVars = () => { hero.style.setProperty('--beat', (60 / cur().bpm).toFixed(3) + 's'); document.documentElement.style.setProperty('--beatg', (60 / cur().bpm).toFixed(3) + 's');
-    setMistAt(cur().tint || TINTS[cur().mood] || '130,168,214');
+    const bc = cur().tint || TINTS[cur().mood] || '130,168,214'; setMistAt(bc); document.documentElement.style.setProperty('--beatc', 'rgb(' + bc + ')');
     $$('.mist .b').forEach((b) => { const k = +b.dataset.k, i = +b.dataset.i, bs = 60 / cur().bpm; b.style.setProperty('--pulse', (bs * k).toFixed(3) + 's'); b.style.setProperty('--pdelay', (i * bs / 2).toFixed(3) + 's'); }); };
 
   const load = (i) => { P.idx = i; P.open = i; P.prog = 0; if (cur().file) { audio.src = cur().file; } setBeatVars(); renderPlayer(); };

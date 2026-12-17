@@ -485,3 +485,32 @@ body.playing:not(.reactive-audio) .pool{animation:poolpulse var(--beatg,.7s) eas
 .litsteps{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:18px;font-weight:600;letter-spacing:-.2px;color:var(--ink);margin-top:16px}
 .litsteps .lw{display:block}
 @media (prefers-reduced-motion:reduce){.pool{display:none}}
+
+/* ===== subtle color everywhere (one shared drifting palette) ===== */
+@property --beatc{syntax:'<color>';inherits:true;initial-value:rgb(214,166,118)}
+:root{transition:--tint 4.5s ease,--tint2 4.5s ease,--tint3 4.5s ease,--beatc 1.6s ease}
+/* 1. tinted pool light */
+.pool i.t{background:var(--tint);-webkit-mask:url(caustic.png) repeat 0 0/520px 520px;mask:url(caustic.png) repeat 0 0/520px 520px;opacity:.16;animation:caus1 46s linear infinite}
+/* 2. glow under the price cards */
+.tiers{position:relative}
+.tiers>*{position:relative;z-index:1}
+.tiers::before,.tiers::after{content:'';position:absolute;z-index:0;pointer-events:none;border-radius:50%;filter:blur(38px);opacity:.75;top:14%;bottom:-6%;width:44%}
+.tiers::before{left:3%;background:radial-gradient(closest-side,color-mix(in srgb,var(--tint) 55%,transparent),transparent)}
+.tiers::after{right:3%;background:radial-gradient(closest-side,color-mix(in srgb,var(--tint3) 55%,transparent),transparent)}
+@media (max-width:720px){.tiers::before,.tiers::after{left:6%;right:6%;width:auto;top:auto;bottom:auto;height:42%}.tiers::before{top:6%}.tiers::after{bottom:2%}}
+/* 3. phone screen wash */
+.lv::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 20% 10%,color-mix(in srgb,var(--tint2) 22%,transparent),transparent 60%),radial-gradient(ellipse at 85% 95%,color-mix(in srgb,var(--tint) 20%,transparent),transparent 60%)}
+/* 4. the playing row and the play bar fill with the beat's color */
+.rfill{background:color-mix(in srgb,var(--beatc) 13%,transparent)!important}
+.rfill .edge,.bwater .edge{background:color-mix(in srgb,var(--beatc) 13%,transparent)!important;-webkit-mask:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='48' viewBox='0 0 12 48'%3E%3Cpath d='M0 0 L6.00 0 L7.50 2 L8.60 4 L9.00 6 L8.60 8 L7.50 10 L6.00 12 L4.50 14 L3.40 16 L3.00 18 L3.40 20 L4.50 22 L6.00 24 L7.50 26 L8.60 28 L9.00 30 L8.60 32 L7.50 34 L6.00 36 L4.50 38 L3.40 40 L3.00 42 L3.40 44 L4.50 46 L6.00 48 L0 48 Z' fill='%23000'/%3E%3C/svg%3E") repeat-y 0 0/12px 48px;mask:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='48' viewBox='0 0 12 48'%3E%3Cpath d='M0 0 L6.00 0 L7.50 2 L8.60 4 L9.00 6 L8.60 8 L7.50 10 L6.00 12 L4.50 14 L3.40 16 L3.00 18 L3.40 20 L4.50 22 L6.00 24 L7.50 26 L8.60 28 L9.00 30 L8.60 32 L7.50 34 L6.00 36 L4.50 38 L3.40 40 L3.00 42 L3.40 44 L4.50 46 L6.00 48 L0 48 Z' fill='%23000'/%3E%3C/svg%3E") repeat-y 0 0/12px 48px;animation:edgemy 2.6s linear infinite;animation-play-state:paused}
+.playing .brow.cur .rfill .edge,.playing .bwater .edge{animation-play-state:running}
+@keyframes edgemy{from{-webkit-mask-position:0 0;mask-position:0 0}to{-webkit-mask-position:0 48px;mask-position:0 48px}}
+.bwater{background:color-mix(in srgb,var(--beatc) 16%,transparent)!important}
+.bwater .edge{background:color-mix(in srgb,var(--beatc) 16%,transparent)!important}
+/* 5. mist behind the footer wordmark */
+.foot-mark{position:relative;isolation:isolate}
+.foot-mark::before{content:'';position:absolute;z-index:-1;left:50%;top:50%;width:340px;height:130px;margin:-65px 0 0 -170px;border-radius:50%;filter:blur(26px);pointer-events:none;background:radial-gradient(ellipse at 35% 50%,color-mix(in srgb,var(--tint) 45%,transparent),transparent 60%),radial-gradient(ellipse at 68% 50%,color-mix(in srgb,var(--tint2) 40%,transparent),transparent 60%)}
+/* 6. thank-you screen mist */
+.thanks{background:radial-gradient(ellipse at 25% 30%,color-mix(in srgb,var(--tint) 26%,transparent),transparent 55%),radial-gradient(ellipse at 78% 62%,color-mix(in srgb,var(--tint2) 24%,transparent),transparent 55%),radial-gradient(ellipse at 50% 42%,#F6F3EF 0%,#ECE8E3 60%,#E2DDD7 100%)}
+/* price cards always finish appearing, even at the very bottom of a tall screen */
+@supports (animation-timeline: view()){@media (prefers-reduced-motion:no-preference){.tier.rv,.tier.rv2{animation-range:entry 0% entry 85%}}}
