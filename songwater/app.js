@@ -51,7 +51,7 @@
         <span class="len">${esc(b.len)}</span>
       </button>
       <div class="bline"><i></i></div>
-      <div class="rfill" aria-hidden="true"><span class="edge"></span></div>
+      <div class="rfill" aria-hidden="true"><span class="edge"><i></i></span></div>
       <a href="#orderPanel" class="use-in">use this beat ›</a>
       <div class="panel"><div><div class="bpanel-inner">
         <a href="#orderPanel" class="pill use">use this beat for my song ›</a>
