@@ -117,7 +117,8 @@
         line += ' · beat: ' + beat;
       }
       $('#chosenLine').textContent = line;
-      $('#attach').classList.toggle('on', s.id === 'beat');
+      $('#attach').classList.add('on');
+      $('#attNote').textContent = s.id === 'beat' ? 'a hum, a voice memo, a melody you can’t get out of your head. i’ll play it back with real instruments.' : 'a hum, a melody, a voice memo of how it should go. i’ll build the song around it.';
       $('#checkoutBtn').textContent = 'continue to checkout · ' + s.price;
     }
   };
@@ -352,10 +353,10 @@
     if (!/^\S+@\S+\.\S+$/.test(f.email.value)) { f.email.focus(); toast('add the email the song goes to'); return; }
     hap();
     const s = C.songs.find((x) => x.id === order.tier);
-    const data = { song: s.id, price: s.price, mood: order.mood, attachments: s.id === 'beat' ? atts.map((a) => a.name) : [], for: f.for.value, occasion: f.occasion.value, story: f.story.value, email: f.email.value,
+    const data = { song: s.id, price: s.price, mood: order.mood, attachments: atts.map((a) => a.name), for: f.for.value, occasion: f.occasion.value, story: f.story.value, email: f.email.value,
       beat: order.used === 'desc' ? { describe: desc, notes: $('#descText').value } : (typeof order.used === 'number' ? C.beats[order.used].name : null) };
     const cb = $('#checkoutBtn'); cb.classList.add('filling');
-    await Promise.all([send('order', data, s.id === 'beat' ? atts : []), new Promise((r) => setTimeout(r, reduced.matches ? 0 : 950))]);
+    await Promise.all([send('order', data, atts), new Promise((r) => setTimeout(r, reduced.matches ? 0 : 950))]);
     setTimeout(() => cb.classList.remove('filling'), 1600);
     const link = C.checkout[s.id];
     if (link) location.href = link + (link.includes('?') ? '&' : '?') + 'prefilled_email=' + encodeURIComponent(f.email.value);
