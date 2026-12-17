@@ -51,6 +51,7 @@
         <span class="len">${esc(b.len)}</span>
       </button>
       <div class="bline"><i></i></div>
+      <div class="rfill" aria-hidden="true"><span class="edge"></span></div>
       <div class="panel"><div><div class="bpanel-inner">
         <a href="#orderPanel" class="pill use">use this beat for my song ›</a>
         <span class="small" style="font-size:13px">full song · $149</span>
@@ -192,7 +193,7 @@
     const pct = (P.prog * 100).toFixed(2);
     $('#blueLine').style.clipPath = `inset(-60px ${(100 - pct).toFixed(2)}% -60px 0)`;
     $('#barFill').style.width = pct + '%';
-    rows.forEach((r, i) => { $('.bline i', r).style.width = (i === P.idx ? pct : 0) + '%'; });
+    rows.forEach((r, i) => { $('.bline i', r).style.width = (i === P.idx ? pct : 0) + '%'; $('.rfill', r).style.width = (i === P.idx ? pct : 0) + '%'; });
     $('#seek').value = Math.round(P.prog * 1000);
     const t = fmt(P.prog * dur()) + ' / ' + cur().len;
     $('#caption').textContent = P.scrub ? t : (P.playing ? 'now playing · ' + cur().name + ' · drag the line to skim' : 'tap the line to play my beats');
@@ -331,7 +332,9 @@
     const s = C.songs.find((x) => x.id === order.tier);
     const data = { song: s.id, price: s.price, mood: order.mood, for: f.for.value, occasion: f.occasion.value, story: f.story.value, email: f.email.value,
       beat: order.used === 'desc' ? { describe: desc, notes: $('#descText').value } : (typeof order.used === 'number' ? C.beats[order.used].name : null) };
-    await send('order', data);
+    const cb = $('#checkoutBtn'); cb.classList.add('filling');
+    await Promise.all([send('order', data), new Promise((r) => setTimeout(r, reduced.matches ? 0 : 950))]);
+    setTimeout(() => cb.classList.remove('filling'), 1600);
     const link = C.checkout[s.id];
     if (link) location.href = link + (link.includes('?') ? '&' : '?') + 'prefilled_email=' + encodeURIComponent(f.email.value);
     else toast('checkout opens soon · thank you');
@@ -460,6 +463,16 @@
     d.style.setProperty('--ds', (Math.hypot(r.width, r.height) / 6).toFixed(1));
     el.appendChild(d); setTimeout(() => d.remove(), 950);
   }, { passive: true });
+
+  /* ---------- price cards float like they're resting on water ---------- */
+  if (!reduced.matches) {
+    const tiers = $$('.tier'); const t0 = performance.now();
+    const bob = (now) => { const t = (now - t0) / 1000;
+      tiers.forEach((el, i) => { if (el.matches(':hover')) { el.style.translate = '0 -2px'; return; }
+        el.style.translate = `0 ${(Math.sin(t * 0.9 + i * 2.1) * 2.6).toFixed(2)}px`; el.style.rotate = `${(Math.sin(t * 0.7 + i * 1.3) * 0.25).toFixed(3)}deg`; });
+      requestAnimationFrame(bob); };
+    requestAnimationFrame(bob);
+  }
 
   renderOrder();
 })();
