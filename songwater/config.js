@@ -18,7 +18,7 @@ window.SONGWATER = {
   ],
 
   // Stripe Payment Links (Stripe dashboard → Payment Links). Empty = "checkout coming soon".
-  checkout: { beat: '', song: '' },
+  checkout: { beat: 'https://buy.stripe.com/6oU5kwbokfqpbfsdO9dfG02', song: 'https://buy.stripe.com/bJe8wI0JGfqpgzM25rdfG01' },
 
   // Where order details + contact messages are sent (e.g. a Supabase edge function URL). Empty = not sent.
   formEndpoint: 'https://dhwhclnebodoespzzwok.supabase.co/functions/v1/songwater-order'
