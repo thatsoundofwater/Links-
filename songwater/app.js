@@ -114,7 +114,7 @@
 
   /* ---------- order state ---------- */
   const order = { tier: null, used: null, mood: 'cry', rush: '', voice: 'female', genre: '', era: 'today', lyrics: 'clean' };
-  const OPTS = { voice: ['female', 'male', 'duet'], genre: ['r&b', 'pop', 'hip-hop', 'gospel', 'soul', 'country', 'acoustic', 'afrobeats'], era: ['today', '90s', '80s', '70s'], lyrics: ['clean', 'explicit'] };
+  const OPTS = { voice: ['female', 'male', 'duet'], genre: ['r&b', 'pop', 'hip-hop', 'gospel', 'soul', 'country', 'acoustic', 'lo-fi'], era: ['today', '90s', '80s', '70s'], lyrics: ['clean', 'explicit'] };
   $$('.optchips').forEach((box) => {
     const k = box.dataset.k;
     box.innerHTML = OPTS[k].map((v) => `<button type="button" class="chip" role="radio" data-v="${v}" aria-checked="${order[k] === v}">${v}</button>`).join('');
