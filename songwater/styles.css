@@ -635,3 +635,11 @@ input,textarea{caret-color:var(--blue)}
 @media (prefers-reduced-motion:reduce){.tier .tp{background-position:0 100%;animation:none!important}.thanks .wordmark .at::before,.thanks .wordmark .at::after{animation:none!important}}
 
 .hero h1 .l1{text-wrap:balance}
+
+/* play bar → just the flame. hidden at the top (the wave line is the player there) */
+.dock .dock-row{transition:max-width .65s var(--ease),opacity .6s var(--ease),transform .6s var(--ease)}
+.dock.away .dock-row{opacity:0;transform:translateY(16px) scale(.92)}
+.dock.away,.dock.away *{pointer-events:none!important}
+.dock.mini:not(.docked) .bar{outline:none}
+.dock.mini:not(.docked) .bar:focus-visible{box-shadow:0 0 0 3px rgba(0,102,204,.3)}
+body:not(.playing) .dock.mini:not(.docked) .bar-flame{opacity:.42;filter:saturate(.35)}

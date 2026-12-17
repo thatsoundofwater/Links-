@@ -272,10 +272,15 @@
     const dx = a.right - b.right;
     if (Math.abs(dx) > 1 && bar.animate && !reduced.matches) bar.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], { duration: 650, easing: 'cubic-bezier(0.22,1,0.36,1)' });
   };
-  const setMini = (on) => { if (dock.classList.contains('mini') === on) return; hap(); flip(() => dock.classList.toggle('mini', on)); bar.setAttribute('aria-label', on ? 'open the player' : ''); };
+  const setMini = (on) => { if (dock.classList.contains('mini') === on) return; hap(); flip(() => dock.classList.toggle('mini', on)); bar.setAttribute('aria-label', on ? 'play or pause the music. hold to open the player' : ''); };
+  // the full bar only stays out while it's being used, then tucks back into the flame
+  let tuckT; const scheduleTuck = () => { clearTimeout(tuckT); tuckT = setTimeout(() => { if (bd || dock.classList.contains('docked') || bar.matches(':hover')) return scheduleTuck(); setMini(true); }, 5000); };
+  bar.addEventListener('pointerleave', () => { if (!dock.classList.contains('mini')) scheduleTuck(); });
+  bar.addEventListener('keydown', (e) => { if (isMini() && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); hap(); P.playing ? pause() : play(); } });
   const isMini = () => dock.classList.contains('mini') && !dock.classList.contains('docked');
   bar.addEventListener('pointerdown', (e) => {
-    if (isMini()) { bd = { mini: true }; return; }
+    clearTimeout(tuckT);
+    if (isMini()) { bd = { mini: true, held: false }; clearTimeout(holdT); holdT = setTimeout(() => { if (bd && bd.mini) { bd.held = true; setMini(false); scheduleTuck(); } }, 420); return; }
     if (e.target.closest('button, a')) return; const r = bar.getBoundingClientRect(); bd = { r, on: false, x: e.clientX, t: performance.now() };
     try { bar.setPointerCapture(e.pointerId); } catch (_) {}
     clearTimeout(holdT); holdT = setTimeout(() => { if (!bd) return; bd.on = true; bar.classList.add('scrubbing'); hap(); paint(); }, 240);
@@ -283,8 +288,8 @@
   bar.addEventListener('pointermove', (e) => { if (bd && bd.on) seekTo((e.clientX - bd.r.left - 26) / (bd.r.width - 52)); });
   const barUp = (e) => {
     clearTimeout(holdT);
-    if (bd && bd.mini) { if (e.type === 'pointerup') setMini(false); bd = null; return; }
-    if (bd && bd.on) { bar.classList.remove('scrubbing'); paint(); }
+    if (bd && bd.mini) { if (e.type === 'pointerup' && !bd.held) { hap(); P.playing ? pause() : play(); } bd = null; return; }
+    if (bd && bd.on) { bar.classList.remove('scrubbing'); paint(); scheduleTuck(); }
     else if (bd && e.type === 'pointerup' && performance.now() - bd.t < 240 && Math.abs(e.clientX - bd.x) < 8) setMini(true);
     bd = null;
   };
@@ -300,7 +305,9 @@
 
   /* ---------- dock ---------- */
   const dock = $('#dock');
-  const onScroll = () => { const d = document.documentElement; const atBottom = innerHeight + scrollY >= d.scrollHeight - 36; if (dock.classList.contains('docked') !== atBottom) { if (dock.classList.contains('mini')) flip(() => dock.classList.toggle('docked', atBottom)); else dock.classList.toggle('docked', atBottom); } $$('.circle').forEach((c) => (c.tabIndex = atBottom ? 0 : -1)); };
+  const heroEl = $('.hero');
+  const onScroll = () => { const d = document.documentElement; const atBottom = innerHeight + scrollY >= d.scrollHeight - 36;
+    const away = !atBottom && heroEl && scrollY < heroEl.offsetHeight * 0.55; dock.classList.toggle('away', !!away); if (dock.classList.contains('docked') !== atBottom) { if (dock.classList.contains('mini')) flip(() => dock.classList.toggle('docked', atBottom)); else dock.classList.toggle('docked', atBottom); } $$('.circle').forEach((c) => (c.tabIndex = atBottom ? 0 : -1)); };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   $('#toTop').addEventListener('click', () => { hap(); scrollTo({ top: 0, behavior: reduced.matches ? 'auto' : 'smooth' }); });
   // "songs" (footer) and the music-note circle start an order: open the full song form and glide to it
