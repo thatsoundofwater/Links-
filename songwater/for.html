@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>a song for you · songw@ter</title>
+<meta name="description" content="someone made you a song. tap to play.">
+<meta property="og:title" content="a song for you">
+<meta property="og:description" content="someone made you a song. tap to play.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://songwater.studio/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://songwater.studio/og.png">
+<meta name="theme-color" content="#F1EDE8">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css?v=12171305">
+<style>
+  html,body{height:100%}
+  body{min-height:100svh;display:flex;flex-direction:column;overflow-x:hidden}
+  .g-top{display:flex;justify-content:center;padding:calc(22px + env(safe-area-inset-top)) 24px 0;position:relative;z-index:2}
+  .g-top .wordmark{font-size:20px;color:var(--ink)}
+  .g{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:24px 24px calc(28px + env(safe-area-inset-bottom));position:relative;z-index:2;text-align:center}
+  .g-for{font-size:15px;color:var(--grey);letter-spacing:.01em;opacity:0;transform:translateY(8px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+  .g-name{margin:6px 0 0;font-size:clamp(52px,15vw,112px);line-height:1;font-weight:650;letter-spacing:-.045em;color:var(--blue);text-shadow:0 0 34px rgba(0,102,204,.22);opacity:0;filter:blur(8px);transform:translateY(10px);transition:opacity 1.3s var(--ease) .25s,filter 1.3s var(--ease) .25s,transform 1.3s var(--ease) .25s;word-break:break-word;max-width:14ch}
+  .g-from{margin-top:12px;font-size:15px;color:var(--grey2);opacity:0;transition:opacity 1s ease .8s}
+  .in .g-for,.in .g-name,.in .g-from{opacity:1;filter:none;transform:none}
+  .g-stage{margin-top:40px;position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;opacity:0;transform:translateY(12px);transition:opacity 1s var(--ease) 1.1s,transform 1s var(--ease) 1.1s}
+  .in .g-stage{opacity:1;transform:none}
+  .g-play{position:relative;width:96px;height:96px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(251,250,248,.5));-webkit-backdrop-filter:blur(18px) saturate(2);backdrop-filter:blur(18px) saturate(2);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 1px 2px rgba(70,50,30,.06),0 14px 36px rgba(70,50,30,.16);transition:scale .5s cubic-bezier(.34,1.56,.64,1)}
+  .g-play:active{scale:.95}
+  .g-play svg{margin-left:4px}
+  .g-play::before,.g-play::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(0,102,204,.35);animation:gring 3.2s cubic-bezier(.2,.6,.3,1) infinite;pointer-events:none}
+  .g-play::after{animation-delay:1.6s}
+  @keyframes gring{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.9);opacity:0}}
+  .g-tap{font-size:13px;color:var(--grey2);letter-spacing:.02em}
+  .g-frame{display:none;position:relative;width:min(340px,78vw);aspect-ratio:9/16;max-height:66svh;border-radius:30px;overflow:hidden;background:#111;box-shadow:0 1px 2px rgba(0,0,0,.08),0 24px 60px rgba(40,25,10,.28);opacity:0;transform:scale(.94);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+  .g-frame video{width:100%;height:100%;object-fit:cover;display:block}
+  .g-frame.on{opacity:1;transform:none}
+  .g-audio{display:none;width:min(420px,84vw);flex-direction:column;align-items:center;gap:14px}
+  .g-line{position:relative;width:100%;height:3px;border-radius:3px;background:rgba(70,50,30,.1);overflow:hidden}
+  .g-line i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;background:var(--blue);transition:width .25s linear}
+  .g-ctl{display:flex;gap:10px;align-items:center;justify-content:center}
+  .g-msg{max-width:30ch;margin:28px auto 0;font-size:17px;line-height:1.5;color:#3A3A3C;opacity:0;transition:opacity 1.2s ease}
+  .g-msg.on{opacity:1}
+  .g-end{margin-top:26px;display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;pointer-events:none;transition:opacity 1s ease}
+  .g-end.on{opacity:1;pointer-events:auto}
+  .g-make{font-size:15px;font-weight:600}
+  .g-none{display:none;flex-direction:column;align-items:center;gap:14px}
+  .g-none h1{font-size:clamp(34px,8vw,52px);letter-spacing:-.04em;font-weight:650}
+  .g-none p{color:var(--grey);margin:0}
+  .missing .g-none{display:flex}
+  .missing .g-for,.missing .g-name,.missing .g-from,.missing .g-stage{display:none}
+  @media (prefers-reduced-motion:reduce){.g-play::before,.g-play::after{animation:none;opacity:0}}
+</style>
+</head>
+<body>
+<div class="pool" aria-hidden="true"><i></i><i></i><i class="t"></i></div>
+<header class="g-top"><a href="/" class="wordmark small" aria-label="songw@ter home">songw<span class="at">@</span>ter</a></header>
+<main class="g" id="g">
+  <div class="g-for">a song for</div>
+  <h1 class="g-name" id="gName">&nbsp;</h1>
+  <div class="g-from" id="gFrom"></div>
+
+  <div class="g-stage" id="gStage">
+    <button type="button" class="g-play" id="gPlay" aria-label="play your song">
+      <svg width="28" height="28" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 3.2 L15 9 L5 14.8 Z" fill="#0066CC" stroke="#0066CC" stroke-width="1.4" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="g-tap" id="gTap">tap to play</div>
+    <div class="g-frame" id="gFrame"><video id="gVideo" playsinline preload="metadata"></video></div>
+    <div class="g-audio" id="gAudio"><div class="g-line"><i id="gProg"></i></div><audio id="gAud" preload="metadata"></audio></div>
+  </div>
+
+  <p class="g-msg" id="gMsg"></p>
+  <div class="g-end" id="gEnd">
+    <button type="button" class="pill" id="gAgain">play it again</button>
+    <a class="g-make" href="/">make a song for someone ›</a>
+  </div>
+
+  <div class="g-none">
+    <h1>this song isn't here yet.</h1>
+    <p>check the link, or make one of your own.</p>
+    <a class="pill" href="/">go to songw@ter</a>
+  </div>
+</main>
+<script>
+(() => {
+  const SB = 'https://dhwhclnebodoespzzwok.supabase.co';
+  const KEY = 'sb_publishable_03SqQe2fqvN9Jcvp0tJI3w_JnC9uraq';
+  const $ = (s) => document.querySelector(s);
+  const g = $('#g');
+  const hap = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (_) {} };
+  const parts = location.pathname.split('/').filter(Boolean);
+  const slug = ((parts[0] === 'for' && parts[1]) || new URLSearchParams(location.search).get('s') || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+  const missing = () => { g.classList.add('missing'); document.title = 'songw@ter'; };
+  if (!slug) { missing(); return; }
+
+  fetch(`${SB}/rest/v1/songwater_gifts?slug=eq.${encodeURIComponent(slug)}&select=for_name,from_name,message,media_url,media_type`, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } })
+    .then((r) => (r.ok ? r.json() : []))
+    .then((rows) => {
+      const s = rows && rows[0];
+      if (!s) return missing();
+      $('#gName').textContent = s.for_name.toLowerCase();
+      document.title = 'a song for ' + s.for_name.toLowerCase() + ' · songw@ter';
+      if (s.from_name) $('#gFrom').textContent = 'from ' + s.from_name.toLowerCase();
+      if (s.message) $('#gMsg').textContent = s.message;
+      requestAnimationFrame(() => requestAnimationFrame(() => g.classList.add('in')));
+
+      const isVideo = s.media_type === 'video';
+      const media = isVideo ? $('#gVideo') : $('#gAud');
+      media.src = s.media_url;
+      const end = () => { $('#gEnd').classList.add('on'); if (s.message) $('#gMsg').classList.add('on'); };
+      const start = () => {
+        hap();
+        $('#gPlay').style.display = 'none'; $('#gTap').style.display = 'none';
+        if (isVideo) { const f = $('#gFrame'); f.style.display = 'block'; requestAnimationFrame(() => f.classList.add('on')); }
+        else $('#gAudio').style.display = 'flex';
+        // ease the volume in, never a hard start
+        media.volume = 0; media.play().catch(() => {});
+        const t0 = performance.now(); const up = (t) => { const k = Math.min(1, (t - t0) / 900); media.volume = k; if (k < 1) requestAnimationFrame(up); }; requestAnimationFrame(up);
+      };
+      $('#gPlay').addEventListener('click', start);
+      media.addEventListener('ended', end);
+      media.addEventListener('timeupdate', () => { if (!isVideo && media.duration) $('#gProg').style.width = (media.currentTime / media.duration * 100) + '%'; });
+      if (isVideo) media.addEventListener('click', () => { hap(); media.paused ? media.play() : media.pause(); });
+      $('#gAgain').addEventListener('click', () => { hap(); $('#gEnd').classList.remove('on'); media.currentTime = 0; media.volume = 1; media.play().catch(() => {}); });
+    })
+    .catch(missing);
+})();
+</script>
+</body>
+</html>

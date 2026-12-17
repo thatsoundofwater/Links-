@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://songwater.studio/og.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=12171257">
+<link rel="stylesheet" href="styles.css?v=12171305">
 </head>
 <body>
 <div class="pool" id="pool" aria-hidden="true"><i></i><i></i><i class="t"></i><b class="lamp"></b></div>
@@ -129,15 +129,24 @@
             <div class="att-list" id="attList"></div>
             <div class="att-note" id="attNote">a hum, a voice memo, a melody you can't get out of your head. i'll play it back with real instruments.</div>
           </div>
+          <div class="rush" id="rush" hidden>
+            <div class="rush-l">when do you need it?</div>
+            <div class="rush-chips" id="rushChips" role="radiogroup" aria-label="delivery speed"></div>
+          </div>
           <label>your email<input name="email" type="email" placeholder="where the song gets sent" required></label>
           <button type="submit" class="pill big" id="checkoutBtn">continue to checkout</button>
-          <div class="fine">secure checkout · delivered in 5–7 days</div>
+          <div class="fine" id="fineLine">secure checkout · delivered in 5–7 days</div>
         <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp"></form>
       </div>
     </div>
 
     <p class="disclose">every beat, word and note is made by me. full-song vocals are sung by an AI voice.</p>
   </section>
+  <section class="faq wrap" id="faq" aria-labelledby="faqH">
+    <h2 id="faqH">questions.</h2>
+    <div class="qas"><details class="qa"><summary><span>how many changes can i ask for?</span><i aria-hidden="true"></i></summary><div class="ans"><p>two free revisions on every order: a word, a line, the mix, a section. a whole new direction counts as a new order.</p></div></details><details class="qa"><summary><span>what if i change my mind?</span><i aria-hidden="true"></i></summary><div class="ans"><p>full refund any time before i start. once i've started writing, it's yours, and your two revisions still count.</p></div></details><details class="qa"><summary><span>can i post it?</span><i aria-hidden="true"></i></summary><div class="ans"><p>post it, play it, share it anywhere. personal use and small businesses (your shop, your page, your event) are included.</p></div></details><details class="qa"><summary><span>i'm a big brand. can i use it in ads?</span><i aria-hidden="true"></i></summary><div class="ans"><p>paid ads, tv, radio and national campaigns need a commercial license. reach out first and we'll work out a fee or a share.</p></div></details><details class="qa"><summary><span>how fast do i get it?</span><i aria-hidden="true"></i></summary><div class="ans"><p>5–7 days. need it sooner? rush it: 48 hours for +$30, or 24 hours for +$50.</p></div></details><details class="qa"><summary><span>is the singer real?</span><i aria-hidden="true"></i></summary><div class="ans"><p>every beat, word and note is made by me. vocals on full songs are sung by an AI voice.</p></div></details><details class="qa"><summary><span>how do they get it?</span><i aria-hidden="true"></i></summary><div class="ans"><p>it comes to your email, plus its own gift page to send: tap, and the song plays with its lyric video.</p></div></details></div>
+  </section>
+
 
   <footer>
     <div class="foot-mark">
@@ -218,7 +227,7 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="config.js?v=12171257"></script>
-<script src="app.js?v=12171257"></script>
+<script src="config.js?v=12171305"></script>
+<script src="app.js?v=12171305"></script>
 </body>
 </html>

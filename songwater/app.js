@@ -100,7 +100,11 @@
     </button>`).join('');
 
   /* ---------- order state ---------- */
-  const order = { tier: null, used: null, mood: 'cry' };
+  const order = { tier: null, used: null, mood: 'cry', rush: '' };
+  const RUSH = C.rush || [{ id: '', label: '5–7 days', add: 0 }];
+  const rushLink = (tier, r) => (C.checkout || {})[tier + '_' + r] || '';
+  const forceRush = /[?&]rush=1/.test(location.search);
+  const priceOf = (s) => { const base = parseInt(String(s.price).replace(/\D/g, ''), 10) || 0; const r = RUSH.find((x) => x.id === order.rush) || RUSH[0]; return '$' + (base + (r.add || 0)); };
   const panel = $('#orderPanel');
   const renderOrder = () => {
     $$('.tier').forEach((t) => {
@@ -119,10 +123,17 @@
       $('#chosenLine').textContent = line;
       $('#attach').classList.add('on');
       $('#attNote').textContent = s.id === 'beat' ? 'a hum, a voice memo, a melody you can’t get out of your head. i’ll play it back with real instruments.' : 'a hum, a melody, a voice memo of how it should go. i’ll build the song around it.';
-      $('#checkoutBtn').textContent = 'continue to checkout · ' + s.price;
+      const canRush = forceRush || RUSH.slice(1).some((r) => rushLink(s.id, r.id));
+      $('#rush').hidden = !canRush; if (!canRush) order.rush = '';
+      if (canRush) $('#rushChips').innerHTML = RUSH.filter((r) => !r.id || forceRush || rushLink(s.id, r.id)).map((r) => `<button type="button" class="chip" role="radio" aria-checked="${r.id === order.rush}" data-r="${r.id}">${r.short || r.label}${r.add ? ` <span class="plus">+$${r.add}</span>` : ''}</button>`).join('');
+      const rr = RUSH.find((x) => x.id === order.rush) || RUSH[0];
+      $('#fineLine').textContent = 'secure checkout · delivered in ' + rr.label;
+      $('#chosenLine').textContent = line.replace(s.price, priceOf(s)) + (order.rush ? ' · rush ' + rr.label : '');
+      $('#checkoutBtn').textContent = 'continue to checkout · ' + priceOf(s);
     }
   };
   $$('.tier').forEach((t) => t.addEventListener('click', () => { hap(); order.tier = order.tier === t.dataset.id ? null : t.dataset.id; renderOrder(); }));
+  $('#rushChips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; hap(); order.rush = b.dataset.r; renderOrder(); });
   const seg = $('.seg');
   $$('.seg button').forEach((b) => b.addEventListener('click', () => {
     hap(); order.mood = b.dataset.mood; seg.dataset.mood = order.mood;
@@ -362,14 +373,15 @@
     if (!/^\S+@\S+\.\S+$/.test(f.email.value)) { f.email.focus(); toast('add the email the song goes to'); return; }
     hap();
     const s = C.songs.find((x) => x.id === order.tier);
-    const data = { song: s.id, price: s.price, mood: order.mood, attachments: atts.map((a) => a.name), for: f.for.value, occasion: f.occasion.value, story: f.story.value, email: f.email.value,
+    const rr = RUSH.find((x) => x.id === order.rush) || RUSH[0];
+    const data = { song: s.id, price: priceOf(s) + (order.rush ? ' · rush ' + rr.label : ''), mood: order.mood, attachments: atts.map((a) => a.name), for: f.for.value, occasion: f.occasion.value, story: f.story.value, email: f.email.value,
       beat: order.used === 'desc' ? { describe: desc, notes: $('#descText').value } : (typeof order.used === 'number' ? C.beats[order.used].name : null) };
     const cb = $('#checkoutBtn'); cb.classList.add('filling');
     data.website = f.website ? f.website.value : '';
     const [saved] = await Promise.all([send('order', data, atts), new Promise((r) => setTimeout(r, reduced.matches ? 0 : 950))]);
     if (!saved) { cb.classList.remove('filling'); toast('couldn’t send that. check your connection and try again'); return; }
     setTimeout(() => cb.classList.remove('filling'), 1600);
-    const link = C.checkout[s.id];
+    const link = order.rush ? rushLink(s.id, order.rush) : C.checkout[s.id];
     if (link) location.href = link + (link.includes('?') ? '&' : '?') + 'prefilled_email=' + encodeURIComponent(f.email.value) + '&client_reference_id=' + encodeURIComponent(saved.id);
     else toast('got it · checkout opens soon');
   });
