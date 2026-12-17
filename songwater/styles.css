@@ -760,3 +760,8 @@ body:not(.playing) .bar-flame svg{transform:scale(.68) translateY(8%);opacity:.6
 /* questions sheet */
 .qsheet .sheet-title{margin-bottom:14px}
 .qsheet .qas{margin:0 -10px}
+/* questions: a small grey chevron that turns down when open (replaces the big blue plus) */
+.qa summary i{flex:0 0 8px;width:8px;height:8px;margin-right:4px}
+.qa summary i::before{display:none}
+.qa summary i::after{content:"";position:absolute;inset:0;height:auto;margin:0;background:none;border-radius:1px;border-right:1.5px solid #AEAEB2;border-bottom:1.5px solid #AEAEB2;transform:rotate(-45deg)!important;transition:transform .45s cubic-bezier(.22,1,.36,1),border-color .3s ease}
+.qa.is-open summary i::after{transform:rotate(45deg) translate(-2px,-2px)!important;border-color:var(--blue)}
