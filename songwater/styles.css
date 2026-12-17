@@ -742,3 +742,8 @@ body:not(.playing) .bar-flame svg{transform:scale(.68) translateY(8%);opacity:.6
 .rush{gap:8px}
 .rush-chips{flex-wrap:nowrap}
 .rush-chips .chip{padding:0 13px;white-space:nowrap}
+
+/* valentine's season */
+.val-note{font-size:14px;color:var(--grey);letter-spacing:.01em}
+.val-note span{color:var(--blue);margin-right:2px}
+.hero-row{gap:10px 18px}

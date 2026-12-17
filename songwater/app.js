@@ -10,6 +10,19 @@
   const toTopNow = () => window.scrollTo(0, 0);
   toTopNow(); addEventListener('load', toTopNow); addEventListener('pageshow', (e) => { if (e.persisted) toTopNow(); });
   const body = document.body;
+  // valentine's season: switches itself on jan 20 – feb 14 (preview any time with ?season=valentine)
+  const VAL = (() => { if (/[?&]season=valentine/.test(location.search)) return true; const d = new Date(), m = d.getMonth(), day = d.getDate(); return (m === 0 && day >= 20) || (m === 1 && day <= 14); })();
+  if (VAL) {
+    body.classList.add('val');
+    const l1 = $('.hero .l1'); if (l1) l1.textContent = "a valentine they'll actually keep.";
+    const rot = $('#rot'); if (rot) rot.innerHTML = ['partner.', 'crush.', 'wife.', 'husband.', 'other half.'].map((w, i) => `<span${i ? '' : ' class="on"'}>${w}</span>`).join('');
+    const vh = $('.hero .vh'); if (vh) vh.textContent = 'your partner, your crush, your wife, your husband, your other half.';
+    const occ = $('#orderForm select[name="occasion"]'); if (occ) { const o = document.createElement('option'); o.textContent = "valentine's day"; occ.prepend(o); occ.value = "valentine's day"; }
+    const now = new Date(); const late = (now.getMonth() === 1 && now.getDate() > 7) && !/[?&]season=valentine/.test(location.search);
+    const hasRush = C.checkout && Object.keys(C.checkout).some((k) => /_(24|48)$/.test(k) && C.checkout[k]);
+    const note = late ? (hasRush ? 'still time · rush it in 24 or 48 hours' : '') : "order by feb 7 for valentine's";
+    const row = $('.hero-row'); if (row && note) row.insertAdjacentHTML('beforeend', `<span class="val-note"><span aria-hidden="true">♡</span> ${note}</span>`);
+  }
   const hero = $('.hero');
   const hap = () => { try { navigator.vibrate && navigator.vibrate(6); } catch (_) {} };
   const toSec = (t) => { const [m, s] = t.split(':').map(Number); return m * 60 + s; };
@@ -90,7 +103,7 @@
     <g class="f2"><path d="${fw(10, 5, 24)}" fill="none" stroke="#1D1D1F" stroke-opacity=".26" stroke-width="1.2" vector-effect="non-scaling-stroke"/></g>
     <g class="f1"><path d="${fw(6, 12, 24)}" fill="none" stroke="#1D1D1F" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/></g>
   </svg></div>`;
-  const lyr = ['happy', 'birthday', 'ava,', 'this', "one's", 'only', 'yours.'].map((w, i) => `<span class="${w.startsWith('ava') ? 'name tname' : ''}" style="--dl:${(i * 0.38).toFixed(2)}s">${w} </span>`).join('');
+  const lyr = ['happy', VAL ? "valentine's" : 'birthday', 'ava,', 'this', "one's", 'only', 'yours.'].map((w, i) => `<span class="${w.startsWith('ava') ? 'name tname' : ''}" style="--dl:${(i * 0.38).toFixed(2)}s">${w} </span>`).join('');
   $('#tiers').innerHTML = C.songs.map((s, i) => `
     <button type="button" class="tier ${i ? 'rv2' : 'rv'}" data-id="${s.id}" aria-expanded="false">
       <div class="prev" aria-hidden="true">${s.id === 'beat' ? flowSvg : `<div class="lyr">${lyr}</div>`}</div>
