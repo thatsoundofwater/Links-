@@ -302,5 +302,18 @@
     f.hidden = true; $('#sent').hidden = false; f.reset();
   });
 
+  // headline: rotate the last word (business → film → show → commercial)
+  const rotWords = $$('#rot > span');
+  if (rotWords.length && !reduced.matches) {
+    let ri = 0;
+    setTimeout(() => setInterval(() => {
+      if (document.hidden) return;
+      const prev = rotWords[ri]; ri = (ri + 1) % rotWords.length; const nxt = rotWords[ri];
+      prev.classList.remove('on'); prev.classList.add('out');
+      setTimeout(() => prev.classList.remove('out'), 1100);
+      nxt.classList.add('on');
+    }, 2800), 3600);
+  }
+
   renderOrder();
 })();

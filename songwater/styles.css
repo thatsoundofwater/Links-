@@ -258,3 +258,13 @@ footer nav a,footer nav button{padding:8px 14px;border:none;background:none;curs
 #descRow .lead svg{transition:transform .8s var(--ease)}
 #descRow.open .lead svg{transform:rotate(-12deg) translateY(-1px)}
 @media (prefers-reduced-motion:reduce){#descRow .desc-inner>*{transition:none!important;transform:none!important;filter:none!important;opacity:1!important}}
+
+/* headline rotating word */
+.hero h1 .nw{display:inline;white-space:nowrap}
+.hero h1 .rot{display:inline-grid}
+.hero h1 .rot>span{display:inline-block}
+.rot{display:inline-grid;vertical-align:baseline}
+.rot>span{grid-area:1/1;opacity:0;filter:blur(6px);transform:translateY(.2em);transition:opacity .9s ease,filter .9s ease,transform 1.1s var(--ease)}
+.rot>span.on{opacity:1;filter:none;transform:none}
+.rot>span.out{transform:translateY(-.2em)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
