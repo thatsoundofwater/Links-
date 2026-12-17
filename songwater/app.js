@@ -408,7 +408,13 @@
   const openSheet = () => { hap(); lastFocus = document.activeElement; $('#contactForm').hidden = false; $('#sent').hidden = true; sheet.classList.add('on'); scrim.classList.add('on'); sheet.setAttribute('aria-hidden', 'false'); setTimeout(() => $('#contactForm input').focus({ preventScroll: true }), 400); };
   const closeSheet = () => { sheet.classList.remove('on'); scrim.classList.remove('on'); sheet.setAttribute('aria-hidden', 'true'); lastFocus && lastFocus.focus && lastFocus.focus({ preventScroll: true }); };
   $('#contactLink').addEventListener('click', openSheet);
-  $('#closeSheet').addEventListener('click', closeSheet); scrim.addEventListener('click', closeSheet); $('#doneBtn').addEventListener('click', closeSheet);
+  $('#closeSheet').addEventListener('click', closeSheet); scrim.addEventListener('click', closeSheet);
+  // questions live in their own sheet, opened from the footer
+  const qSheet = $('#qSheet'); let qFocus;
+  const openQ = () => { hap(); qFocus = document.activeElement; qSheet.classList.add('on'); scrim.classList.add('on'); qSheet.setAttribute('aria-hidden', 'false'); setTimeout(() => { const f = $('#qSheet summary'); f && f.focus({ preventScroll: true }); }, 400); };
+  const closeQ = () => { if (!qSheet.classList.contains('on')) return; qSheet.classList.remove('on'); scrim.classList.remove('on'); qSheet.setAttribute('aria-hidden', 'true'); qFocus && qFocus.focus && qFocus.focus({ preventScroll: true }); };
+  $('#qLink').addEventListener('click', openQ); $('#closeQ').addEventListener('click', closeQ); scrim.addEventListener('click', closeQ);
+  qSheet.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeQ(); }); $('#doneBtn').addEventListener('click', closeSheet);
   sheet.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
   $('#contactForm').addEventListener('submit', async (e) => {
     e.preventDefault(); const f = e.target;
