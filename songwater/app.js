@@ -298,7 +298,7 @@
 
   /* ---------- dock ---------- */
   const dock = $('#dock');
-  const onScroll = () => { const d = document.documentElement; const atBottom = innerHeight + scrollY >= d.scrollHeight - 160; if (dock.classList.contains('docked') !== atBottom) { if (dock.classList.contains('mini')) flip(() => dock.classList.toggle('docked', atBottom)); else dock.classList.toggle('docked', atBottom); } $$('.circle').forEach((c) => (c.tabIndex = atBottom ? 0 : -1)); };
+  const onScroll = () => { const d = document.documentElement; const atBottom = innerHeight + scrollY >= d.scrollHeight - 36; if (dock.classList.contains('docked') !== atBottom) { if (dock.classList.contains('mini')) flip(() => dock.classList.toggle('docked', atBottom)); else dock.classList.toggle('docked', atBottom); } $$('.circle').forEach((c) => (c.tabIndex = atBottom ? 0 : -1)); };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   $('#toTop').addEventListener('click', () => { hap(); scrollTo({ top: 0, behavior: reduced.matches ? 'auto' : 'smooth' }); });
   // "songs" (footer) and the music-note circle start an order: open the full song form and glide to it

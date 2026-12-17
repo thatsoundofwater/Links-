@@ -1,3 +1,11 @@
+@font-face{font-family:'Inter Web';src:url(fonts/Inter-Light.woff2) format('woff2');font-weight:300;font-style:normal;font-display:swap}
+@font-face{font-family:'Inter Web';src:url(fonts/Inter-Regular.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Inter Web';src:url(fonts/Inter-Medium.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Inter Web';src:url(fonts/Inter-SemiBold.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'Inter Web';src:url(fonts/Inter-Bold.woff2) format('woff2');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Inter Web Display';src:url(fonts/InterDisplay-Light.woff2) format('woff2');font-weight:300;font-style:normal;font-display:swap}
+@font-face{font-family:'Inter Web Display';src:url(fonts/InterDisplay-SemiBold.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'Inter Web Display';src:url(fonts/InterDisplay-Bold.woff2) format('woff2');font-weight:700;font-style:normal;font-display:swap}
 /* songw@ter — songs that flow */
 :root{
   --linen:#F1EDE8; --raised:#FBFAF8; --ink:#1D1D1F; --grey:#6E6E73; --grey2:#86868B; --warm:#857D74;
@@ -557,3 +565,19 @@ h1,h2{font-weight:650}
 .tier{display:flex;flex-direction:column}
 /* footer clears the docked play bar */
 footer{padding-bottom:150px}
+
+/* crisp, identical type everywhere: SF on Apple devices, Inter everywhere else (not Segoe) */
+body{font-family:-apple-system,"SF Pro Text","Inter Web",system-ui,"Segoe UI",Arial,sans-serif;font-feature-settings:"cv11","ss01";text-rendering:optimizeLegibility}
+h1,h2,.wordmark,.tier .tp,.form-title,.sheet-title,.thanks-h,.lyr,.lv .row,.lv .card .n,.name-prev{font-family:-apple-system,"SF Pro Display","Inter Web Display","Inter Web",system-ui,sans-serif}
+.beat .len,.bar-text,.tier .tp{font-variant-numeric:tabular-nums}
+/* polish pass */
+.foot-mark::before{opacity:.45}
+.pool i.t{opacity:.07}
+.phone{-webkit-box-reflect:below 22px linear-gradient(transparent 82%,rgba(0,0,0,.07))}
+.phone::after{height:18%}
+/* phone stands on water: no mirror box, just a soft contact shadow and a faint ripple */
+.phone{-webkit-box-reflect:none}
+.phone::after{content:'';top:calc(100% + 10px);left:6%;right:6%;height:34px;border-radius:50%;background:radial-gradient(closest-side,rgba(70,50,30,.16),rgba(70,50,30,0));-webkit-mask-image:none;mask-image:none;animation:none}
+.phone-wrap,.lv-wrap{position:relative}
+/* a little air between words in big headlines (helps on every font) */
+h1,h2,.thanks-h{word-spacing:.06em}
