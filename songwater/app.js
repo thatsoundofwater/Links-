@@ -327,7 +327,7 @@
     lines.forEach((l, li) => { if (sung > count) curLine = li; count += l.length; });
     words.forEach((w, i) => w.classList.toggle('on', i < sung));
     lrows.forEach((r, li) => { const d = li - curLine; const op = d < -2 ? 0 : d === -2 ? 0.12 : d === -1 ? 0.3 : d === 0 ? 1 : Math.max(0.18, 0.62 - d * 0.11);
-      r.style.opacity = op; r.style.transform = `translateX(${Math.max(0, d) * 4 + 4}px) rotateX(${d * 7}deg) rotateZ(${-1.5 - d * 1.1}deg)`; });
+      r.style.opacity = op; r.style.transform = `scale(${(d === 0 ? 1 : 0.96).toFixed(2)})`; });
     $('#lvRows').style.transform = `translateY(${160 - curLine * 73}px)`;
     $('#lvIntro').style.opacity = t < introEnd ? 1 : 0; $('#lvScroll').style.opacity = t >= introEnd && t < lyricEnd ? 1 : 0; $('#lvOutro').style.opacity = t >= lyricEnd ? 1 : 0;
   };
@@ -481,7 +481,7 @@
     const tiers = $$('.tier'); const t0 = performance.now();
     const bob = (now) => { const t = (now - t0) / 1000;
       tiers.forEach((el, i) => { if (el.matches(':hover')) { el.style.translate = '0 -2px'; return; }
-        el.style.translate = `0 ${(Math.sin(t * 0.9 + i * 2.1) * 2.6).toFixed(2)}px`; el.style.rotate = `${(Math.sin(t * 0.7 + i * 1.3) * 0.25).toFixed(3)}deg`; });
+        el.style.translate = `0 ${(Math.sin(t * 0.8) * 1.8).toFixed(2)}px`; });
       requestAnimationFrame(bob); };
     requestAnimationFrame(bob);
   }
