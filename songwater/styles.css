@@ -461,3 +461,27 @@ footer::before{display:none!important}
 .brow.cur .beat .len{margin-right:122px}
 .rfill{background:rgba(0,102,204,.035)!important}
 @media (max-width:480px){.brow.cur .beat .len{display:none}.brow.cur .beat{padding-right:130px}}
+
+/* ===== one pool of light behind the whole page ===== */
+.caustic{display:none!important}
+.pool{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;opacity:calc(.8 + var(--kick,0) * .4);transition:opacity .12s linear;-webkit-mask-image:radial-gradient(ellipse at 50% 45%,#000 30%,rgba(0,0,0,.35) 85%);mask-image:radial-gradient(ellipse at 50% 45%,#000 30%,rgba(0,0,0,.35) 85%)}
+.pool i{position:absolute;inset:-760px;background:url(caustic.png) repeat 0 0/520px 520px;opacity:.85;animation:caus1 46s linear infinite}
+.pool i+i{background-size:680px 680px;opacity:.5;animation:caus2 63s linear infinite}
+.hero>*,main>*,footer,.lyric-sec>*{position:relative;z-index:2}
+main{position:relative;z-index:2}
+/* moves with the beat (a soft pulse on the tempo; real audio drives it once beats are in) */
+body.playing:not(.reactive-audio) .pool{animation:poolpulse var(--beatg,.7s) ease-out infinite}
+@keyframes poolpulse{0%{opacity:1}100%{opacity:.78}}
+/* flashlight cursor (computers) */
+.pool .lamp{position:absolute;inset:0;background:url(caustic.png) repeat -760px -760px/520px 520px;-webkit-mask-image:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),#000,transparent 72%);mask-image:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),#000,transparent 72%);opacity:0;transition:opacity .6s ease;animation:causlamp 46s linear infinite}
+@keyframes causlamp{from{background-position:-760px -760px}to{background-position:-1280px -1020px}}
+.pool.lamp-on .lamp{opacity:1}
+/* surfacing intro: the page comes up out of the water once per visit */
+.surfacing .hero{animation:surface 1.5s cubic-bezier(.2,.7,.2,1) both}
+.surfacing .pool{animation:poolsurface 1.6s ease-out both}
+@keyframes surface{0%{filter:blur(14px) saturate(.7);opacity:.35;transform:scale(1.035)}60%{filter:blur(2px)}100%{filter:none;opacity:1;transform:none}}
+@keyframes poolsurface{0%{opacity:1.6;filter:brightness(1.25)}100%{opacity:.8;filter:none}}
+/* steps as lyric lines */
+.litsteps{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:18px;font-weight:600;letter-spacing:-.2px;color:var(--ink);margin-top:16px}
+.litsteps .lw{display:block}
+@media (prefers-reduced-motion:reduce){.pool{display:none}}

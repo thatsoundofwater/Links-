@@ -144,7 +144,7 @@
       analyser = actx.createAnalyser(); analyser.fftSize = 512; analyser.smoothingTimeConstant = 0.6;
       freq = new Uint8Array(analyser.frequencyBinCount);
       src.connect(gain); gain.connect(analyser); analyser.connect(actx.destination);
-      hero.classList.add('reactive');
+      hero.classList.add('reactive'); document.body.classList.add('reactive-audio');
     } catch (_) { actx = null; }
   };
   const fade = (to, ms) => new Promise((res) => {
@@ -431,6 +431,7 @@
     }); };
     walk(h); h.classList.add('litup');
   });
+  litH.push(...$$('.litsteps')); $$('.litsteps').forEach((h) => h.classList.add('litup'));
   const litUpdate = () => {
     const vh = innerHeight;
     litH.forEach((h) => {
@@ -473,6 +474,28 @@
         el.style.translate = `0 ${(Math.sin(t * 0.9 + i * 2.1) * 2.6).toFixed(2)}px`; el.style.rotate = `${(Math.sin(t * 0.7 + i * 1.3) * 0.25).toFixed(3)}deg`; });
       requestAnimationFrame(bob); };
     requestAnimationFrame(bob);
+  }
+
+  /* ---------- the water: surfacing intro, flashlight cursor, scroll stirs it ---------- */
+  const pool = $('#pool');
+  try { if (!reduced.matches && !sessionStorage.getItem('surfaced')) { document.documentElement.classList.add('surfacing'); sessionStorage.setItem('surfaced', '1'); setTimeout(() => document.documentElement.classList.remove('surfacing'), 1700); } } catch (_) {}
+  if (pool && matchMedia('(hover:hover) and (pointer:fine)').matches && !reduced.matches) {
+    let mx = innerWidth / 2, my = innerHeight / 2, lx = mx, ly = my, lampOn = false;
+    addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; if (!lampOn) { lampOn = true; pool.classList.add('lamp-on'); } }, { passive: true });
+    document.addEventListener('pointerleave', () => { lampOn = false; pool.classList.remove('lamp-on'); });
+    const lampLoop = () => { lx += (mx - lx) * 0.12; ly += (my - ly) * 0.12; pool.style.setProperty('--mx', lx.toFixed(1) + 'px'); pool.style.setProperty('--my', ly.toFixed(1) + 'px'); requestAnimationFrame(lampLoop); };
+    requestAnimationFrame(lampLoop);
+  }
+  if (pool && !reduced.matches && document.getAnimations) {
+    let lastY = scrollY, lastT = performance.now(), rate = 1;
+    const stir = (now) => {
+      const dy = Math.abs(scrollY - lastY), dt = Math.max(16, now - lastT); lastY = scrollY; lastT = now;
+      const target = 1 + Math.min(5, (dy / dt) * 2.2);
+      rate += (target - rate) * (target > rate ? 0.25 : 0.04);
+      pool.getAnimations({ subtree: true }).forEach((a) => { if (['caus1', 'caus2', 'causlamp'].includes(a.animationName)) a.playbackRate = rate; });
+      requestAnimationFrame(stir);
+    };
+    requestAnimationFrame(stir);
   }
 
   renderOrder();
