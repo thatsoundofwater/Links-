@@ -12,7 +12,7 @@ window.SONGWATER = {
 
   songs: [
     { id: 'beat', name: 'custom beat', price: '$49',  length: 'about 2 minutes · instrumental',
-      desc: 'an original beat built around the vibe, with a custom producer tag that says their name.' },
+      desc: 'an original beat built around the vibe. yours to keep or post.' },
     { id: 'song', name: 'full song',   price: '$149', length: 'about 2 minutes · lyrics + vocals',
       desc: 'a real song with the name and story in the lyrics, for anyone or anything. includes a lyric video.' }
   ],
