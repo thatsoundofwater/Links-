@@ -673,3 +673,13 @@ body:not(.playing) .bar-flame .fcore{opacity:.55}
 .bar .ic+.ic{transition-delay:.46s,0s,0s,0s}
 .dock.mini:not(.docked) .bar-text,.dock.mini:not(.docked) .bar .ic{transition:opacity .16s ease 0s,width .7s cubic-bezier(.22,1,.36,1) .1s,padding .7s cubic-bezier(.22,1,.36,1) .1s,min-width .7s cubic-bezier(.22,1,.36,1) .1s}
 @media (prefers-reduced-motion:reduce){body.playing .bar-flame .fb{animation:none}.dock .dock-row,.bar,.bar-text,.bar .ic{transition-duration:.01s!important;transition-delay:0s!important}.dock.away .dock-row{filter:none}}
+
+/* ── flame C: thin ink line + orange core, same in the circle and the bar ── */
+.bar::after{display:none}
+.dock.mini:not(.docked) .bar{border-color:rgba(255,255,255,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(70,50,30,.05),0 1px 2px rgba(70,50,30,.06),0 10px 30px rgba(70,50,30,.12)}
+.bar-flame svg{width:13px;height:18px}
+.dock.mini:not(.docked) .bar-flame svg{width:15px;height:21px}
+.bar-flame .fline{transition:stroke 1s ease}
+body:not(.playing) .bar-flame .fb{filter:none}
+body:not(.playing) .bar-flame .fcore{opacity:.5}
+body:not(.playing) .bar-flame .fline{stroke:#86868B}
