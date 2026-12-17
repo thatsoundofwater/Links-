@@ -692,3 +692,5 @@ body:not(.playing) .bar-flame svg{transform:scale(.68) translateY(8%);opacity:.6
 .more-apps .app .d{max-width:100px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .more-apps{scroll-padding-inline:24px}
 .more-apps .app{scroll-snap-align:start}
+.more-apps{justify-content:flex-start!important}
+@media (min-width:700px){.more-apps{justify-content:center!important}}
