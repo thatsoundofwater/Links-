@@ -346,3 +346,13 @@ body.playing .bar-flame svg{animation:flick 1.7s ease-in-out infinite}
 .flow .f3{animation-duration:14s;animation-direction:reverse}
 @keyframes flowx{from{transform:translateX(0)}to{transform:translateX(var(--sh,-600px))}}
 @media (prefers-reduced-motion:reduce){.flow g{animation:none}}
+
+/* playing row: a small flowing wave instead of bars */
+.beq{width:20px;height:16px;overflow:hidden;align-items:center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+.beq svg{width:100%;height:100%;overflow:visible;display:block;flex:0 0 auto;transform-origin:center;transform:scaleY(.35);transition:transform .6s var(--ease)}
+.playing .beq svg{transform:none}
+.beq g{animation:beqx 1.1s linear infinite;animation-play-state:paused}
+.beq .bw2{animation-duration:.8s}
+.playing .beq g{animation-play-state:running}
+@keyframes beqx{from{transform:translateX(0)}to{transform:translateX(-20px)}}
+@media (prefers-reduced-motion:reduce){.beq g{animation:none}}
