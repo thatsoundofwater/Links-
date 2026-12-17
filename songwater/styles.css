@@ -245,3 +245,16 @@ footer nav a,footer nav button{padding:8px 14px;border:none;background:none;curs
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* describe the beat: elegant open */
+#descRow .panel{transition:grid-template-rows .95s var(--ease)}
+#descRow .desc-inner>*{opacity:0;transform:translateY(-10px);filter:blur(3px);transition:opacity .35s ease,transform .4s var(--ease),filter .35s ease}
+#descRow .panel.open .desc-inner>*{opacity:1;transform:none;filter:none;transition:opacity .7s ease,transform .9s var(--ease),filter .7s ease}
+#descRow .panel.open .desc-inner>:nth-child(1){transition-delay:.18s}
+#descRow .panel.open .desc-inner>:nth-child(2){transition-delay:.26s}
+#descRow .panel.open .desc-inner>:nth-child(3){transition-delay:.34s}
+#descRow .panel.open .desc-inner>:nth-child(4){transition-delay:.42s}
+#descRow .panel.open .desc-inner>:nth-child(5){transition-delay:.50s}
+#descRow .lead svg{transition:transform .8s var(--ease)}
+#descRow.open .lead svg{transform:rotate(-12deg) translateY(-1px)}
+@media (prefers-reduced-motion:reduce){#descRow .desc-inner>*{transition:none!important;transform:none!important;filter:none!important;opacity:1!important}}

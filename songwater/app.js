@@ -201,7 +201,14 @@
     $('.beat', r).addEventListener('click', () => { hap(); if (i === P.idx && P.playing) pause(); else play(i, i !== P.idx); });
     $('.use', r).addEventListener('click', () => { order.used = i; order.tier = 'song'; renderOrder(); });
   });
-  $('#descBtn').addEventListener('click', () => { hap(); P.open = P.open === 'desc' ? P.idx : 'desc'; renderPlayer(); });
+  $('#descBtn').addEventListener('click', () => {
+    hap();
+    // keep the describe row steady while the beat panel above it closes
+    const row = $('#descRow'), top0 = row.getBoundingClientRect().top, t0 = performance.now();
+    P.open = P.open === 'desc' ? P.idx : 'desc'; renderPlayer();
+    const hold = () => { const d = row.getBoundingClientRect().top - top0; if (Math.abs(d) > 0.5) window.scrollBy(0, d); if (performance.now() - t0 < 1000) requestAnimationFrame(hold); };
+    requestAnimationFrame(hold);
+  });
   $('#useDesc').addEventListener('click', () => { order.used = 'desc'; order.tier = 'song'; renderOrder(); });
   $('#barPlay').addEventListener('click', () => { hap(); P.playing ? pause() : play(); });
   $('#barNext').addEventListener('click', () => { hap(); next(); });
