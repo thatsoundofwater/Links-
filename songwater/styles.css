@@ -302,7 +302,9 @@ body.playing .bar-flame svg{animation:flick 1.7s ease-in-out infinite}
 
 /* mist color follows the beat */
 @property --tint{syntax:'<color>';inherits:true;initial-value:rgb(130,168,214)}
-#mist{transition:--tint 1.8s ease}
+@property --tint2{syntax:'<color>';inherits:true;initial-value:rgb(176,158,214)}
+@property --tint3{syntax:'<color>';inherits:true;initial-value:rgb(122,178,186)}
+#mist{transition:--tint 4.5s ease,--tint2 4.5s ease,--tint3 4.5s ease}
 
 /* pluck */
 .line-wrap path.pl{transform:none!important;animation:none!important;transition:opacity .3s ease}

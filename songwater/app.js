@@ -22,14 +22,14 @@
   /* ---------- mist ---------- */
   const mistDefs = [
     { x: 50, y: 50, w: 700, h: 260, c: 'rgba(255,255,255,0.95)', dx: 40, dy: 14, d: 23, k: 1 },
-    { x: 34, y: 46, w: 440, h: 230, c: 'rgba(130,168,214,0.36)', t: 36, dx: 46, dy: 18, d: 29, k: 2 },
-    { x: 68, y: 56, w: 480, h: 240, c: 'rgba(130,168,214,0.32)', t: 32, dx: -38, dy: 16, d: 26, k: 2 },
+    { x: 34, y: 46, w: 440, h: 230, c: 'rgba(130,168,214,0.36)', t: 36, v: '--tint', dx: 46, dy: 18, d: 29, k: 2 },
+    { x: 68, y: 56, w: 480, h: 240, c: 'rgba(130,168,214,0.32)', t: 32, v: '--tint2', dx: -38, dy: 16, d: 26, k: 2 },
     { x: 44, y: 60, w: 300, h: 150, c: 'rgba(255,250,243,0.80)', dx: 30, dy: -12, d: 19, k: 4 },
-    { x: 58, y: 42, w: 340, h: 170, c: 'rgba(125,162,210,0.22)', t: 22, dx: -26, dy: 10, d: 21, k: 4 }
+    { x: 58, y: 42, w: 340, h: 170, c: 'rgba(125,162,210,0.22)', t: 22, v: '--tint3', dx: -26, dy: 10, d: 21, k: 4 }
   ];
   const mist = $('#mist');
   mist.innerHTML = mistDefs.map((b, i) =>
-    `<div class="d" style="left:${b.x}%;top:${b.y}%;width:${b.w}px;height:${b.h}px;margin:${-b.h / 2}px 0 0 ${-b.w / 2}px;--dx:${b.dx}px;--dy:${b.dy}px;--dur:${b.d}s;--delay:${-i * 3}s"><div class="b" data-k="${b.k}" data-i="${i}" style="background:radial-gradient(closest-side, ${b.t ? `color-mix(in srgb, var(--tint) ${b.t}%, transparent)` : b.c}, rgba(255,255,255,0) 100%)"></div></div>`).join('');
+    `<div class="d" style="left:${b.x}%;top:${b.y}%;width:${b.w}px;height:${b.h}px;margin:${-b.h / 2}px 0 0 ${-b.w / 2}px;--dx:${b.dx}px;--dy:${b.dy}px;--dur:${b.d}s;--delay:${-i * 3}s"><div class="b" data-k="${b.k}" data-i="${i}" style="background:radial-gradient(closest-side, ${b.t ? `color-mix(in srgb, var(${b.v}) ${b.t}%, transparent)` : b.c}, rgba(255,255,255,0) 100%)"></div></div>`).join('');
 
   /* ---------- beats list ---------- */
   const list = $('#beatList');
@@ -140,9 +140,17 @@
   const cur = () => C.beats[P.idx];
   const dur = () => (audio.duration && isFinite(audio.duration)) ? audio.duration : toSec(cur().len);
 
+  const MIST_PAL = ['214,166,118', '176,158,214', '122,178,186', '130,168,214', '222,186,104', '214,150,168', '150,186,150', '206,150,120', '120,150,214'];
+  let mistI = 0;
+  const applyMist = () => { const m = $('#mist'); const L = MIST_PAL.length;
+    m.style.setProperty('--tint', 'rgb(' + MIST_PAL[mistI % L] + ')');
+    m.style.setProperty('--tint2', 'rgb(' + MIST_PAL[(mistI + 3) % L] + ')');
+    m.style.setProperty('--tint3', 'rgb(' + MIST_PAL[(mistI + 6) % L] + ')'); };
+  const setMistAt = (rgb) => { const k = MIST_PAL.indexOf(rgb); if (k < 0) MIST_PAL.unshift(rgb); mistI = Math.max(0, MIST_PAL.indexOf(rgb)); applyMist(); };
+  if (!reduced.matches) setInterval(() => { if (document.hidden) return; mistI = (mistI + 1) % MIST_PAL.length; applyMist(); }, 6000);
   const TINTS = { 'r&b': '214,166,118', 'lo-fi': '176,158,214', 'piano soul': '122,178,186', pop: '130,168,214', gospel: '222,186,104', 'hip-hop': '150,150,170', soul: '206,150,120', afrobeats: '224,164,96', country: '196,160,118' };
   const setBeatVars = () => { hero.style.setProperty('--beat', (60 / cur().bpm).toFixed(3) + 's');
-    $('#mist').style.setProperty('--tint', 'rgb(' + (cur().tint || TINTS[cur().mood] || '130,168,214') + ')');
+    setMistAt(cur().tint || TINTS[cur().mood] || '130,168,214');
     $$('.mist .b').forEach((b) => { const k = +b.dataset.k, i = +b.dataset.i, bs = 60 / cur().bpm; b.style.setProperty('--pulse', (bs * k).toFixed(3) + 's'); b.style.setProperty('--pdelay', (i * bs / 2).toFixed(3) + 's'); }); };
 
   const load = (i) => { P.idx = i; P.open = i; P.prog = 0; if (cur().file) { audio.src = cur().file; } setBeatVars(); renderPlayer(); };
