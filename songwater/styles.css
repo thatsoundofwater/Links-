@@ -441,3 +441,13 @@ footer::before{display:none!important}
 @keyframes cwave{from{background-position:0 0,0 11px}to{background-position:60px 0,0 11px}}
 
 @media (prefers-reduced-motion:reduce){.caustic,.phone::after{display:none}.wordmark .at,.sweep .at{animation:none}.rfill .edge{animation:none}}
+
+/* play bar fills with water as the beat plays */
+.bar{isolation:isolate}
+.bar .track{opacity:0}
+.bar.scrubbing .track{opacity:1}
+.bwater{position:absolute;left:0;top:0;bottom:0;width:0;z-index:-1;pointer-events:none;background:rgba(0,102,204,.09);transition:width .3s linear,opacity .5s ease}
+.bwater .edge{position:absolute;top:-48px;bottom:-48px;right:-12px;width:12px;background:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='48' viewBox='0 0 12 48'%3E%3Cpath d='M0 0 L6.00 0 L7.50 2 L8.60 4 L9.00 6 L8.60 8 L7.50 10 L6.00 12 L4.50 14 L3.40 16 L3.00 18 L3.40 20 L4.50 22 L6.00 24 L7.50 26 L8.60 28 L9.00 30 L8.60 32 L7.50 34 L6.00 36 L4.50 38 L3.40 40 L3.00 42 L3.40 44 L4.50 46 L6.00 48 L0 48 Z' fill='rgba(0,102,204,0.09)'/%3E%3C/svg%3E") repeat-y 0 0/12px 48px;animation:edgey 2.6s linear infinite;animation-play-state:paused}
+.playing .bwater .edge{animation-play-state:running}
+.bar.scrubbing .bwater{transition:none}
+.dock.mini:not(.docked) .bwater{opacity:0}

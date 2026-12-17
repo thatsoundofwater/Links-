@@ -192,7 +192,7 @@
   const paint = () => {
     const pct = (P.prog * 100).toFixed(2);
     $('#blueLine').style.clipPath = `inset(-60px ${(100 - pct).toFixed(2)}% -60px 0)`;
-    $('#barFill').style.width = pct + '%';
+    $('#barFill').style.width = pct + '%'; $('#barWater').style.width = pct + '%';
     rows.forEach((r, i) => { $('.bline i', r).style.width = (i === P.idx ? pct : 0) + '%'; $('.rfill', r).style.width = (i === P.idx ? pct : 0) + '%'; });
     $('#seek').value = Math.round(P.prog * 1000);
     const t = fmt(P.prog * dur()) + ' / ' + cur().len;
