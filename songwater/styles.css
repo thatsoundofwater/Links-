@@ -336,3 +336,13 @@ body.playing .bar-flame svg{animation:flick 1.7s ease-in-out infinite}
 .thanks.on .thanks-sub{animation:npw .9s var(--ease) 3.6s both}
 #thanksBack{opacity:0}
 .thanks.on #thanksBack{animation:npw .9s var(--ease) 3.9s both}
+
+/* custom beat card: flowing water waves */
+.flow{width:100%;height:48px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.flow svg{width:200%;height:100%;overflow:visible;display:block}
+.flow g{animation:flowx linear infinite}
+.flow .f1{animation-duration:9s}
+.flow .f2{animation-duration:6s}
+.flow .f3{animation-duration:14s;animation-direction:reverse}
+@keyframes flowx{from{transform:translateX(0)}to{transform:translateX(var(--sh,-600px))}}
+@media (prefers-reduced-motion:reduce){.flow g{animation:none}}

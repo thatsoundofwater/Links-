@@ -81,10 +81,17 @@
   /* ---------- tiers ---------- */
   const pattern = ['w','b','w','b','w','w','b','w','b','w','b','w'];
   const mini = Array.from({ length: 16 }, (_, i) => { const w = pattern[i % 12] === 'w'; const h = Math.round((w ? 26 : 18) + 16 * Math.abs(Math.sin(i * 0.9))); return `<i class="${w ? 'w' : 'k'}" style="height:${h}px;--d:${(0.5 + (i % 4) * 0.12).toFixed(2)}s;--dl:${(i * 0.07).toFixed(2)}s"></i>`; }).join('');
+  // flowing water waves for the custom beat card
+  const fw = (k, A, y) => { let d = ''; for (let x = 0; x <= 1200; x += 8) d += (x ? ' L' : 'M') + x + ' ' + (y + A * Math.sin(k * Math.PI * x / 600)).toFixed(2); return d; };
+  const flowSvg = `<div class="flow" aria-hidden="true"><svg viewBox="0 0 600 48" preserveAspectRatio="none">
+    <g class="f3"><path d="${fw(4, 6, 30)}" fill="none" stroke="#0066CC" stroke-opacity=".22" stroke-width="1.2" vector-effect="non-scaling-stroke"/></g>
+    <g class="f2"><path d="${fw(10, 5, 24)}" fill="none" stroke="#1D1D1F" stroke-opacity=".26" stroke-width="1.2" vector-effect="non-scaling-stroke"/></g>
+    <g class="f1"><path d="${fw(6, 12, 24)}" fill="none" stroke="#1D1D1F" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/></g>
+  </svg></div>`;
   const lyr = ['happy', 'birthday', 'maya,', 'this', "one's", 'only', 'yours.'].map((w, i) => `<span class="${w.startsWith('maya') ? 'name tname' : ''}" style="--dl:${(i * 0.38).toFixed(2)}s">${w} </span>`).join('');
   $('#tiers').innerHTML = C.songs.map((s, i) => `
     <button type="button" class="tier ${i ? 'rv2' : 'rv'}" data-id="${s.id}" aria-expanded="false">
-      <div class="prev" aria-hidden="true">${s.id === 'beat' ? `<div class="mini">${mini}</div>` : `<div class="lyr">${lyr}</div>`}</div>
+      <div class="prev" aria-hidden="true">${s.id === 'beat' ? flowSvg : `<div class="lyr">${lyr}</div>`}</div>
       <div class="tn">${esc(s.name)}</div><div class="tl">${esc(s.length)}</div>
       <div class="tp">${esc(s.price)}</div><p class="td">${esc(s.desc)}</p>
       <div class="tc">choose ${esc(s.name)} ›</div>
