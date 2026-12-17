@@ -576,4 +576,12 @@
   });
 
   renderOrder();
+
+  // polish: prices fill up like a glass when their card shows, once
+  (() => {
+    const tps = $$('.tier .tp'); if (!tps.length) return;
+    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) { tps.forEach((t) => t.classList.add('done')); return; }
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('filled'); io.unobserve(e.target); } }), { threshold: .6 });
+    tps.forEach((t) => io.observe(t));
+  })();
 })();

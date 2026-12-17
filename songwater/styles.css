@@ -609,3 +609,27 @@ body{font-feature-settings:normal}
 form label.att-btn,.attach label.att-btn{display:inline-flex;flex-direction:row;align-items:center;color:var(--blue);font-size:15px;font-weight:600;margin:0}
 
 .hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
+
+/* ── polish: dec 17 ───────────────────────────── */
+/* 1. no white flash on over-scroll */
+html{background:var(--linen)}
+/* 2. blue typing cursor */
+input,textarea{caret-color:var(--blue)}
+/* 3. water line fills in under a field */
+.order input:not([type=file]),.order textarea,.order select,#contactForm input:not(.hp),#contactForm textarea{background-image:linear-gradient(var(--blue),var(--blue));background-repeat:no-repeat;background-position:50% 100%;background-size:0% 2px;transition:background-size .6s cubic-bezier(.22,1,.36,1),border-color .3s ease,box-shadow .3s ease}
+.order input:not([type=file]):focus,.order textarea:focus,.order select:focus,#contactForm input:not(.hp):focus,#contactForm textarea:focus{background-size:calc(100% - 28px) 2px}
+/* 4. prices fill up like a glass, once */
+.tier .tp{background:linear-gradient(to top,var(--ink) 50%,#D9D3CC 50%) 0 0/100% 200% no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.tier .tp.filled{animation:tpfill 1.4s cubic-bezier(.4,0,.2,1) .25s both}
+@keyframes tpfill{from{background-position:0 0}to{background-position:0 100%}}
+.tier .tp.done{background-position:0 100%}
+/* 5. ripple from the @ on the thank-you screen */
+.thanks .wordmark .at{position:relative;display:inline-block}
+.thanks .wordmark .at::before,.thanks .wordmark .at::after{content:"";position:absolute;left:50%;top:55%;width:1.1em;height:1.1em;margin:-.55em 0 0 -.55em;border-radius:50%;border:1.5px solid rgba(0,102,204,.45);opacity:0;pointer-events:none}
+.thanks.on .wordmark .at::before{animation:atripple 2.6s cubic-bezier(.2,.6,.3,1) .5s both}
+.thanks.on .wordmark .at::after{animation:atripple 2.6s cubic-bezier(.2,.6,.3,1) 1.2s both}
+@keyframes atripple{0%{transform:scale(.4);opacity:0}12%{opacity:.9}100%{transform:scale(4.2);opacity:0;border-width:.5px}}
+/* 6. buttons dip into the water when pressed, then float back */
+.pill,.chip,.seg button,.hero-cta,.line-btn{transition:scale .5s cubic-bezier(.34,1.56,.64,1),translate .5s cubic-bezier(.34,1.56,.64,1)}
+.pill:active,.chip:active,.seg button:active,.hero-cta:active,.line-btn:active{scale:.97;translate:0 1.5px;transition-duration:.12s}
+@media (prefers-reduced-motion:reduce){.tier .tp{background-position:0 100%;animation:none!important}.thanks .wordmark .at::before,.thanks .wordmark .at::after{animation:none!important}}
