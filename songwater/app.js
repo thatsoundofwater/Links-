@@ -79,7 +79,7 @@
       <div class="panel"><div><div class="desc-inner">
         <div class="grp"><div class="gl">genre</div><div class="chips" role="group" aria-label="genre">${chipSet(['r&b', 'hip-hop', 'pop', 'gospel', 'soul', 'lo-fi', 'afrobeats', 'country'], false, 'genre')}</div></div>
         <div class="grp"><div class="gl">speed</div><div class="chips" role="group" aria-label="speed">${chipSet(['slow 60–80', 'mid 85–105', 'fast 110+'], false, 'speed')}</div><input class="soft bpm" id="descBpm" type="text" inputmode="numeric" maxlength="3" placeholder="exact bpm? (optional)" aria-label="exact bpm, optional"></div>
-        <div class="grp"><div class="gl">sounds (pick any)</div><div class="chips" role="group" aria-label="sounds">${chipSet(['piano', 'guitar', 'strings', '808s', 'choir', 'synths', 'horns', 'live drums'], true, 'sounds')}</div></div>
+        <div class="grp"><div class="gl">sounds (pick up to 3)</div><div class="chips" role="group" aria-label="sounds">${chipSet(['piano', 'guitar', 'strings', '808s', 'choir', 'synths', 'horns', 'live drums'], true, 'sounds')}</div></div>
         <textarea class="soft" id="descText" rows="2" aria-label="anything else about the beat" placeholder="anything else? a song it should feel like, a moment it should fit…"></textarea>
         <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><a href="#orderPanel" class="pill" id="useDesc">use my description ›</a><span class="small" style="font-size:13px">full song · $149</span></div>
       </div></div></div>
@@ -88,7 +88,7 @@
   const desc = { genre: null, speed: null, sounds: [] };
   $$('#descRow .chip').forEach((ch) => ch.addEventListener('click', () => {
     hap(); const g = ch.dataset.g, v = ch.dataset.v;
-    if (g === 'sounds') { desc.sounds = desc.sounds.includes(v) ? desc.sounds.filter((x) => x !== v) : desc.sounds.concat(v); }
+    if (g === 'sounds') { desc.sounds = desc.sounds.includes(v) ? desc.sounds.filter((x) => x !== v) : desc.sounds.concat(v).slice(-3); }
     else { desc[g] = desc[g] === v ? null : v; }
     $$(`#descRow .chip[data-g="${g}"]`).forEach((c) => c.setAttribute('aria-pressed', g === 'sounds' ? String(desc.sounds.includes(c.dataset.v)) : String(desc[g] === c.dataset.v)));
   }));
@@ -430,7 +430,7 @@
       const top = [v]; if (['gospel', 'r&b', 'soul'].includes(genre)) top.push('harmonies');
       lanes = top.concat(lanes);
     }
-    return { lanes: Array.from(new Set(lanes)).slice(0, 7), genre };
+    return { lanes: Array.from(new Set(lanes)).slice(0, 5), genre };
   };
   const laneWave = (seed, w = 240, h = 22) => { let d = '', r = seed; const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
     for (let x = 0; x <= w; x += 3) { const a = (0.25 + 0.75 * rnd()) * (h / 2 - 2) * (0.6 + 0.4 * Math.sin(x / 19 + seed)); d += `M${x} ${(h / 2 - a).toFixed(1)}V${(h / 2 + a).toFixed(1)}`; } return d; };
