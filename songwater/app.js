@@ -301,7 +301,17 @@
   const onScroll = () => { const d = document.documentElement; const atBottom = innerHeight + scrollY >= d.scrollHeight - 160; if (dock.classList.contains('docked') !== atBottom) { if (dock.classList.contains('mini')) flip(() => dock.classList.toggle('docked', atBottom)); else dock.classList.toggle('docked', atBottom); } $$('.circle').forEach((c) => (c.tabIndex = atBottom ? 0 : -1)); };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   $('#toTop').addEventListener('click', () => { hap(); scrollTo({ top: 0, behavior: reduced.matches ? 'auto' : 'smooth' }); });
-  $('#toOrder').addEventListener('click', () => { hap(); $('#songs').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' }); });
+  // "songs" (footer) and the music-note circle start an order: open the full song form and glide to it
+  const startOrder = (e) => {
+    if (e) e.preventDefault(); hap();
+    if (!order.tier) { order.tier = 'song'; renderOrder(); }
+    setTimeout(() => {
+      $('#orderPanel').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
+      setTimeout(() => { const f = $('#orderForm input[name="for"]'); if (f && matchMedia('(hover:hover)').matches) f.focus({ preventScroll: true }); }, 900);
+    }, 560);
+  };
+  $('#toOrder').addEventListener('click', startOrder);
+  $$('footer nav a[href="#songs"]').forEach((a) => a.addEventListener('click', startOrder));
 
   /* ---------- lyric video in the phone ---------- */
   const lv = $('#lv');
