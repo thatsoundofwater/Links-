@@ -336,16 +336,18 @@
   if (reduced.matches) { t = introEnd + total; lvPaint(); } else { lvPaint(); setInterval(() => { t = t >= end ? 0 : t + 1; lvPaint(); }, 360); }
 
   /* ---------- forms ---------- */
+  // sends to the songw@ter function; returns { id, ref } on success, null on failure
   const send = async (kind, data, files) => {
-    if (!C.formEndpoint) return false;
+    if (!C.formEndpoint) return null;
     try {
+      let res;
       if (files && files.length) {
         const fd = new FormData(); fd.append('payload', JSON.stringify({ kind, ...data }));
         files.forEach((a, i) => fd.append('file' + i, a.blob, a.name));
-        await fetch(C.formEndpoint, { method: 'POST', body: fd });
-      } else await fetch(C.formEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, ...data }) });
-      return true;
-    } catch (_) { return false; }
+        res = await fetch(C.formEndpoint, { method: 'POST', body: fd });
+      } else res = await fetch(C.formEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, ...data }) });
+      if (!res.ok) return null; return await res.json();
+    } catch (_) { return null; }
   };
   $('#orderForm').addEventListener('submit', async (e) => {
     e.preventDefault(); const f = e.target;
@@ -356,11 +358,13 @@
     const data = { song: s.id, price: s.price, mood: order.mood, attachments: atts.map((a) => a.name), for: f.for.value, occasion: f.occasion.value, story: f.story.value, email: f.email.value,
       beat: order.used === 'desc' ? { describe: desc, notes: $('#descText').value } : (typeof order.used === 'number' ? C.beats[order.used].name : null) };
     const cb = $('#checkoutBtn'); cb.classList.add('filling');
-    await Promise.all([send('order', data, atts), new Promise((r) => setTimeout(r, reduced.matches ? 0 : 950))]);
+    data.website = f.website ? f.website.value : '';
+    const [saved] = await Promise.all([send('order', data, atts), new Promise((r) => setTimeout(r, reduced.matches ? 0 : 950))]);
+    if (!saved) { cb.classList.remove('filling'); toast('couldn’t send that. check your connection and try again'); return; }
     setTimeout(() => cb.classList.remove('filling'), 1600);
     const link = C.checkout[s.id];
-    if (link) location.href = link + (link.includes('?') ? '&' : '?') + 'prefilled_email=' + encodeURIComponent(f.email.value);
-    else toast('checkout opens soon · thank you');
+    if (link) location.href = link + (link.includes('?') ? '&' : '?') + 'prefilled_email=' + encodeURIComponent(f.email.value) + '&client_reference_id=' + encodeURIComponent(saved.id);
+    else toast('got it · checkout opens soon');
   });
 
   // contact sheet
@@ -377,7 +381,8 @@
   $('#contactForm').addEventListener('submit', async (e) => {
     e.preventDefault(); const f = e.target;
     if (!/^\S+@\S+\.\S+$/.test(f.email.value)) { f.email.focus(); toast('add your email so i can write back'); return; }
-    hap(); await send('contact', { topic, name: f.name.value, email: f.email.value, message: f.message.value });
+    hap(); const ok = await send('contact', { topic, name: f.name.value, email: f.email.value, message: f.message.value, website: f.website ? f.website.value : '' });
+    if (!ok) { toast('couldn’t send that. try again in a sec'); return; }
     f.hidden = true; $('#sent').hidden = false; f.reset();
   });
 

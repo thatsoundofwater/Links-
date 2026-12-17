@@ -607,3 +607,5 @@ body{font-feature-settings:normal}
 .att-x{width:28px;height:28px;border:none;background:none;border-radius:50%;font-size:20px;line-height:1;color:var(--grey);cursor:pointer}
 .att-note{font-size:13px;line-height:1.45;color:var(--grey)}
 form label.att-btn,.attach label.att-btn{display:inline-flex;flex-direction:row;align-items:center;color:var(--blue);font-size:15px;font-weight:600;margin:0}
+
+.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}

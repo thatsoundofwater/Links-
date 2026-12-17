@@ -21,5 +21,5 @@ window.SONGWATER = {
   checkout: { beat: '', song: '' },
 
   // Where order details + contact messages are sent (e.g. a Supabase edge function URL). Empty = not sent.
-  formEndpoint: ''
+  formEndpoint: 'https://dhwhclnebodoespzzwok.supabase.co/functions/v1/songwater-order'
 };
