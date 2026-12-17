@@ -224,13 +224,28 @@
 
   // play bar: press & hold to scrub
   let bd = null, holdT;
+  // tap the bar: it glides into a small icon in the corner (music keeps playing). tap the icon to bring it back.
+  const flip = (change) => {
+    const a = bar.getBoundingClientRect(); change(); const b = bar.getBoundingClientRect();
+    const dx = a.right - b.right;
+    if (Math.abs(dx) > 1 && bar.animate && !reduced.matches) bar.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], { duration: 650, easing: 'cubic-bezier(0.22,1,0.36,1)' });
+  };
+  const setMini = (on) => { if (dock.classList.contains('mini') === on) return; hap(); flip(() => dock.classList.toggle('mini', on)); bar.setAttribute('aria-label', on ? 'open the player' : ''); };
+  const isMini = () => dock.classList.contains('mini') && !dock.classList.contains('docked');
   bar.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('button')) return; const r = bar.getBoundingClientRect(); bd = { r, on: false };
+    if (isMini()) { bd = { mini: true }; return; }
+    if (e.target.closest('button')) return; const r = bar.getBoundingClientRect(); bd = { r, on: false, x: e.clientX, t: performance.now() };
     try { bar.setPointerCapture(e.pointerId); } catch (_) {}
     clearTimeout(holdT); holdT = setTimeout(() => { if (!bd) return; bd.on = true; bar.classList.add('scrubbing'); hap(); paint(); }, 240);
   });
   bar.addEventListener('pointermove', (e) => { if (bd && bd.on) seekTo((e.clientX - bd.r.left - 26) / (bd.r.width - 52)); });
-  const barUp = () => { clearTimeout(holdT); if (bd && bd.on) { bar.classList.remove('scrubbing'); paint(); } bd = null; };
+  const barUp = (e) => {
+    clearTimeout(holdT);
+    if (bd && bd.mini) { if (e.type === 'pointerup') setMini(false); bd = null; return; }
+    if (bd && bd.on) { bar.classList.remove('scrubbing'); paint(); }
+    else if (bd && e.type === 'pointerup' && performance.now() - bd.t < 240 && Math.abs(e.clientX - bd.x) < 8) setMini(true);
+    bd = null;
+  };
   bar.addEventListener('pointerup', barUp); bar.addEventListener('pointercancel', barUp);
 
   // first visit: demo plays silently; real audio starts on the first tap anywhere (browser rule)
@@ -243,7 +258,7 @@
 
   /* ---------- dock ---------- */
   const dock = $('#dock');
-  const onScroll = () => { const d = document.documentElement; const atBottom = innerHeight + scrollY >= d.scrollHeight - 160; dock.classList.toggle('docked', atBottom); $$('.circle').forEach((c) => (c.tabIndex = atBottom ? 0 : -1)); };
+  const onScroll = () => { const d = document.documentElement; const atBottom = innerHeight + scrollY >= d.scrollHeight - 160; if (dock.classList.contains('docked') !== atBottom) { if (dock.classList.contains('mini')) flip(() => dock.classList.toggle('docked', atBottom)); else dock.classList.toggle('docked', atBottom); } $$('.circle').forEach((c) => (c.tabIndex = atBottom ? 0 : -1)); };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   $('#toTop').addEventListener('click', () => { hap(); scrollTo({ top: 0, behavior: reduced.matches ? 'auto' : 'smooth' }); });
   $('#toOrder').addEventListener('click', () => { hap(); $('#songs').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' }); });

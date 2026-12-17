@@ -273,3 +273,19 @@ footer nav a,footer nav button{padding:8px 14px;border:none;background:none;curs
 html.jsscroll .rv,html.jsscroll .rv2{opacity:var(--p,0);transform:translateY(calc((1 - var(--p,0)) * 48px)) scale(calc(.97 + .03 * var(--p,0)));will-change:opacity,transform}
 html.jsscroll .zm{opacity:calc(.2 + .8 * var(--p,0));transform:scale(calc(.86 + .14 * var(--p,0)));will-change:opacity,transform}
 html.jsscroll .heroout{opacity:calc(1 - .75 * var(--p,0));transform:translateY(calc(var(--p,0) * -36px)) scale(calc(1 - .03 * var(--p,0)))}
+
+/* play bar → small icon (tap the bar) */
+.mini-play{display:none}
+.dock .dock-row{transition:max-width .65s var(--ease)}
+.ic{transition:width .5s var(--ease),opacity .3s ease}
+.bar-text{transition:opacity .3s ease}
+.bar{transition:width .65s var(--ease),padding .65s var(--ease),gap .65s var(--ease)}
+.dock.mini:not(.docked) .dock-row{max-width:100%}
+.dock.mini:not(.docked) .bar{width:44px;padding:0;gap:0;margin-left:auto;justify-content:center;cursor:pointer}
+.dock.mini:not(.docked) .bar-text,.dock.mini:not(.docked) .track{opacity:0;pointer-events:none}
+.dock.mini:not(.docked) .bar-text{flex:0 0 0}
+.dock.mini:not(.docked) .ic{width:0;min-width:0;padding:0;overflow:hidden;opacity:0;pointer-events:none}
+.dock.mini:not(.docked) .mini-play{display:block}
+.dock.mini:not(.docked) .eq{display:none}
+body.playing .dock.mini:not(.docked) .mini-play{display:none}
+body.playing .dock.mini:not(.docked) .eq{display:flex}
