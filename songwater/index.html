@@ -96,7 +96,7 @@
 
     <div class="panel" id="orderPanel">
       <div class="panel-inner">
-        <form class="order" id="orderForm" novalidate><input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
+        <form class="order" id="orderForm" novalidate>
           <div class="form-title">tell me about it.</div>
           <div class="chosen" id="chosenLine"></div>
 
@@ -133,7 +133,7 @@
           <label>your email<input name="email" type="email" placeholder="where the song gets sent" required></label>
           <button type="submit" class="pill big" id="checkoutBtn">continue to checkout</button>
           <div class="fine">secure checkout · delivered in 5–7 days</div>
-        </form>
+        <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp"></form>
       </div>
     </div>
 
@@ -157,7 +157,7 @@
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="contact" aria-hidden="true">
   <div class="grab"></div>
   <button type="button" class="x" id="closeSheet" aria-label="close"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2 L12 12 M12 2 L2 12" stroke="#6E6E73" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-  <form id="contactForm" novalidate><input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
+  <form id="contactForm" novalidate>
     <div class="sheet-title">say hi.</div>
     <div class="sheet-sub">questions, big orders, collabs. i read every one.</div>
     <div class="chips" id="topics" role="radiogroup" aria-label="what's it about"></div>
@@ -166,7 +166,7 @@
     <label>message<textarea name="message" rows="3" placeholder="what's on your mind?"></textarea></label>
     <button type="submit" class="pill big">send</button>
     <div class="fine">i usually reply within a day.</div>
-  </form>
+  <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp"></form>
   <div class="sent" id="sent" hidden>
     <svg width="56" height="56" viewBox="0 0 56 56"><circle cx="28" cy="28" r="26" fill="none" stroke="#0066CC" stroke-width="1.6" stroke-opacity="0.35"/><path class="ck" d="M18 29 L25 36 L39 21" fill="none" stroke="#0066CC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <div class="sheet-title">sent. talk soon.</div>
