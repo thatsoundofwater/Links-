@@ -272,7 +272,7 @@
     const dx = a.right - b.right;
     if (Math.abs(dx) > 1 && bar.animate && !reduced.matches) bar.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], { duration: 650, easing: 'cubic-bezier(0.22,1,0.36,1)' });
   };
-  const setMini = (on) => { if (dock.classList.contains('mini') === on) return; hap(); flip(() => dock.classList.toggle('mini', on)); bar.setAttribute('aria-label', on ? 'play or pause the music. hold to open the player' : ''); };
+  const setMini = (on) => { if (dock.classList.contains('mini') === on) return; hap(); dock.classList.toggle('mini', on); bar.setAttribute('aria-label', on ? 'play or pause the music. hold to open the player' : ''); };
   // the full bar only stays out while it's being used, then tucks back into the flame
   let tuckT; const scheduleTuck = () => { clearTimeout(tuckT); tuckT = setTimeout(() => { if (bd || dock.classList.contains('docked') || bar.matches(':hover')) return scheduleTuck(); setMini(true); }, 5000); };
   bar.addEventListener('pointerleave', () => { if (!dock.classList.contains('mini')) scheduleTuck(); });
