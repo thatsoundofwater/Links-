@@ -451,5 +451,15 @@
     $('#thanksBack').addEventListener('click', (e) => { e.preventDefault(); hap(); th.classList.remove('on'); setTimeout(() => { th.hidden = true; }, 700); });
   }
 
+  /* ---------- water-drop taps on buttons ---------- */
+  document.addEventListener('pointerdown', (e) => {
+    if (reduced.matches) return;
+    const el = e.target.closest('.pill, .chip, .seg button, .hero-cta'); if (!el) return;
+    const r = el.getBoundingClientRect(); const d = document.createElement('span'); d.className = 'drip';
+    d.style.left = (e.clientX - r.left) + 'px'; d.style.top = (e.clientY - r.top) + 'px';
+    d.style.setProperty('--ds', (Math.hypot(r.width, r.height) / 6).toFixed(1));
+    el.appendChild(d); setTimeout(() => d.remove(), 950);
+  }, { passive: true });
+
   renderOrder();
 })();

@@ -356,3 +356,31 @@ body.playing .bar-flame svg{animation:flick 1.7s ease-in-out infinite}
 .playing .beq g{animation-play-state:running}
 @keyframes beqx{from{transform:translateX(0)}to{transform:translateX(-20px)}}
 @media (prefers-reduced-motion:reduce){.beq g{animation:none}}
+
+/* ===== water everywhere ===== */
+@keyframes wavex{from{background-position-x:0}to{background-position-x:var(--wp,120px)}}
+/* 1. wave dividers */
+.hero-rule{height:10px;margin-top:28px;background:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='10' viewBox='0 0 120 10'%3E%3Cpath d='M0 5.0 C20.4 0.8 39.6 0.8 60 5.0 S99.6 9.2 120 5.0' fill='none' stroke='rgba(70,50,30,0.2)' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x 0 50%/120px 10px;-webkit-mask-image:linear-gradient(90deg,#000,rgba(0,0,0,.25));mask-image:linear-gradient(90deg,#000,rgba(0,0,0,.25));animation:rise 1s ease-out 1.6s both, wavex 9s linear infinite}
+.fade-rule{height:10px;background:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='10' viewBox='0 0 120 10'%3E%3Cpath d='M0 5.0 C20.4 0.8 39.6 0.8 60 5.0 S99.6 9.2 120 5.0' fill='none' stroke='rgba(70,50,30,0.2)' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x 0 50%/120px 10px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);animation:wavex 11s linear infinite}
+.tier .prev{border-bottom:none;background:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='10' viewBox='0 0 120 10'%3E%3Cpath d='M0 5.0 C20.4 0.8 39.6 0.8 60 5.0 S99.6 9.2 120 5.0' fill='none' stroke='rgba(70,50,30,0.2)' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x 0 100%/120px 10px;animation:wavex 10s linear infinite;padding-bottom:20px}
+/* 6. tide line at the footer */
+footer{border-top:none;position:relative}
+footer::before{content:'';position:absolute;left:0;right:0;top:-6px;height:12px;background:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='210' height='12' viewBox='0 0 210 12'%3E%3Cpath d='M0 6.0 C35.7 2.1 69.3 2.1 105 6.0 S174.3 9.9 210 6.0' fill='none' stroke='rgba(0,102,204,0.28)' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x 0 50%/210px 12px,url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='12' viewBox='0 0 160 12'%3E%3Cpath d='M0 6.0 C27.2 1.3 52.8 1.3 80 6.0 S132.8 10.7 160 6.0' fill='none' stroke='rgba(70,50,30,0.16)' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x 0 50%/160px 12px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);animation:tide 16s linear infinite}
+@keyframes tide{from{background-position:0 50%,0 50%}to{background-position:-210px 50%,160px 50%}}
+/* 3. breathing dot: a slow ripple ring */
+.status .dot{position:relative;animation:none}
+.status .dot::after,.status .dot::before{content:'';position:absolute;inset:0;border-radius:50%;border:1px solid rgba(0,102,204,.55);animation:ring 3.6s cubic-bezier(.2,.6,.3,1) infinite}
+.status .dot::before{animation-delay:1.8s}
+@keyframes ring{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.4);opacity:0}}
+/* 4. rippling progress line */
+.bline{height:8px;background:rgba(70,50,30,.07);-webkit-mask:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8' viewBox='0 0 40 8'%3E%3Cpath d='M0 4.0 C6.8 1.1 13.2 1.1 20 4.0 S33.2 6.9 40 4.0' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x 0 50%/40px 8px;mask:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8' viewBox='0 0 40 8'%3E%3Cpath d='M0 4.0 C6.8 1.1 13.2 1.1 20 4.0 S33.2 6.9 40 4.0' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") repeat-x 0 50%/40px 8px}
+.playing .brow.cur .bline{animation:blinex 1.4s linear infinite}
+@keyframes blinex{from{-webkit-mask-position:0 50%;mask-position:0 50%}to{-webkit-mask-position:40px 50%;mask-position:40px 50%}}
+/* 5. the string flows in when the site opens */
+.line-wrap{animation:rise 1.2s var(--ease) .3s both, drawin 2s cubic-bezier(.65,0,.35,1) .2s both}
+@keyframes drawin{from{clip-path:inset(-120px 100% -120px 0)}to{clip-path:inset(-120px 0 -120px 0)}}
+/* 2. water-drop taps */
+.pill,.chip,.seg button,.hero-cta{position:relative;overflow:hidden}
+.drip{position:absolute;border-radius:50%;pointer-events:none;width:12px;height:12px;margin:-6px 0 0 -6px;background:radial-gradient(circle,rgba(0,102,204,.06) 0%,rgba(0,102,204,.06) 45%,rgba(0,102,204,.32) 60%,rgba(0,102,204,0) 70%);animation:drip .9s cubic-bezier(.2,.6,.3,1) forwards}
+@keyframes drip{from{transform:scale(1);opacity:1}to{transform:scale(var(--ds,18));opacity:0}}
+@media (prefers-reduced-motion:reduce){.hero-rule,.fade-rule,.tier .prev,footer::before,.status .dot::after,.status .dot::before{animation:none}.drip{display:none}}
