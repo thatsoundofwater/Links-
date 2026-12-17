@@ -641,4 +641,28 @@
     }), { threshold: .8 });
     io.observe(row);
   })();
+
+  // questions: glide open and glide closed (height + fade), one at a time
+  (() => {
+    const qs = $$('.qa'); if (!qs.length) return;
+    const dur = reduced.matches ? 0 : 520, ease = 'cubic-bezier(0.22,1,0.36,1)';
+    const glide = (d, open) => {
+      const sum = $('summary', d), ans = $('.ans', d); if (d._anim) d._anim.cancel();
+      const start = d.offsetHeight;
+      if (open) d.open = true;
+      const end = open ? sum.offsetHeight + ans.offsetHeight : sum.offsetHeight;
+      d.style.overflow = 'hidden';
+      ans.animate([{ opacity: open ? 0 : 1, transform: open ? 'translateY(-6px)' : 'none' }, { opacity: open ? 1 : 0, transform: open ? 'none' : 'translateY(-4px)' }], { duration: dur * (open ? 1 : .6), easing: ease, fill: 'both' });
+      d._anim = d.animate([{ height: start + 'px' }, { height: end + 'px' }], { duration: dur, easing: ease });
+      d._anim.onfinish = () => { d._anim = null; d.style.overflow = ''; if (!open) d.open = false; d.classList.toggle('opening', false); };
+      d._anim.oncancel = () => { d.style.overflow = ''; };
+      d.classList.toggle('is-open', open);
+    };
+    qs.forEach((d) => $('summary', d).addEventListener('click', (e) => {
+      e.preventDefault(); hap();
+      const open = !d.classList.contains('is-open');
+      if (open) qs.forEach((o) => { if (o !== d && o.classList.contains('is-open')) glide(o, false); });
+      glide(d, open);
+    }));
+  })();
 })();
