@@ -404,14 +404,63 @@
     if (s.id === 'song') Object.assign(details, { voice: order.voice, lyrics: order.lyrics, say_name: f.say_name.value, must_say: f.must_say.value });
     const data = { details, song: s.id, price: priceOf(s) + (order.rush ? ' · rush ' + rr.label : ''), mood: order.mood, attachments: atts.map((a) => a.name), for: f.for.value, occasion: f.occasion.value, story: f.story.value, email: f.email.value,
       beat: order.used === 'desc' ? { describe: desc, bpm: $('#descBpm').value.replace(/\D/g, ''), notes: $('#descText').value } : (typeof order.used === 'number' ? C.beats[order.used].name : null) };
-    const cb = $('#checkoutBtn'); cb.classList.add('filling');
     data.website = f.website ? f.website.value : '';
+    pending = { data, s, f };
+    openReview(data, s);
+  });
+
+  // ---------- the stack: show them what's in their song before they pay ----------
+  let pending = null, rFocus;
+  const KIT = {
+    'r&b': ['keys', 'bass', 'drums', 'pads'], pop: ['synths', 'bass', 'drums', 'piano'], 'hip-hop': ['808s', 'drums', 'keys', 'sample'],
+    gospel: ['organ', 'piano', 'bass', 'drums', 'choir'], soul: ['rhodes', 'horns', 'bass', 'drums'], country: ['acoustic guitar', 'steel guitar', 'bass', 'drums'],
+    acoustic: ['acoustic guitar', 'piano', 'percussion'], 'lo-fi': ['dusty piano', 'soft drums', 'bass', 'vinyl'],
+    afrobeats: ['percussion', 'bass', 'guitar', 'synths'], 'piano soul': ['piano', 'bass', 'soft drums', 'strings'],
+  };
+  const ERA_DRUMS = { '70s': 'live drums', '80s': 'drum machine', '90s': 'boom bap' };
+  const stackFor = (data, s) => {
+    const d = data.details || {}; let genre = d.genre, lanes;
+    if (typeof order.used === 'number') genre = C.beats[order.used].mood;
+    if (order.used === 'desc') genre = desc.genre || '';
+    lanes = (KIT[genre] || ['piano', 'bass', 'drums', 'pads']).slice();
+    if (order.used === 'desc' && desc.sounds.length) lanes = desc.sounds.concat(lanes.filter((x) => !desc.sounds.some((y) => x.includes(y) || y.includes(x)))).slice(0, 6);
+    if (d.era && ERA_DRUMS[d.era]) lanes = lanes.map((x) => (/^drums$|soft drums|^808s$/.test(x) && !(x === '808s' && d.era !== '90s') ? ERA_DRUMS[d.era] : x));
+    if (s.id === 'song') {
+      const v = d.voice === 'duet' ? 'duet vocals' : 'lead vocal';
+      const top = [v]; if (['gospel', 'r&b', 'soul'].includes(genre)) top.push('harmonies');
+      lanes = top.concat(lanes);
+    }
+    return { lanes: Array.from(new Set(lanes)).slice(0, 7), genre };
+  };
+  const laneWave = (seed, w = 240, h = 22) => { let d = '', r = seed; const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+    for (let x = 0; x <= w; x += 3) { const a = (0.25 + 0.75 * rnd()) * (h / 2 - 2) * (0.6 + 0.4 * Math.sin(x / 19 + seed)); d += `M${x} ${(h / 2 - a).toFixed(1)}V${(h / 2 + a).toFixed(1)}`; } return d; };
+  const openReview = (data, s) => {
+    const d = data.details || {}; const { lanes, genre } = stackFor(data, s);
+    $('#rTitle').textContent = s.id === 'song' ? 'your song.' : 'your beat.';
+    const bits = ['for ' + data.for.trim().toLowerCase(), genre || (typeof order.used === 'number' ? C.beats[order.used].name : ''), d.era && d.era !== 'today' ? d.era : '',
+      d.bpm ? d.bpm + ' bpm' : (d.speed ? d.speed.split(' ')[0] : ''), s.id === 'song' ? (d.voice === 'duet' ? 'duet' : (d.voice || 'female') + ' voice') : '', s.id === 'song' ? d.lyrics : ''].filter(Boolean);
+    $('#rSum').innerHTML = bits.map((b) => `<span>${esc(b)}</span>`).join('<i>·</i>');
+    $('#rStack').innerHTML = lanes.map((name, i) => {
+      const col = MIST_PAL[(i * 2 + 3) % MIST_PAL.length]; const vocal = /vocal|harmon/.test(name); const start = vocal ? (name.startsWith('harmon') ? 38 : 14) : (i % 3 === 2 ? 6 : 0);
+      return `<div class="lane" style="--c:${col};--i:${i}"><div class="ln">${esc(name)}</div><div class="lc"><div class="clip" style="left:${start}%"><svg viewBox="0 0 240 22" preserveAspectRatio="none"><path d="${laneWave(i * 7 + 3)}"/></svg></div></div></div>`;
+    }).join('') + '<div class="playhead" aria-hidden="true"></div>';
+    $('#rGo').textContent = 'send it · checkout ' + data.price.split(' ')[0];
+    rFocus = document.activeElement; const r = $('#rSheet'); r.classList.remove('built'); r.classList.add('on'); scrim.classList.add('on'); r.setAttribute('aria-hidden', 'false');
+    requestAnimationFrame(() => requestAnimationFrame(() => r.classList.add('built')));
+    setTimeout(() => $('#rGo').focus({ preventScroll: true }), 450);
+  };
+  const closeR = () => { const r = $('#rSheet'); if (!r.classList.contains('on')) return; r.classList.remove('on', 'built'); scrim.classList.remove('on'); r.setAttribute('aria-hidden', 'true'); rFocus && rFocus.focus && rFocus.focus({ preventScroll: true }); };
+  $('#closeR').addEventListener('click', closeR); $('#rBack').addEventListener('click', () => { hap(); closeR(); });
+  $('#rSheet').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeR(); });
+  $('#rGo').addEventListener('click', async () => {
+    if (!pending) return; hap(); const { data, s, f } = pending; const go = $('#rGo'); if (go.classList.contains('filling')) return;
+    go.classList.add('filling');
     const [saved] = await Promise.all([send('order', data, atts), new Promise((r) => setTimeout(r, reduced.matches ? 0 : 950))]);
-    if (!saved) { cb.classList.remove('filling'); toast('couldn’t send that. check your connection and try again'); return; }
-    setTimeout(() => cb.classList.remove('filling'), 1600);
+    if (!saved) { go.classList.remove('filling'); toast('couldn’t send that. check your connection and try again'); return; }
+    setTimeout(() => go.classList.remove('filling'), 1600);
     const link = order.rush ? rushLink(s.id, order.rush) : C.checkout[s.id];
     if (link) location.href = link + (link.includes('?') ? '&' : '?') + 'prefilled_email=' + encodeURIComponent(f.email.value) + '&client_reference_id=' + encodeURIComponent(saved.id);
-    else toast('got it · checkout opens soon');
+    else { closeR(); toast('got it · checkout opens soon'); }
   });
 
   // contact sheet

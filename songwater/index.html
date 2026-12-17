@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://songwater.studio/og.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=12171413">
+<link rel="stylesheet" href="styles.css?v=12171415">
 </head>
 <body>
 <div class="pool" id="pool" aria-hidden="true"><i></i><i></i><i class="t"></i><b class="lamp"></b></div>
@@ -172,6 +172,17 @@
   </footer>
 </main>
 
+<!-- ============ REVIEW SHEET (the stack) ============ -->
+<div class="sheet rsheet" id="rSheet" role="dialog" aria-modal="true" aria-labelledby="rTitle" aria-hidden="true">
+  <div class="grab"></div>
+  <button type="button" class="x" id="closeR" aria-label="close"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2 L12 12 M12 2 L2 12" stroke="#6E6E73" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  <div class="sheet-title" id="rTitle">your song.</div>
+  <div class="r-sum" id="rSum"></div>
+  <div class="stack" id="rStack" aria-label="what's in it"></div>
+  <div class="r-ask">looks right?</div>
+  <button type="button" class="pill big" id="rGo">send it · checkout</button>
+  <button type="button" class="r-back" id="rBack">change something</button>
+</div>
 <!-- ============ QUESTIONS SHEET ============ -->
 <div class="sheet qsheet" id="qSheet" role="dialog" aria-modal="true" aria-label="questions" aria-hidden="true">
   <div class="grab"></div>
@@ -241,7 +252,7 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="config.js?v=12171413"></script>
-<script src="app.js?v=12171413"></script>
+<script src="config.js?v=12171415"></script>
+<script src="app.js?v=12171415"></script>
 </body>
 </html>
