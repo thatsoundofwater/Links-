@@ -446,6 +446,7 @@
     const update = () => {
       ticking = false;
       const vh = innerHeight;
+      $$('.rvs').forEach((el) => { const r = el.getBoundingClientRect(); el.style.setProperty('--p', smooth(clamp((vh - r.top) / (r.height + 80))).toFixed(4)); });
       $$('.rv, .rv2, .zm').forEach((el) => {
         const r = el.getBoundingClientRect();
         const k = el.classList.contains('zm') ? 'zm' : el.classList.contains('rv2') ? 'rv2' : 'rv';
@@ -671,4 +672,7 @@
       glide(d, open);
     }));
   })();
+
+  // app icons + friend picture fade in softly once loaded
+  $$('.more-apps img, .friend img').forEach((im) => { const done = () => im.classList.add('loaded'); if (im.complete && im.naturalWidth) done(); else { im.addEventListener('load', done); im.addEventListener('error', () => im.classList.add('failed')); } });
 })();

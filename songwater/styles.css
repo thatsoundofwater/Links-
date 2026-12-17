@@ -765,3 +765,33 @@ body:not(.playing) .bar-flame svg{transform:scale(.68) translateY(8%);opacity:.6
 .qa summary i::before{display:none}
 .qa summary i::after{content:"";position:absolute;inset:0;height:auto;margin:0;background:none;border-radius:1px;border-right:1.5px solid #AEAEB2;border-bottom:1.5px solid #AEAEB2;transform:rotate(-45deg)!important;transition:transform .45s cubic-bezier(.22,1,.36,1),border-color .3s ease}
 .qa.is-open summary i::after{transform:rotate(45deg) translate(-2px,-2px)!important;border-color:var(--blue)}
+
+/* ── polish round 2 ───────────────────────── */
+/* footer links fit on one line on phones */
+@media (max-width:480px){footer nav{gap:0}footer nav a,footer nav button{padding:8px 9px;font-size:14px}}
+/* footer wordmark in ink, like the top */
+.wordmark.small{color:var(--ink)}
+/* lowercase label, like the rest of the site */
+.eyebrow{text-transform:none;letter-spacing:.08em;font-weight:500;font-size:14px}
+/* thin warm scrollbar */
+html{scrollbar-width:thin;scrollbar-color:#D2CAC1 transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#D6CEC5;border-radius:10px;border:3px solid var(--linen)}
+::-webkit-scrollbar-thumb:hover{background:#C4BAAF}
+/* icons and the friend picture fade in once loaded */
+.more-apps .app img,.friend img{opacity:0;transition:opacity .9s ease,transform .6s cubic-bezier(.22,1,.36,1),box-shadow .6s ease}
+.more-apps .app img.loaded,.friend img.loaded{opacity:1}
+.more-apps .app img.failed,.friend img.failed{opacity:1}
+@media (prefers-reduced-motion:reduce){.more-apps .app img,.friend img{opacity:1}}
+/* links: a thin water line slides in underneath on hover (mouse only) */
+@media (hover:hover) and (pointer:fine){
+  .hero-cta,.use-in,#useDesc,footer nav a,footer nav button,.tier .tc,.friend .fn{background-image:linear-gradient(currentColor,currentColor);background-repeat:no-repeat;background-position:0 100%;background-size:0 1px;transition:background-size .5s cubic-bezier(.22,1,.36,1),opacity .2s ease}
+  footer nav a,footer nav button{background-position:50% calc(100% - 6px)}
+  .hero-cta:hover,.use-in:hover,#useDesc:hover,footer nav a:hover,footer nav button:hover,.tier:hover .tc,.friend:hover .fn{background-size:100% 1px}
+  footer nav a:hover,footer nav button:hover{background-size:calc(100% - 28px) 1px}
+}
+/* the last bits ease up as you reach them */
+@keyframes rvs{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@supports (animation-timeline: view()){@media (prefers-reduced-motion:no-preference){.rvs{animation:rvs linear both;animation-timeline:view();animation-range:entry 0% entry 100%}}}
+html.jsscroll .rvs{opacity:var(--p,0);transform:translateY(calc((1 - var(--p,0)) * 18px))}
