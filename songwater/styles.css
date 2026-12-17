@@ -804,3 +804,8 @@ html.jsscroll .rvs{opacity:var(--p,0);transform:translateY(calc((1 - var(--p,0))
 .opt-l{font-size:13px;color:var(--grey)}
 .optchips{display:flex;gap:8px;flex-wrap:wrap}
 .optchips .chip{padding:0 14px;white-space:nowrap}
+.song-only[hidden]{display:none!important}
+.order input.bpm,#descRow input.bpm{width:190px;padding:10px 14px;font-size:15px;border-radius:999px}
+#descRow input.bpm{margin-top:10px;border:1px solid rgba(70,50,30,.16);background:transparent;color:var(--ink);font-family:inherit;caret-color:var(--blue)}
+.optchips .chip .plus{color:var(--grey2);font-weight:500;margin-left:2px}
+.optchips .chip[aria-checked="true"] .plus{color:inherit;opacity:.7}

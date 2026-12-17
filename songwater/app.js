@@ -78,7 +78,7 @@
       </button>
       <div class="panel"><div><div class="desc-inner">
         <div class="grp"><div class="gl">genre</div><div class="chips" role="group" aria-label="genre">${chipSet(['r&b', 'hip-hop', 'pop', 'gospel', 'soul', 'lo-fi', 'afrobeats', 'country'], false, 'genre')}</div></div>
-        <div class="grp"><div class="gl">speed</div><div class="chips" role="group" aria-label="speed">${chipSet(['slow', 'mid-tempo', 'fast'], false, 'speed')}</div></div>
+        <div class="grp"><div class="gl">speed</div><div class="chips" role="group" aria-label="speed">${chipSet(['slow 60–80', 'mid 85–105', 'fast 110+'], false, 'speed')}</div><input class="soft bpm" id="descBpm" type="text" inputmode="numeric" maxlength="3" placeholder="exact bpm? (optional)" aria-label="exact bpm, optional"></div>
         <div class="grp"><div class="gl">sounds (pick any)</div><div class="chips" role="group" aria-label="sounds">${chipSet(['piano', 'guitar', 'strings', '808s', 'choir', 'synths', 'horns', 'live drums'], true, 'sounds')}</div></div>
         <textarea class="soft" id="descText" rows="2" aria-label="anything else about the beat" placeholder="anything else? a song it should feel like, a moment it should fit…"></textarea>
         <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><a href="#orderPanel" class="pill" id="useDesc">use my description ›</a><span class="small" style="font-size:13px">full song · $149</span></div>
@@ -113,13 +113,13 @@
     </button>`).join('');
 
   /* ---------- order state ---------- */
-  const order = { tier: null, used: null, mood: 'cry', rush: '', voice: 'female', genre: '', era: 'today', lyrics: 'clean' };
-  const OPTS = { voice: ['female', 'male', 'duet'], genre: ['r&b', 'pop', 'hip-hop', 'gospel', 'soul', 'country', 'acoustic', 'lo-fi'], era: ['today', '90s', '80s', '70s'], lyrics: ['clean', 'explicit'] };
+  const order = { tier: null, used: null, mood: 'cry', rush: '', voice: 'female', genre: '', era: 'today', lyrics: 'clean', speed: '' };
+  const OPTS = { voice: ['female', 'male', 'duet'], genre: ['r&b', 'pop', 'hip-hop', 'gospel', 'soul', 'country', 'acoustic', 'lo-fi'], era: ['today', '90s', '80s', '70s'], lyrics: ['clean', 'explicit'], speed: ['slow 60–80', 'mid 85–105', 'fast 110+'] };
   $$('.optchips').forEach((box) => {
     const k = box.dataset.k;
-    box.innerHTML = OPTS[k].map((v) => `<button type="button" class="chip" role="radio" data-v="${v}" aria-checked="${order[k] === v}">${v}</button>`).join('');
+    box.innerHTML = OPTS[k].map((v) => `<button type="button" class="chip" role="radio" data-v="${v}" aria-checked="${order[k] === v}">${k === 'speed' ? v.replace(/ (.+)$/, ' <span class="plus">$1</span>') : v}</button>`).join('');
     box.addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; hap();
-      order[k] = (k === 'genre' && order[k] === b.dataset.v) ? '' : b.dataset.v;
+      order[k] = ((k === 'genre' || k === 'speed') && order[k] === b.dataset.v) ? '' : b.dataset.v;
       $$('.chip', box).forEach((c) => c.setAttribute('aria-checked', String(c.dataset.v === order[k]))); });
   });
   const RUSH = C.rush || [{ id: '', label: '5–7 days', add: 0 }];
@@ -137,14 +137,16 @@
     if (s) {
       let line = s.name + ' · ' + s.price;
       if (s.id === 'song') {
-        const beat = order.used === 'desc' ? ([desc.genre, desc.speed].concat(desc.sounds).filter(Boolean).join(', ') || 'your description')
+        const beat = order.used === 'desc' ? ([desc.genre, desc.speed, ($('#descBpm').value.replace(/\D/g, '') ? $('#descBpm').value.replace(/\D/g, '') + ' bpm' : '')].concat(desc.sounds).filter(Boolean).join(', ') || 'your description')
           : (typeof order.used === 'number' ? C.beats[order.used].name : "i'll pick the right one");
         line += ' · beat: ' + beat;
       }
       $('#chosenLine').textContent = line;
       $('#attach').classList.add('on');
-      $('#songOpts').hidden = s.id !== 'song';
-      $('#genreRow').hidden = typeof order.used === 'number' || order.used === 'desc';
+      const ownBeat = typeof order.used === 'number' || order.used === 'desc';
+      $('#songOpts').hidden = false;
+      $$('#songOpts .song-only').forEach((el) => (el.hidden = s.id !== 'song'));
+      $('#genreRow').hidden = ownBeat; $('#speedRow').hidden = ownBeat;
       $('#attNote').textContent = s.id === 'beat' ? 'a hum, a voice memo, a melody you can’t get out of your head. i’ll play it back with real instruments.' : 'a hum, a melody, a voice memo of how it should go. i’ll build the song around it.';
       const canRush = forceRush || RUSH.slice(1).some((r) => rushLink(s.id, r.id));
       $('#rush').hidden = !canRush; if (!canRush) order.rush = '';
@@ -397,9 +399,11 @@
     hap();
     const s = C.songs.find((x) => x.id === order.tier);
     const rr = RUSH.find((x) => x.id === order.rush) || RUSH[0];
-    const details = s.id === 'song' ? { voice: order.voice, genre: (typeof order.used === 'number' || order.used === 'desc') ? '' : order.genre, era: order.era, lyrics: order.lyrics, say_name: f.say_name.value, must_say: f.must_say.value } : null;
+    const ownBeat = typeof order.used === 'number' || order.used === 'desc';
+    const details = { genre: ownBeat ? '' : order.genre, speed: ownBeat ? '' : order.speed, bpm: ownBeat ? '' : f.bpm.value.replace(/\D/g, ''), era: order.era };
+    if (s.id === 'song') Object.assign(details, { voice: order.voice, lyrics: order.lyrics, say_name: f.say_name.value, must_say: f.must_say.value });
     const data = { details, song: s.id, price: priceOf(s) + (order.rush ? ' · rush ' + rr.label : ''), mood: order.mood, attachments: atts.map((a) => a.name), for: f.for.value, occasion: f.occasion.value, story: f.story.value, email: f.email.value,
-      beat: order.used === 'desc' ? { describe: desc, notes: $('#descText').value } : (typeof order.used === 'number' ? C.beats[order.used].name : null) };
+      beat: order.used === 'desc' ? { describe: desc, bpm: $('#descBpm').value.replace(/\D/g, ''), notes: $('#descText').value } : (typeof order.used === 'number' ? C.beats[order.used].name : null) };
     const cb = $('#checkoutBtn'); cb.classList.add('filling');
     data.website = f.website ? f.website.value : '';
     const [saved] = await Promise.all([send('order', data, atts), new Promise((r) => setTimeout(r, reduced.matches ? 0 : 950))]);
