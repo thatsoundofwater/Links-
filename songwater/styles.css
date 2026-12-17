@@ -581,3 +581,29 @@ h1,h2,.wordmark,.tier .tp,.form-title,.sheet-title,.thanks-h,.lyr,.lv .row,.lv .
 .phone-wrap,.lv-wrap{position:relative}
 /* a little air between words in big headlines (helps on every font) */
 h1,h2,.thanks-h{word-spacing:.06em}
+
+/* Inter: keep the regular two-story a (the single-story one looked off) */
+body{font-feature-settings:normal}
+/* custom beat attachments */
+.attach{display:none;flex-direction:column;gap:10px}
+.attach.on{display:flex;animation:npw .7s var(--ease) both}
+.att-lab{font-size:13px;color:var(--grey)}
+.att-lab span{margin-left:6px;color:#AEA79F}
+.att-row{display:flex;gap:10px;flex-wrap:wrap}
+.att-btn{gap:8px;font-size:15px;font-weight:600;color:var(--blue);cursor:pointer}
+.att-btn .rdot{width:8px;height:8px;border-radius:50%;background:#E5484D;box-shadow:0 0 0 3px rgba(229,72,77,.14)}
+.att-btn.rec{color:#C8302F}
+.att-btn.rec .rdot{animation:recpulse 1.1s ease-in-out infinite}
+@keyframes recpulse{50%{transform:scale(.7);box-shadow:0 0 0 7px rgba(229,72,77,0)}}
+.att-list{display:flex;flex-direction:column;gap:8px}
+.att-list:empty{display:none}
+.att{display:flex;align-items:center;gap:12px;padding:8px 10px 8px 8px;border-radius:16px;background:rgba(255,255,255,.7);border:1px solid rgba(70,50,30,.08);animation:npw .5s var(--ease) both}
+.att-play{width:32px;height:32px;border-radius:50%;border:none;background:var(--raised);box-shadow:var(--soft);display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+.att.playing .att-play svg{opacity:.4}
+.att-wave{width:44px;height:14px;flex:0 0 auto;background:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='14' viewBox='0 0 44 14'%3E%3Cpath d='M0 7 C4 2 7 2 11 7 S18 12 22 7 S29 2 33 7 S40 12 44 7' fill='none' stroke='%230066CC' stroke-opacity='.55' stroke-width='1.4'/%3E%3C/svg%3E") repeat-x 0 0/44px 14px}
+.att.playing .att-wave{animation:attw 1s linear infinite}
+@keyframes attw{to{background-position-x:44px}}
+.att-name{flex:1;min-width:0;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.att-x{width:28px;height:28px;border:none;background:none;border-radius:50%;font-size:20px;line-height:1;color:var(--grey);cursor:pointer}
+.att-note{font-size:13px;line-height:1.45;color:var(--grey)}
+form label.att-btn,.attach label.att-btn{display:inline-flex;flex-direction:row;align-items:center;color:var(--blue);font-size:15px;font-weight:600;margin:0}

@@ -117,6 +117,7 @@
         line += ' · beat: ' + beat;
       }
       $('#chosenLine').textContent = line;
+      $('#attach').classList.toggle('on', s.id === 'beat');
       $('#checkoutBtn').textContent = 'continue to checkout · ' + s.price;
     }
   };
@@ -334,17 +335,27 @@
   if (reduced.matches) { t = introEnd + total; lvPaint(); } else { lvPaint(); setInterval(() => { t = t >= end ? 0 : t + 1; lvPaint(); }, 360); }
 
   /* ---------- forms ---------- */
-  const send = async (kind, data) => { if (!C.formEndpoint) return false; try { await fetch(C.formEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, ...data }) }); return true; } catch (_) { return false; } };
+  const send = async (kind, data, files) => {
+    if (!C.formEndpoint) return false;
+    try {
+      if (files && files.length) {
+        const fd = new FormData(); fd.append('payload', JSON.stringify({ kind, ...data }));
+        files.forEach((a, i) => fd.append('file' + i, a.blob, a.name));
+        await fetch(C.formEndpoint, { method: 'POST', body: fd });
+      } else await fetch(C.formEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, ...data }) });
+      return true;
+    } catch (_) { return false; }
+  };
   $('#orderForm').addEventListener('submit', async (e) => {
     e.preventDefault(); const f = e.target;
     if (!f.for.value.trim()) { f.for.focus(); toast('tell me who or what it’s for'); return; }
     if (!/^\S+@\S+\.\S+$/.test(f.email.value)) { f.email.focus(); toast('add the email the song goes to'); return; }
     hap();
     const s = C.songs.find((x) => x.id === order.tier);
-    const data = { song: s.id, price: s.price, mood: order.mood, for: f.for.value, occasion: f.occasion.value, story: f.story.value, email: f.email.value,
+    const data = { song: s.id, price: s.price, mood: order.mood, attachments: s.id === 'beat' ? atts.map((a) => a.name) : [], for: f.for.value, occasion: f.occasion.value, story: f.story.value, email: f.email.value,
       beat: order.used === 'desc' ? { describe: desc, notes: $('#descText').value } : (typeof order.used === 'number' ? C.beats[order.used].name : null) };
     const cb = $('#checkoutBtn'); cb.classList.add('filling');
-    await Promise.all([send('order', data), new Promise((r) => setTimeout(r, reduced.matches ? 0 : 950))]);
+    await Promise.all([send('order', data, s.id === 'beat' ? atts : []), new Promise((r) => setTimeout(r, reduced.matches ? 0 : 950))]);
     setTimeout(() => cb.classList.remove('filling'), 1600);
     const link = C.checkout[s.id];
     if (link) location.href = link + (link.includes('?') ? '&' : '?') + 'prefilled_email=' + encodeURIComponent(f.email.value);
@@ -507,6 +518,56 @@
     };
     requestAnimationFrame(stir);
   }
+
+  /* ---------- custom beat: hum it or attach a sound ---------- */
+  const atts = []; const MAXB = 25 * 1024 * 1024;
+  const fmtS = (sec) => Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0');
+  const attList = $('#attList');
+  const renderAtts = () => {
+    attList.innerHTML = atts.map((a, i) => `<div class="att" data-i="${i}">
+      <button type="button" class="att-play" aria-label="play ${esc(a.name)}"><svg width="12" height="12" viewBox="0 0 18 18"><path d="M5.5 3.6 L14.6 9 L5.5 14.4 Z" fill="none" stroke="#0066CC" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+      <span class="att-wave" aria-hidden="true"></span>
+      <span class="att-name">${esc(a.label)}</span>
+      <button type="button" class="att-x" aria-label="remove ${esc(a.name)}">×</button></div>`).join('');
+    $$('.att', attList).forEach((el) => {
+      const a = atts[+el.dataset.i];
+      $('.att-x', el).addEventListener('click', () => { hap(); if (a.audio) a.audio.pause(); URL.revokeObjectURL(a.url); atts.splice(+el.dataset.i, 1); renderAtts(); });
+      $('.att-play', el).addEventListener('click', () => {
+        hap(); if (!a.audio) { a.audio = new Audio(a.url); a.audio.addEventListener('ended', () => el.classList.remove('playing')); }
+        if (a.audio.paused) { atts.forEach((o) => o.audio && o !== a && o.audio.pause()); $$('.att', attList).forEach((x) => x.classList.remove('playing')); if (P.playing) $('#barPlay').click(); a.audio.play(); el.classList.add('playing'); }
+        else { a.audio.pause(); el.classList.remove('playing'); }
+      });
+    });
+  };
+  const addAtt = (blob, name, label) => {
+    if (blob.size > MAXB) { toast('that one’s over 25 MB. try a shorter clip'); return; }
+    if (atts.length >= 3) { toast('3 sounds max'); return; }
+    atts.push({ blob, name, label, url: URL.createObjectURL(blob) }); renderAtts();
+  };
+  $('#attFile').addEventListener('change', (e) => { [...e.target.files].forEach((f) => addAtt(f, f.name, f.name.replace(/\.[^.]+$/, '').toLowerCase().slice(0, 28))); e.target.value = ''; });
+  let rec = null, recChunks = [], recT0 = 0, recTimer = 0, recStream = null;
+  const recBtn = $('#recBtn');
+  const stopRec = () => { if (rec && rec.state !== 'inactive') rec.stop(); };
+  recBtn.addEventListener('click', async () => {
+    hap();
+    if (rec && rec.state === 'recording') { stopRec(); return; }
+    if (!navigator.mediaDevices || !window.MediaRecorder) { toast('recording isn’t supported here. attach a voice memo instead'); return; }
+    try { recStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } }); }
+    catch (_) { toast('mic is off. allow it, or attach a voice memo'); return; }
+    if (P.playing) $('#barPlay').click();
+    const type = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find((t) => MediaRecorder.isTypeSupported(t)) || '';
+    rec = new MediaRecorder(recStream, type ? { mimeType: type } : undefined); recChunks = [];
+    rec.ondataavailable = (ev) => ev.data.size && recChunks.push(ev.data);
+    rec.onstop = () => {
+      clearInterval(recTimer); recStream.getTracks().forEach((t) => t.stop()); recBtn.classList.remove('rec'); $('.t', recBtn).textContent = 'hum it';
+      const secs = (performance.now() - recT0) / 1000; if (secs < 1) return;
+      const mt = rec.mimeType || 'audio/webm'; const ext = mt.includes('mp4') ? 'm4a' : 'webm';
+      addAtt(new Blob(recChunks, { type: mt }), `hum-${atts.length + 1}.${ext}`, 'hum · ' + fmtS(secs));
+    };
+    rec.start(); recT0 = performance.now(); recBtn.classList.add('rec');
+    const tick = () => { const sec = (performance.now() - recT0) / 1000; $('.t', recBtn).textContent = 'stop · ' + fmtS(sec); if (sec >= 90) stopRec(); };
+    tick(); recTimer = setInterval(tick, 250);
+  });
 
   renderOrder();
 })();
