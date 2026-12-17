@@ -620,7 +620,8 @@ input,textarea{caret-color:var(--blue)}
 .order input:not([type=file]):focus,.order textarea:focus,.order select:focus,#contactForm input:not(.hp):focus,#contactForm textarea:focus{background-size:calc(100% - 28px) 2px}
 /* 4. prices fill up like a glass, once */
 .tier .tp{background:linear-gradient(to top,var(--ink) 50%,#D9D3CC 50%) 0 0/100% 200% no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
-.tier .tp.filled{animation:tpfill 1.4s cubic-bezier(.4,0,.2,1) .25s both}
+.tier .tp{transition:background-position 1.4s cubic-bezier(.4,0,.2,1)}
+.tier .tp.filled{background-position:0 100%;transition-delay:.25s}
 @keyframes tpfill{from{background-position:0 0}to{background-position:0 100%}}
 .tier .tp.done{background-position:0 100%}
 /* 5. ripple from the @ on the thank-you screen */
