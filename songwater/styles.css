@@ -299,3 +299,38 @@ body.playing .bar-flame svg{animation:flick 1.7s ease-in-out infinite}
 .dock.mini:not(.docked) .bar-flame{pointer-events:none;margin-left:0}
 .dock.mini:not(.docked) .bar .eq,.dock.mini:not(.docked) .mini-play,body.playing .dock.mini:not(.docked) .eq{display:none!important}
 @media (prefers-reduced-motion:reduce){body.playing .bar-flame svg{animation:none}}
+
+/* mist color follows the beat */
+@property --tint{syntax:'<color>';inherits:true;initial-value:rgb(130,168,214)}
+#mist{transition:--tint 1.8s ease}
+
+/* pluck */
+.line-wrap path.pl{transform:none!important;animation:none!important;transition:opacity .3s ease}
+
+/* their name, live (under the name field) */
+.name-prev{min-height:0;height:0;overflow:hidden;margin-top:-6px;font-size:17px;font-weight:600;letter-spacing:-.3px;color:var(--ink);transition:height .6s var(--ease),margin .6s var(--ease)}
+.name-prev.on{height:28px;margin-top:-2px}
+.name-prev .w{display:inline-block;color:#C9C2BA;opacity:0;transform:translateY(6px);filter:blur(3px)}
+.name-prev .w .name,.name-prev .name{color:var(--blue)}
+.name-prev.on .w{animation:npw .7s var(--ease) both, nplit .5s ease both;animation-delay:calc(var(--i) * .12s), calc(.35s + var(--i) * .22s)}
+@keyframes npw{to{opacity:1;transform:none;filter:none}}
+@keyframes nplit{from{color:#C9C2BA}to{color:var(--ink)}}
+.lv .card .n,.lv .row .name,.tname{transition:color .3s ease}
+
+/* headlines light up like lyrics */
+.litup .lw{opacity:.16;transition:opacity .55s ease}
+.litup .lw.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.litup .lw{opacity:1}}
+
+/* thank-you screen */
+.thanks{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 42%,#F6F3EF 0%,#ECE8E3 60%,#E2DDD7 100%);opacity:0;transition:opacity .7s ease}
+.thanks.on{opacity:1}
+.thanks-in{width:min(520px,100%);display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.thanks-line{width:100%;height:70px;overflow:visible;margin:18px 0 6px}
+.thanks-h{font-size:clamp(34px,8vw,52px);line-height:1.04;letter-spacing:-.04em;margin:0}
+.thanks-h .w{display:inline-block;color:#C9C2BA;opacity:0;transform:translateY(10px);filter:blur(4px)}
+.thanks.on .thanks-h .w{animation:npw .8s var(--ease) both, nplit .6s ease both;animation-delay:calc(.5s + var(--i) * .1s), calc(1.1s + var(--i) * .28s)}
+.thanks-sub{color:var(--grey);font-size:16px;line-height:1.5;margin:0;opacity:0}
+.thanks.on .thanks-sub{animation:npw .9s var(--ease) 3.6s both}
+#thanksBack{opacity:0}
+.thanks.on #thanksBack{animation:npw .9s var(--ease) 3.9s both}

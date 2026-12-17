@@ -8,6 +8,15 @@
 <meta property="og:title" content="songw@ter: songs that flow">
 <meta property="og:description" content="a song, made for anything. your person. your dog. your business.">
 <meta name="theme-color" content="#F1EDE8">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://songwater.studio/">
+<meta property="og:image" content="https://songwater.studio/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://songwater.studio/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -26,6 +35,7 @@
         <svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
           <path class="s1 ink" fill="none" stroke="#1D1D1F" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
           <path class="s2 ink2" fill="none" stroke="#1D1D1F" stroke-opacity="0.28" stroke-width="1.2" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+          <path class="pl" id="pluck" fill="none" stroke="#1D1D1F" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke" d="M0 50 L600 50" opacity="0"></path>
         </svg>
         <svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true" class="blue" id="blueLine">
           <path class="s1" fill="none" stroke="#0066CC" stroke-width="1.8" stroke-linecap="round" vector-effect="non-scaling-stroke" filter="drop-shadow(0 0 5px rgba(0,102,204,0.45))"></path>
@@ -102,7 +112,8 @@
             </div>
           </div>
 
-          <label>who or what is it for?<input name="for" type="text" placeholder="maya, my dog biscuit, my coffee shop…" required></label>
+          <label>who or what is it for?<input name="for" type="text" placeholder="maya, my dog biscuit, my coffee shop…" required autocomplete="off"></label>
+          <div class="name-prev" id="namePrev" aria-hidden="true"></div>
           <label>the occasion
             <select name="occasion">
               <option>birthday</option><option>anniversary</option><option>wedding</option><option>just because</option><option>in memory</option><option>new baby</option><option>graduation</option><option>my pet</option><option>my business or brand</option><option>my film</option><option>my show</option><option>a commercial</option><option>my team or crew</option><option>a holiday</option><option>something else</option>
@@ -181,6 +192,15 @@
   </div>
 </div>
 
+<div class="thanks" id="thanks" hidden role="dialog" aria-modal="true" aria-labelledby="thanksH">
+  <div class="thanks-in">
+    <div class="wordmark small">songw<span class="at">@</span>ter</div>
+    <svg class="thanks-line" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true"><path id="thanksPath" fill="none" stroke="#0066CC" stroke-width="1.8" stroke-linecap="round" vector-effect="non-scaling-stroke" d="M0 50 L600 50"/></svg>
+    <h2 id="thanksH" class="thanks-h"></h2>
+    <p class="thanks-sub">your receipt is on its way to your email. i'll send your song in 5–7 days.</p>
+    <a href="/" class="pill" id="thanksBack">back to songw@ter</a>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="config.js"></script>
