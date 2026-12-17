@@ -190,7 +190,7 @@
     if (analyser && P.playing) {
       analyser.getByteFrequencyData(freq);
       let s = 0; for (let i = 1; i < 10; i++) s += freq[i]; const lvl = s / (9 * 255);
-      kick = Math.max(lvl > kick ? lvl : kick * 0.9, 0); hero.style.setProperty('--kick', Math.min(1, Math.max(0, (kick - 0.35) * 2.2)).toFixed(3));
+      kick = Math.max(lvl > kick ? lvl : kick * 0.9, 0); document.documentElement.style.setProperty('--kick', Math.min(1, Math.max(0, (kick - 0.35) * 2.2)).toFixed(3));
     }
     requestAnimationFrame(loop);
   };
@@ -234,7 +234,7 @@
   const isMini = () => dock.classList.contains('mini') && !dock.classList.contains('docked');
   bar.addEventListener('pointerdown', (e) => {
     if (isMini()) { bd = { mini: true }; return; }
-    if (e.target.closest('button')) return; const r = bar.getBoundingClientRect(); bd = { r, on: false, x: e.clientX, t: performance.now() };
+    if (e.target.closest('button, a')) return; const r = bar.getBoundingClientRect(); bd = { r, on: false, x: e.clientX, t: performance.now() };
     try { bar.setPointerCapture(e.pointerId); } catch (_) {}
     clearTimeout(holdT); holdT = setTimeout(() => { if (!bd) return; bd.on = true; bar.classList.add('scrubbing'); hap(); paint(); }, 240);
   });

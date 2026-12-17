@@ -289,3 +289,12 @@ html.jsscroll .heroout{opacity:calc(1 - .75 * var(--p,0));transform:translateY(c
 .dock.mini:not(.docked) .eq{display:none}
 body.playing .dock.mini:not(.docked) .mini-play{display:none}
 body.playing .dock.mini:not(.docked) .eq{display:flex}
+
+/* fl@me in the play bar (taps through to fl@me on the App Store) */
+.bar-flame{width:16px;height:20px;margin-left:-2px;flex:0 0 auto;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 100%;transform:scale(calc(.94 + var(--kick,0) * .22));transition:transform .08s linear,opacity .3s ease;-webkit-tap-highlight-color:transparent}
+.bar-flame svg{display:block;transform-origin:50% 100%;filter:drop-shadow(0 0 3px rgba(255,150,40,.35))}
+body.playing .bar-flame svg{animation:flick 1.7s ease-in-out infinite}
+@keyframes flick{0%,100%{transform:scaleY(.94) skewX(0)}22%{transform:scaleY(1.06) skewX(-3deg)}48%{transform:scaleY(.97) skewX(2deg)}74%{transform:scaleY(1.09) skewX(-1.5deg)}}
+.dock:not(.mini) .bar .eq,.dock.docked .bar .eq{display:none!important}
+.dock.mini:not(.docked) .bar-flame{display:none}
+@media (prefers-reduced-motion:reduce){body.playing .bar-flame svg{animation:none}}
