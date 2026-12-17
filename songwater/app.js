@@ -113,7 +113,15 @@
     </button>`).join('');
 
   /* ---------- order state ---------- */
-  const order = { tier: null, used: null, mood: 'cry', rush: '' };
+  const order = { tier: null, used: null, mood: 'cry', rush: '', voice: 'female', genre: '', era: 'today', lyrics: 'clean' };
+  const OPTS = { voice: ['female', 'male', 'duet'], genre: ['r&b', 'pop', 'hip-hop', 'gospel', 'soul', 'country', 'acoustic', 'afrobeats'], era: ['today', '90s', '80s', '70s'], lyrics: ['clean', 'explicit'] };
+  $$('.optchips').forEach((box) => {
+    const k = box.dataset.k;
+    box.innerHTML = OPTS[k].map((v) => `<button type="button" class="chip" role="radio" data-v="${v}" aria-checked="${order[k] === v}">${v}</button>`).join('');
+    box.addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; hap();
+      order[k] = (k === 'genre' && order[k] === b.dataset.v) ? '' : b.dataset.v;
+      $$('.chip', box).forEach((c) => c.setAttribute('aria-checked', String(c.dataset.v === order[k]))); });
+  });
   const RUSH = C.rush || [{ id: '', label: '5–7 days', add: 0 }];
   const rushLink = (tier, r) => (C.checkout || {})[tier + '_' + r] || '';
   const forceRush = /[?&]rush=1/.test(location.search);
@@ -135,6 +143,8 @@
       }
       $('#chosenLine').textContent = line;
       $('#attach').classList.add('on');
+      $('#songOpts').hidden = s.id !== 'song';
+      $('#genreRow').hidden = typeof order.used === 'number' || order.used === 'desc';
       $('#attNote').textContent = s.id === 'beat' ? 'a hum, a voice memo, a melody you can’t get out of your head. i’ll play it back with real instruments.' : 'a hum, a melody, a voice memo of how it should go. i’ll build the song around it.';
       const canRush = forceRush || RUSH.slice(1).some((r) => rushLink(s.id, r.id));
       $('#rush').hidden = !canRush; if (!canRush) order.rush = '';
@@ -387,7 +397,8 @@
     hap();
     const s = C.songs.find((x) => x.id === order.tier);
     const rr = RUSH.find((x) => x.id === order.rush) || RUSH[0];
-    const data = { song: s.id, price: priceOf(s) + (order.rush ? ' · rush ' + rr.label : ''), mood: order.mood, attachments: atts.map((a) => a.name), for: f.for.value, occasion: f.occasion.value, story: f.story.value, email: f.email.value,
+    const details = s.id === 'song' ? { voice: order.voice, genre: (typeof order.used === 'number' || order.used === 'desc') ? '' : order.genre, era: order.era, lyrics: order.lyrics, say_name: f.say_name.value, must_say: f.must_say.value } : null;
+    const data = { details, song: s.id, price: priceOf(s) + (order.rush ? ' · rush ' + rr.label : ''), mood: order.mood, attachments: atts.map((a) => a.name), for: f.for.value, occasion: f.occasion.value, story: f.story.value, email: f.email.value,
       beat: order.used === 'desc' ? { describe: desc, notes: $('#descText').value } : (typeof order.used === 'number' ? C.beats[order.used].name : null) };
     const cb = $('#checkoutBtn'); cb.classList.add('filling');
     data.website = f.website ? f.website.value : '';

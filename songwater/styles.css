@@ -795,3 +795,12 @@ html{scrollbar-width:thin;scrollbar-color:#D2CAC1 transparent}
 @keyframes rvs{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @supports (animation-timeline: view()){@media (prefers-reduced-motion:no-preference){.rvs{animation:rvs linear both;animation-timeline:view();animation-range:entry 0% entry 100%}}}
 html.jsscroll .rvs{opacity:var(--p,0);transform:translateY(calc((1 - var(--p,0)) * 18px))}
+
+/* full-song options */
+.songonly{display:flex;flex-direction:column;gap:16px}
+.songonly[hidden]{display:none}
+.optrow{display:flex;flex-direction:column;gap:8px}
+.optrow[hidden]{display:none}
+.opt-l{font-size:13px;color:var(--grey)}
+.optchips{display:flex;gap:8px;flex-wrap:wrap}
+.optchips .chip{padding:0 14px;white-space:nowrap}
