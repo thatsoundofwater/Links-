@@ -4,6 +4,11 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  // always open at the top (no remembered scroll spot, no #section jumps)
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (_) {}
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  const toTopNow = () => window.scrollTo(0, 0);
+  toTopNow(); addEventListener('load', toTopNow); addEventListener('pageshow', (e) => { if (e.persisted) toTopNow(); });
   const body = document.body;
   const hero = $('.hero');
   const hap = () => { try { navigator.vibrate && navigator.vibrate(6); } catch (_) {} };
