@@ -315,5 +315,28 @@
     }, 2800), 3600);
   }
 
+  // scroll effects fallback: same motion as the CSS scroll timelines, driven by JS
+  if (!(window.CSS && CSS.supports('animation-timeline: view()')) && !reduced.matches) {
+    document.documentElement.classList.add('jsscroll');
+    const ranges = { rv: [0, .30], rv2: [.10, .38], zm: [0, .40] };
+    const smooth = (t) => t * t * (3 - 2 * t);
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const vh = innerHeight;
+      $$('.rv, .rv2, .zm').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        const k = el.classList.contains('zm') ? 'zm' : el.classList.contains('rv2') ? 'rv2' : 'rv';
+        const [a, b] = ranges[k], span = vh + r.height;
+        const t = clamp(((vh - r.top) / span - a) / (b - a));
+        el.style.setProperty('--p', smooth(t).toFixed(4));
+      });
+      $$('.heroout').forEach((el) => el.style.setProperty('--p', clamp(scrollY / 520).toFixed(4)));
+    };
+    const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    addEventListener('scroll', req, { passive: true }); addEventListener('resize', req);
+    update(); setTimeout(update, 300);
+  }
+
   renderOrder();
 })();

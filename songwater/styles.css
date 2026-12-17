@@ -268,3 +268,8 @@ footer nav a,footer nav button{padding:8px 14px;border:none;background:none;curs
 .rot>span.on{opacity:1;filter:none;transform:none}
 .rot>span.out{transform:translateY(-.2em)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* scroll effects for browsers without scroll timelines (iPhone Safari before iOS 26) */
+html.jsscroll .rv,html.jsscroll .rv2{opacity:var(--p,0);transform:translateY(calc((1 - var(--p,0)) * 48px)) scale(calc(.97 + .03 * var(--p,0)));will-change:opacity,transform}
+html.jsscroll .zm{opacity:calc(.2 + .8 * var(--p,0));transform:scale(calc(.86 + .14 * var(--p,0)));will-change:opacity,transform}
+html.jsscroll .heroout{opacity:calc(1 - .75 * var(--p,0));transform:translateY(calc(var(--p,0) * -36px)) scale(calc(1 - .03 * var(--p,0)))}
