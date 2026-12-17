@@ -52,6 +52,7 @@
       </button>
       <div class="bline"><i></i></div>
       <div class="rfill" aria-hidden="true"><span class="edge"></span></div>
+      <a href="#orderPanel" class="use-in">use this beat ›</a>
       <div class="panel"><div><div class="bpanel-inner">
         <a href="#orderPanel" class="pill use">use this beat for my song ›</a>
         <span class="small" style="font-size:13px">full song · $149</span>
@@ -223,7 +224,7 @@
   // controls
   rows.forEach((r, i) => {
     $('.beat', r).addEventListener('click', () => { hap(); if (i === P.idx && P.playing) pause(); else play(i, i !== P.idx); });
-    $('.use', r).addEventListener('click', () => { order.used = i; order.tier = 'song'; renderOrder(); });
+    [$('.use', r), $('.use-in', r)].forEach((a) => a && a.addEventListener('click', () => { order.used = i; order.tier = 'song'; renderOrder(); }));
   });
   $('#descBtn').addEventListener('click', () => {
     hap();
