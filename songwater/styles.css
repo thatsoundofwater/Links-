@@ -514,3 +514,13 @@ body.playing:not(.reactive-audio) .pool{animation:poolpulse var(--beatg,.7s) eas
 .thanks{background:radial-gradient(ellipse at 25% 30%,color-mix(in srgb,var(--tint) 26%,transparent),transparent 55%),radial-gradient(ellipse at 78% 62%,color-mix(in srgb,var(--tint2) 24%,transparent),transparent 55%),radial-gradient(ellipse at 50% 42%,#F6F3EF 0%,#ECE8E3 60%,#E2DDD7 100%)}
 /* price cards always finish appearing, even at the very bottom of a tall screen */
 @supports (animation-timeline: view()){@media (prefers-reduced-motion:no-preference){.tier.rv,.tier.rv2{animation-range:entry 0% entry 85%}}}
+/* type: bold for the statement, thin for the echo */
+h1,h2{font-weight:650}
+.hero h1 .l2,h2 .grey,.lyric-sec h2 .grey{font-weight:300;letter-spacing:-.035em}
+.tier .tp{font-weight:300;font-size:46px;letter-spacing:-1.6px}
+.litsteps{font-weight:400}
+.beat .nm{font-weight:500}
+.hero-sub{font-weight:400}
+.form-title,.sheet-title{font-weight:600}
+.name-prev{font-weight:500}
+.tier .tn{font-weight:500}
