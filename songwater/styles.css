@@ -296,5 +296,6 @@ body.playing .dock.mini:not(.docked) .eq{display:flex}
 body.playing .bar-flame svg{animation:flick 1.7s ease-in-out infinite}
 @keyframes flick{0%,100%{transform:scaleY(.94) skewX(0)}22%{transform:scaleY(1.06) skewX(-3deg)}48%{transform:scaleY(.97) skewX(2deg)}74%{transform:scaleY(1.09) skewX(-1.5deg)}}
 .dock:not(.mini) .bar .eq,.dock.docked .bar .eq{display:none!important}
-.dock.mini:not(.docked) .bar-flame{display:none}
+.dock.mini:not(.docked) .bar-flame{pointer-events:none;margin-left:0}
+.dock.mini:not(.docked) .bar .eq,.dock.mini:not(.docked) .mini-play,body.playing .dock.mini:not(.docked) .eq{display:none!important}
 @media (prefers-reduced-motion:reduce){body.playing .bar-flame svg{animation:none}}
