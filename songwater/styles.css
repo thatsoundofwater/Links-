@@ -389,3 +389,13 @@ footer::before{content:'';position:absolute;left:0;right:0;top:-6px;height:12px;
 .hero-rule,.fade-rule{background:none!important;animation:rise 1s ease-out 1.6s both!important;height:0!important}
 .tier .prev{background:none!important;animation:none!important}
 footer::before{display:none!important}
+
+/* progress line: still water. a straight hairline, the played part fills in blue,
+   and a small drop sits at the playhead sending out a soft ripple on every beat */
+.bline{height:2px!important;-webkit-mask:none!important;mask:none!important;animation:none!important;overflow:visible!important;background:rgba(70,50,30,.08)!important;margin-top:4px;margin-bottom:4px}
+.bline i{position:relative;border-radius:2px;background:linear-gradient(90deg,rgba(0,102,204,0),rgba(0,102,204,.55) 40%,var(--blue))}
+.bline i::after{content:'';position:absolute;right:-3.5px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 3px rgba(0,102,204,.10),0 0 10px rgba(0,102,204,.45)}
+.bline i::before{content:'';position:absolute;right:-3.5px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;border:1px solid rgba(0,102,204,.6);opacity:0}
+.playing .brow.cur .bline i::before{animation:beatring var(--beatg,.7s) cubic-bezier(.2,.6,.3,1) infinite}
+@keyframes beatring{0%{transform:scale(1);opacity:.75}100%{transform:scale(4.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.bline i::before{animation:none!important}}
