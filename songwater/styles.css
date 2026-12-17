@@ -384,3 +384,8 @@ footer::before{content:'';position:absolute;left:0;right:0;top:-6px;height:12px;
 .drip{position:absolute;border-radius:50%;pointer-events:none;width:12px;height:12px;margin:-6px 0 0 -6px;background:radial-gradient(circle,rgba(0,102,204,.06) 0%,rgba(0,102,204,.06) 45%,rgba(0,102,204,.32) 60%,rgba(0,102,204,0) 70%);animation:drip .9s cubic-bezier(.2,.6,.3,1) forwards}
 @keyframes drip{from{transform:scale(1);opacity:1}to{transform:scale(var(--ds,18));opacity:0}}
 @media (prefers-reduced-motion:reduce){.hero-rule,.fade-rule,.tier .prev,footer::before,.status .dot::after,.status .dot::before{animation:none}.drip{display:none}}
+
+/* separators removed (no lines, no waves) */
+.hero-rule,.fade-rule{background:none!important;animation:rise 1s ease-out 1.6s both!important;height:0!important}
+.tier .prev{background:none!important;animation:none!important}
+footer::before{display:none!important}
