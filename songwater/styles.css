@@ -633,3 +633,5 @@ input,textarea{caret-color:var(--blue)}
 .pill,.chip,.seg button,.hero-cta,.line-btn{transition:scale .5s cubic-bezier(.34,1.56,.64,1),translate .5s cubic-bezier(.34,1.56,.64,1)}
 .pill:active,.chip:active,.seg button:active,.hero-cta:active,.line-btn:active{scale:.97;translate:0 1.5px;transition-duration:.12s}
 @media (prefers-reduced-motion:reduce){.tier .tp{background-position:0 100%;animation:none!important}.thanks .wordmark .at::before,.thanks .wordmark .at::after{animation:none!important}}
+
+.hero h1 .l1{text-wrap:balance}
