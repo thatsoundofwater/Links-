@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>songw@ter: songs that flow</title>
+<meta name="description" content="custom beats and full songs, made for anyone or anything. written and produced by Rainy Keys.">
+<meta property="og:title" content="songw@ter: songs that flow">
+<meta property="og:description" content="a song, made for anything. your person. your dog. your business.">
+<meta name="theme-color" content="#F1EDE8">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="wrap hero-top rise">
+    <div class="wordmark sweep">songw<span class="at">@</span>ter</div>
+    <div class="status"><span class="dot"></span>taking orders</div>
+  </div>
+
+  <div class="hero-mid">
+    <div class="mist heroout" id="mist" aria-hidden="true"></div>
+    <button type="button" class="line-btn" id="lineBtn" aria-label="play beat">
+      <div class="line-wrap">
+        <svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
+          <path class="s1 ink" fill="none" stroke="#1D1D1F" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+          <path class="s2 ink2" fill="none" stroke="#1D1D1F" stroke-opacity="0.28" stroke-width="1.2" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+        </svg>
+        <svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true" class="blue" id="blueLine">
+          <path class="s1" fill="none" stroke="#0066CC" stroke-width="1.8" stroke-linecap="round" vector-effect="non-scaling-stroke" filter="drop-shadow(0 0 5px rgba(0,102,204,0.45))"></path>
+          <path class="s2" fill="none" stroke="#0066CC" stroke-opacity="0.4" stroke-width="1.2" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+        </svg>
+      </div>
+    </button>
+    <div class="caption" id="caption">tap the line to play my beats</div>
+  </div>
+
+  <div class="wrap hero-bottom heroout">
+    <h1><span class="l1">a song, made for anything.</span><span class="l2">your person. your dog. your business.</span></h1>
+    <div class="hero-rule"></div>
+    <div class="hero-row">
+      <div class="hero-sub">custom beat or full song. ready in 5–7 days.</div>
+      <a href="#songs" class="hero-cta">order a song ›</a>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+
+  <!-- ============ LYRIC VIDEO ============ -->
+  <section class="lyric-sec">
+    <div class="rv lyric-copy">
+      <div class="eyebrow">the lyric video</div>
+      <h2>they'll hear their name.<br><span class="grey">and watch it light up.</span></h2>
+      <p>every full song comes with a vertical lyric video. each word lights as it's sung, and the name glows blue, whether it's a person, a pet or your shop. made to be posted.</p>
+    </div>
+    <div class="zm phone">
+      <div class="screen" id="lyricScreen">
+        <div class="island"></div>
+        <div class="sheen"></div>
+        <div class="lv" id="lv"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="fade-rule"></div>
+
+  <!-- ============ BEATS ============ -->
+  <section id="beats" class="beats-sec">
+    <div class="sec-head">
+      <h2 class="rv">pick a beat.<br><span class="grey">i'll write your song on it.</span></h2>
+      <div class="rv small">all beats by Rainy Keys</div>
+    </div>
+    <div class="beat-list" id="beatList"></div>
+  </section>
+
+  <div class="fade-rule"></div>
+
+  <!-- ============ SONGS ============ -->
+  <section id="songs" class="songs-sec">
+    <h2 class="zm center">what are we making?</h2>
+    <p class="rv center steps">tell me what it's for <span class="arr">→</span> i write and produce it <span class="arr">→</span> you give it in 5–7 days</p>
+    <div class="tiers" id="tiers"></div>
+
+    <div class="panel" id="orderPanel">
+      <div class="panel-inner">
+        <form class="order" id="orderForm" novalidate>
+          <div class="form-title">tell me about it.</div>
+          <div class="chosen" id="chosenLine"></div>
+
+          <div class="mood-block">
+            <div class="label">this song should…</div>
+            <div class="seg" role="radiogroup" aria-label="song mood">
+              <div class="seg-pill" id="segPill"></div>
+              <button type="button" role="radio" data-mood="laugh" aria-checked="false">make them laugh</button>
+              <button type="button" role="radio" data-mood="cry" aria-checked="true">make them cry</button>
+            </div>
+            <div class="mood-lines">
+              <div data-line="laugh">inside jokes, roasts, a jingle stuck in everyone's head.</div>
+              <div data-line="cry" class="on">the moments, the feeling, the words you never said out loud.</div>
+            </div>
+          </div>
+
+          <label>who or what is it for?<input name="for" type="text" placeholder="maya, my dog biscuit, my coffee shop…" required></label>
+          <label>the occasion
+            <select name="occasion">
+              <option>birthday</option><option>anniversary</option><option>wedding</option><option>just because</option><option>in memory</option><option>new baby</option><option>graduation</option><option>my pet</option><option>my business or brand</option><option>my team or crew</option><option>a holiday</option><option>something else</option>
+            </select>
+          </label>
+          <label>the story<textarea name="story" rows="4" placeholder="the inside jokes, what you love about it, the moment it's for…"></textarea></label>
+          <label>your email<input name="email" type="email" placeholder="where the song gets sent" required></label>
+          <button type="submit" class="pill big" id="checkoutBtn">continue to checkout</button>
+          <div class="fine">secure checkout · delivered in 5–7 days</div>
+        </form>
+      </div>
+    </div>
+
+    <p class="disclose">every beat, word and note is made by me. full-song vocals are sung by an AI voice.</p>
+  </section>
+
+  <footer>
+    <div class="foot-mark">
+      <div class="wordmark small">songw<span class="at">@</span>ter</div>
+      <div class="tag">songs that flow</div>
+    </div>
+    <nav>
+      <a href="#beats">beats</a><a href="#songs">songs</a><button type="button" id="contactLink" aria-haspopup="dialog">contact</button><a href="terms.html">terms</a>
+    </nav>
+    <div class="copy">© 2026 · written and produced by Rainy Keys</div>
+  </footer>
+</main>
+
+<!-- ============ CONTACT SHEET ============ -->
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="contact" aria-hidden="true">
+  <div class="grab"></div>
+  <button type="button" class="x" id="closeSheet" aria-label="close"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 2 L12 12 M12 2 L2 12" stroke="#6E6E73" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  <form id="contactForm" novalidate>
+    <div class="sheet-title">say hi.</div>
+    <div class="sheet-sub">questions, big orders, collabs. i read every one.</div>
+    <div class="chips" id="topics" role="radiogroup" aria-label="what's it about"></div>
+    <label>your name<input name="name" type="text" placeholder="what should i call you?"></label>
+    <label>your email<input name="email" type="email" placeholder="so i can write back" required></label>
+    <label>message<textarea name="message" rows="3" placeholder="what's on your mind?"></textarea></label>
+    <button type="submit" class="pill big">send</button>
+    <div class="fine">i usually reply within a day.</div>
+  </form>
+  <div class="sent" id="sent" hidden>
+    <svg width="56" height="56" viewBox="0 0 56 56"><circle cx="28" cy="28" r="26" fill="none" stroke="#0066CC" stroke-width="1.6" stroke-opacity="0.35"/><path class="ck" d="M18 29 L25 36 L39 21" fill="none" stroke="#0066CC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="sheet-title">sent. talk soon.</div>
+    <div class="sheet-sub">keep the music on while you wait.</div>
+    <button type="button" class="pill" id="doneBtn">done</button>
+  </div>
+</div>
+
+<!-- ============ PLAY BAR ============ -->
+<div class="dock" id="dock">
+  <div class="dock-row">
+    <button type="button" class="glass circle" id="toTop" aria-label="back to top" tabindex="-1">
+      <svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 13 V3 M3.5 7.5 L8 3 L12.5 7.5" fill="none" stroke="#1D1D1F" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="glass bar" id="bar">
+      <div class="eq" id="barEq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="bar-text" id="barText"><b id="barName">velvet hour</b><span> · Rainy Keys</span></div>
+      <input type="range" min="0" max="1000" value="0" id="seek" class="sr" aria-label="scrub beat">
+      <button type="button" class="ic" id="barPlay" aria-label="play beat">
+        <svg width="14" height="14" viewBox="0 0 18 18" class="i-play"><path d="M5 3.2 L15 9 L5 14.8 Z" fill="#1D1D1F" stroke="#1D1D1F" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        <svg width="14" height="14" viewBox="0 0 18 18" class="i-pause"><rect x="4" y="3" width="3.2" height="12" rx="1.2" fill="#1D1D1F"/><rect x="10.8" y="3" width="3.2" height="12" rx="1.2" fill="#1D1D1F"/></svg>
+      </button>
+      <button type="button" class="ic" id="barNext" aria-label="next beat">
+        <svg width="14" height="14" viewBox="0 0 18 18"><path d="M3 3.5 L11 9 L3 14.5 Z" fill="#1D1D1F"/><rect x="12.5" y="3.5" width="2.4" height="11" rx="1" fill="#1D1D1F"/></svg>
+      </button>
+      <div class="track" id="track"><div class="fill" id="barFill"></div></div>
+    </div>
+    <button type="button" class="glass circle" id="toOrder" aria-label="start an order" tabindex="-1">
+      <svg width="18" height="18" viewBox="0 0 18 18"><path d="M6.5 13.2 V3.6 L14 2 V11.4" fill="none" stroke="#0066CC" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4.6" cy="13.4" r="2" fill="none" stroke="#0066CC" stroke-width="1.6"/><circle cx="12.1" cy="11.6" r="2" fill="none" stroke="#0066CC" stroke-width="1.6"/></svg>
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

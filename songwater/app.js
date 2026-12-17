@@ -1,0 +1,299 @@
+/* songw@ter — app.js */
+(() => {
+  const C = window.SONGWATER;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const body = document.body;
+  const hero = $('.hero');
+  const hap = () => { try { navigator.vibrate && navigator.vibrate(6); } catch (_) {} };
+  const toSec = (t) => { const [m, s] = t.split(':').map(Number); return m * 60 + s; };
+  const fmt = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  const clamp = (v) => Math.max(0, Math.min(0.999, v));
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let toastT;
+  const toast = (msg) => { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2800); };
+
+  /* ---------- hero line ---------- */
+  const wave = (n, A) => { let d = ''; for (let x = 0; x <= 600; x += 6) d += (x ? ' L' : 'M') + x + ' ' + (50 + A * Math.sin(n * Math.PI * x / 600)).toFixed(2); return d; };
+  $$('.line-wrap .s1').forEach((p) => p.setAttribute('d', wave(3, 30)));
+  $$('.line-wrap .s2').forEach((p) => p.setAttribute('d', wave(8, 11)));
+
+  /* ---------- mist ---------- */
+  const mistDefs = [
+    { x: 50, y: 50, w: 700, h: 260, c: 'rgba(255,255,255,0.95)', dx: 40, dy: 14, d: 23, k: 1 },
+    { x: 34, y: 46, w: 440, h: 230, c: 'rgba(130,168,214,0.36)', dx: 46, dy: 18, d: 29, k: 2 },
+    { x: 68, y: 56, w: 480, h: 240, c: 'rgba(130,168,214,0.32)', dx: -38, dy: 16, d: 26, k: 2 },
+    { x: 44, y: 60, w: 300, h: 150, c: 'rgba(255,250,243,0.80)', dx: 30, dy: -12, d: 19, k: 4 },
+    { x: 58, y: 42, w: 340, h: 170, c: 'rgba(125,162,210,0.22)', dx: -26, dy: 10, d: 21, k: 4 }
+  ];
+  const mist = $('#mist');
+  mist.innerHTML = mistDefs.map((b, i) =>
+    `<div class="d" style="left:${b.x}%;top:${b.y}%;width:${b.w}px;height:${b.h}px;margin:${-b.h / 2}px 0 0 ${-b.w / 2}px;--dx:${b.dx}px;--dy:${b.dy}px;--dur:${b.d}s;--delay:${-i * 3}s"><div class="b" data-k="${b.k}" data-i="${i}" style="background:radial-gradient(closest-side, ${b.c}, rgba(255,255,255,0) 100%)"></div></div>`).join('');
+
+  /* ---------- beats list ---------- */
+  const list = $('#beatList');
+  const chipSet = (items, multi, group) => items.map((x) => `<button type="button" class="chip" data-g="${group}" data-v="${esc(x)}" aria-pressed="false">${esc(x)}</button>`).join('');
+  list.innerHTML = C.beats.map((b, i) => `
+    <div class="brow" data-i="${i}">
+      <button type="button" class="beat" aria-label="play ${esc(b.name)}">
+        <span class="lead" aria-hidden="true">
+          <span class="num">${i + 1}</span>
+          <svg class="pi" width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.8 L10 6 L3 10.2 Z" fill="#0066CC"/></svg>
+          <span class="beq"><i></i><i></i><i></i><i></i></span>
+        </span>
+        <span class="info"><span class="nm" style="display:block">${esc(b.name)}</span><span class="meta" style="display:block">${esc(b.mood)} · ${b.bpm} bpm</span></span>
+        <span class="len">${esc(b.len)}</span>
+      </button>
+      <div class="bline"><i></i></div>
+      <div class="panel"><div><div class="bpanel-inner">
+        <a href="#orderPanel" class="pill use">use this beat for my song ›</a>
+        <span class="small" style="font-size:13px">full song · $149</span>
+      </div></div></div>
+    </div>`).join('') + `
+    <div class="brow" id="descRow">
+      <button type="button" class="beat" id="descBtn" aria-expanded="false">
+        <span class="lead" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M10.5 2.5 L13.5 5.5 L6 13 L2.5 13.5 L3 10 Z" fill="none" stroke="#0066CC" stroke-width="1.4" stroke-linejoin="round"/></svg></span>
+        <span class="info"><span class="nm" style="display:block;color:#0066CC">or describe the beat</span><span class="meta" style="display:block">tell me the vibe and i'll make it from scratch</span></span>
+      </button>
+      <div class="panel"><div><div class="desc-inner">
+        <div class="grp"><div class="gl">genre</div><div class="chips" role="group" aria-label="genre">${chipSet(['r&b', 'hip-hop', 'pop', 'gospel', 'soul', 'lo-fi', 'afrobeats', 'country'], false, 'genre')}</div></div>
+        <div class="grp"><div class="gl">speed</div><div class="chips" role="group" aria-label="speed">${chipSet(['slow', 'mid-tempo', 'fast'], false, 'speed')}</div></div>
+        <div class="grp"><div class="gl">sounds (pick any)</div><div class="chips" role="group" aria-label="sounds">${chipSet(['piano', 'guitar', 'strings', '808s', 'choir', 'synths', 'horns', 'live drums'], true, 'sounds')}</div></div>
+        <textarea class="soft" id="descText" rows="2" aria-label="anything else about the beat" placeholder="anything else? a song it should feel like, a moment it should fit…"></textarea>
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><a href="#orderPanel" class="pill" id="useDesc">use my description ›</a><span class="small" style="font-size:13px">full song · $149</span></div>
+      </div></div></div>
+    </div>`;
+  const rows = $$('.brow[data-i]');
+  const desc = { genre: null, speed: null, sounds: [] };
+  $$('#descRow .chip').forEach((ch) => ch.addEventListener('click', () => {
+    hap(); const g = ch.dataset.g, v = ch.dataset.v;
+    if (g === 'sounds') { desc.sounds = desc.sounds.includes(v) ? desc.sounds.filter((x) => x !== v) : desc.sounds.concat(v); }
+    else { desc[g] = desc[g] === v ? null : v; }
+    $$(`#descRow .chip[data-g="${g}"]`).forEach((c) => c.setAttribute('aria-pressed', g === 'sounds' ? String(desc.sounds.includes(c.dataset.v)) : String(desc[g] === c.dataset.v)));
+  }));
+
+  /* ---------- tiers ---------- */
+  const pattern = ['w','b','w','b','w','w','b','w','b','w','b','w'];
+  const mini = Array.from({ length: 16 }, (_, i) => { const w = pattern[i % 12] === 'w'; const h = Math.round((w ? 26 : 18) + 16 * Math.abs(Math.sin(i * 0.9))); return `<i class="${w ? 'w' : 'k'}" style="height:${h}px;--d:${(0.5 + (i % 4) * 0.12).toFixed(2)}s;--dl:${(i * 0.07).toFixed(2)}s"></i>`; }).join('');
+  const lyr = ['happy', 'birthday', 'maya,', 'this', "one's", 'only', 'yours.'].map((w, i) => `<span class="${w.startsWith('maya') ? 'name' : ''}" style="--dl:${(i * 0.38).toFixed(2)}s">${w} </span>`).join('');
+  $('#tiers').innerHTML = C.songs.map((s, i) => `
+    <button type="button" class="tier ${i ? 'rv2' : 'rv'}" data-id="${s.id}" aria-expanded="false">
+      <div class="prev" aria-hidden="true">${s.id === 'beat' ? `<div class="mini">${mini}</div>` : `<div class="lyr">${lyr}</div>`}</div>
+      <div class="tn">${esc(s.name)}</div><div class="tl">${esc(s.length)}</div>
+      <div class="tp">${esc(s.price)}</div><p class="td">${esc(s.desc)}</p>
+      <div class="tc">choose ${esc(s.name)} ›</div>
+    </button>`).join('');
+
+  /* ---------- order state ---------- */
+  const order = { tier: null, used: null, mood: 'cry' };
+  const panel = $('#orderPanel');
+  const renderOrder = () => {
+    $$('.tier').forEach((t) => {
+      const on = t.dataset.id === order.tier; t.classList.toggle('sel', on); t.setAttribute('aria-expanded', String(on));
+      const s = C.songs.find((x) => x.id === t.dataset.id); $('.tc', t).textContent = on ? 'selected ✓' : 'choose ' + s.name + ' ›';
+    });
+    const s = C.songs.find((x) => x.id === order.tier);
+    panel.classList.toggle('open', !!s);
+    if (s) {
+      let line = s.name + ' · ' + s.price;
+      if (s.id === 'song') {
+        const beat = order.used === 'desc' ? ([desc.genre, desc.speed].concat(desc.sounds).filter(Boolean).join(', ') || 'your description')
+          : (typeof order.used === 'number' ? C.beats[order.used].name : "i'll pick the right one");
+        line += ' · beat: ' + beat;
+      }
+      $('#chosenLine').textContent = line;
+      $('#checkoutBtn').textContent = 'continue to checkout · ' + s.price;
+    }
+  };
+  $$('.tier').forEach((t) => t.addEventListener('click', () => { hap(); order.tier = order.tier === t.dataset.id ? null : t.dataset.id; renderOrder(); }));
+  const seg = $('.seg');
+  $$('.seg button').forEach((b) => b.addEventListener('click', () => {
+    hap(); order.mood = b.dataset.mood; seg.dataset.mood = order.mood;
+    $$('.seg button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+    $$('.mood-lines div').forEach((d) => d.classList.toggle('on', d.dataset.line === order.mood));
+  }));
+  seg.dataset.mood = 'cry';
+
+  /* ---------- player ---------- */
+  const P = { idx: 0, playing: false, prog: 0, scrub: false, open: 0, started: false };
+  const hasFiles = C.beats.some((b) => b.file);
+  const audio = new Audio(); audio.preload = 'auto'; audio.crossOrigin = 'anonymous';
+  let actx, gain, analyser, freq, demoLast = 0;
+
+  const ensureAudio = () => {
+    if (actx || !hasFiles) return;
+    try {
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = actx.createMediaElementSource(audio);
+      gain = actx.createGain(); gain.gain.value = 0;
+      analyser = actx.createAnalyser(); analyser.fftSize = 512; analyser.smoothingTimeConstant = 0.6;
+      freq = new Uint8Array(analyser.frequencyBinCount);
+      src.connect(gain); gain.connect(analyser); analyser.connect(actx.destination);
+      hero.classList.add('reactive');
+    } catch (_) { actx = null; }
+  };
+  const fade = (to, ms) => new Promise((res) => {
+    if (gain && actx) { const t = actx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.linearRampToValueAtTime(to, t + ms / 1000); setTimeout(res, ms); }
+    else { audio.volume = to; res(); }
+  });
+  const cur = () => C.beats[P.idx];
+  const dur = () => (audio.duration && isFinite(audio.duration)) ? audio.duration : toSec(cur().len);
+
+  const setBeatVars = () => { hero.style.setProperty('--beat', (60 / cur().bpm).toFixed(3) + 's');
+    $$('.mist .b').forEach((b) => { const k = +b.dataset.k, i = +b.dataset.i, bs = 60 / cur().bpm; b.style.setProperty('--pulse', (bs * k).toFixed(3) + 's'); b.style.setProperty('--pdelay', (i * bs / 2).toFixed(3) + 's'); }); };
+
+  const load = (i) => { P.idx = i; P.open = i; P.prog = 0; if (cur().file) { audio.src = cur().file; } setBeatVars(); renderPlayer(); };
+  const play = async (i, fresh) => {
+    if (i !== undefined && (i !== P.idx || fresh)) { if (P.playing && cur().file) await fade(0, 250); load(i); }
+    P.playing = true; P.started = true;
+    if (cur().file) { ensureAudio(); if (actx && actx.state === 'suspended') actx.resume(); try { await audio.play(); } catch (_) {} fade(1, 600); }
+    demoLast = performance.now(); renderPlayer();
+  };
+  const pause = async () => { P.playing = false; renderPlayer(); if (cur().file && !audio.paused) { await fade(0, 450); if (!P.playing) audio.pause(); } };
+  const next = () => play((P.idx + 1) % C.beats.length, true);
+  audio.addEventListener('ended', next);
+  const seekTo = (p) => { P.prog = clamp(p); if (cur().file && audio.duration) audio.currentTime = P.prog * audio.duration; paint(); };
+
+  const renderPlayer = () => {
+    body.classList.toggle('playing', P.playing); hero.classList.toggle('playing', P.playing);
+    rows.forEach((r, i) => { r.classList.toggle('cur', i === P.idx); r.classList.toggle('open', i === P.open); $('.panel', r).classList.toggle('open', i === P.open);
+      $('.beat', r).setAttribute('aria-label', (i === P.idx && P.playing ? 'pause ' : 'play ') + C.beats[i].name); });
+    $('#descRow').classList.toggle('open', P.open === 'desc'); $('.panel', $('#descRow')).classList.toggle('open', P.open === 'desc'); $('#descBtn').setAttribute('aria-expanded', String(P.open === 'desc'));
+    $('#barName').textContent = cur().name;
+    const lbl = P.playing ? 'pause beat' : 'play beat'; $('#barPlay').setAttribute('aria-label', lbl); $('#lineBtn').setAttribute('aria-label', lbl);
+    paint();
+  };
+  const bar = $('#bar');
+  const paint = () => {
+    const pct = (P.prog * 100).toFixed(2);
+    $('#blueLine').style.clipPath = `inset(-60px ${(100 - pct).toFixed(2)}% -60px 0)`;
+    $('#barFill').style.width = pct + '%';
+    rows.forEach((r, i) => { $('.bline i', r).style.width = (i === P.idx ? pct : 0) + '%'; });
+    $('#seek').value = Math.round(P.prog * 1000);
+    const t = fmt(P.prog * dur()) + ' / ' + cur().len;
+    $('#caption').textContent = P.scrub ? t : (P.playing ? 'now playing · ' + cur().name + ' · drag the line to skim' : 'tap the line to play my beats');
+    const bt = $('#barText');
+    if (bar.classList.contains('scrubbing')) { bt.classList.add('time'); bt.innerHTML = `<b>${fmt(P.prog * dur())}</b><span> / ${esc(cur().len)}</span>`; }
+    else if (bt.classList.contains('time')) { bt.classList.remove('time'); bt.innerHTML = `<b id="barName">${esc(cur().name)}</b><span> · Rainy Keys</span>`; }
+  };
+
+  // frame loop: progress + audio-reactive mist
+  let kick = 0;
+  const loop = (now) => {
+    if (P.playing && !P.scrub && !bar.classList.contains('scrubbing')) {
+      if (cur().file && audio.duration) P.prog = audio.currentTime / audio.duration;
+      else if (!cur().file) { P.prog += (now - demoLast) / 1000 / toSec(cur().len); if (P.prog >= 1) { next(); } }
+      paint();
+    }
+    demoLast = now;
+    if (analyser && P.playing) {
+      analyser.getByteFrequencyData(freq);
+      let s = 0; for (let i = 1; i < 10; i++) s += freq[i]; const lvl = s / (9 * 255);
+      kick = Math.max(lvl > kick ? lvl : kick * 0.9, 0); hero.style.setProperty('--kick', Math.min(1, Math.max(0, (kick - 0.35) * 2.2)).toFixed(3));
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+
+  // controls
+  rows.forEach((r, i) => {
+    $('.beat', r).addEventListener('click', () => { hap(); if (i === P.idx && P.playing) pause(); else play(i, i !== P.idx); });
+    $('.use', r).addEventListener('click', () => { order.used = i; order.tier = 'song'; renderOrder(); });
+  });
+  $('#descBtn').addEventListener('click', () => { hap(); P.open = P.open === 'desc' ? P.idx : 'desc'; renderPlayer(); });
+  $('#useDesc').addEventListener('click', () => { order.used = 'desc'; order.tier = 'song'; renderOrder(); });
+  $('#barPlay').addEventListener('click', () => { hap(); P.playing ? pause() : play(); });
+  $('#barNext').addEventListener('click', () => { hap(); next(); });
+  $('#seek').addEventListener('input', (e) => seekTo(e.target.value / 1000));
+
+  // hero line: tap = play/pause, drag = skim
+  const lineBtn = $('#lineBtn'); let hd = null, skipClick = false;
+  lineBtn.addEventListener('pointerdown', (e) => { hd = { x: e.clientX, r: lineBtn.getBoundingClientRect(), moved: false }; try { lineBtn.setPointerCapture(e.pointerId); } catch (_) {} });
+  lineBtn.addEventListener('pointermove', (e) => { if (!hd) return; if (!hd.moved && Math.abs(e.clientX - hd.x) > 6) { hd.moved = true; P.scrub = true; } if (hd.moved) seekTo((e.clientX - hd.r.left) / hd.r.width); });
+  const heroUp = () => { if (hd && hd.moved) { skipClick = true; setTimeout(() => (skipClick = false), 400); P.scrub = false; paint(); } hd = null; };
+  lineBtn.addEventListener('pointerup', heroUp); lineBtn.addEventListener('pointercancel', heroUp);
+  lineBtn.addEventListener('click', () => { if (skipClick) return; hap(); P.playing ? pause() : play(); });
+
+  // play bar: press & hold to scrub
+  let bd = null, holdT;
+  bar.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return; const r = bar.getBoundingClientRect(); bd = { r, on: false };
+    try { bar.setPointerCapture(e.pointerId); } catch (_) {}
+    clearTimeout(holdT); holdT = setTimeout(() => { if (!bd) return; bd.on = true; bar.classList.add('scrubbing'); hap(); paint(); }, 240);
+  });
+  bar.addEventListener('pointermove', (e) => { if (bd && bd.on) seekTo((e.clientX - bd.r.left - 26) / (bd.r.width - 52)); });
+  const barUp = () => { clearTimeout(holdT); if (bd && bd.on) { bar.classList.remove('scrubbing'); paint(); } bd = null; };
+  bar.addEventListener('pointerup', barUp); bar.addEventListener('pointercancel', barUp);
+
+  // first visit: demo plays silently; real audio starts on the first tap anywhere (browser rule)
+  load(0);
+  if (!hasFiles && !reduced.matches) play();
+  if (hasFiles) {
+    const kickoff = (e) => { if (!P.started && !e.target.closest('.beat,#barPlay,#barNext,#lineBtn')) play(); document.removeEventListener('pointerdown', kickoff, true); };
+    document.addEventListener('pointerdown', kickoff, true);
+  }
+
+  /* ---------- dock ---------- */
+  const dock = $('#dock');
+  const onScroll = () => { const d = document.documentElement; const atBottom = innerHeight + scrollY >= d.scrollHeight - 160; dock.classList.toggle('docked', atBottom); $$('.circle').forEach((c) => (c.tabIndex = atBottom ? 0 : -1)); };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  $('#toTop').addEventListener('click', () => { hap(); scrollTo({ top: 0, behavior: reduced.matches ? 'auto' : 'smooth' }); });
+  $('#toOrder').addEventListener('click', () => { hap(); $('#songs').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' }); });
+
+  /* ---------- lyric video in the phone ---------- */
+  const lv = $('#lv');
+  const lines = ['maya, you walked in like morning', 'and the whole room learned your name', 'you laugh before the joke is over', 'and somehow i do the same', 'so here is a song, only yours', 'nobody else gets this one', 'maya, maya', 'you are my favorite kind of sun'].map((l) => l.split(' '));
+  const total = lines.reduce((n, l) => n + l.length, 0);
+  lv.innerHTML = `<div class="card" id="lvIntro"><div class="a">a song for</div><div class="n">maya</div></div>
+    <div class="scroll" id="lvScroll"><div class="rows" id="lvRows">${lines.map((l) => `<div class="row">${l.map((w) => `<span class="${w.replace(/[^a-z]/g, '') === 'maya' ? 'name' : ''}">${esc(w)}</span>`).join('')}</div>`).join('')}</div></div>
+    <div class="card" id="lvOutro"><div class="w">songw<span class="at">@</span>ter</div><div class="t">songs that flow</div></div>`;
+  const words = $$('#lvRows span'), lrows = $$('#lvRows .row');
+  let t = 0; const introEnd = 8, lyricEnd = introEnd + total + 10, end = lyricEnd + 10;
+  const lvPaint = () => {
+    const sung = Math.max(0, t - introEnd); let count = 0, curLine = 0;
+    lines.forEach((l, li) => { if (sung > count) curLine = li; count += l.length; });
+    words.forEach((w, i) => w.classList.toggle('on', i < sung));
+    lrows.forEach((r, li) => { const d = li - curLine; const op = d < -2 ? 0 : d === -2 ? 0.12 : d === -1 ? 0.3 : d === 0 ? 1 : Math.max(0.18, 0.62 - d * 0.11);
+      r.style.opacity = op; r.style.transform = `translateX(${Math.max(0, d) * 4 + 4}px) rotateX(${d * 7}deg) rotateZ(${-1.5 - d * 1.1}deg)`; });
+    $('#lvRows').style.transform = `translateY(${160 - curLine * 73}px)`;
+    $('#lvIntro').style.opacity = t < introEnd ? 1 : 0; $('#lvScroll').style.opacity = t >= introEnd && t < lyricEnd ? 1 : 0; $('#lvOutro').style.opacity = t >= lyricEnd ? 1 : 0;
+  };
+  if (reduced.matches) { t = introEnd + total; lvPaint(); } else { lvPaint(); setInterval(() => { t = t >= end ? 0 : t + 1; lvPaint(); }, 360); }
+
+  /* ---------- forms ---------- */
+  const send = async (kind, data) => { if (!C.formEndpoint) return false; try { await fetch(C.formEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, ...data }) }); return true; } catch (_) { return false; } };
+  $('#orderForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); const f = e.target;
+    if (!f.for.value.trim()) { f.for.focus(); toast('tell me who or what it’s for'); return; }
+    if (!/^\S+@\S+\.\S+$/.test(f.email.value)) { f.email.focus(); toast('add the email the song goes to'); return; }
+    hap();
+    const s = C.songs.find((x) => x.id === order.tier);
+    const data = { song: s.id, price: s.price, mood: order.mood, for: f.for.value, occasion: f.occasion.value, story: f.story.value, email: f.email.value,
+      beat: order.used === 'desc' ? { describe: desc, notes: $('#descText').value } : (typeof order.used === 'number' ? C.beats[order.used].name : null) };
+    await send('order', data);
+    const link = C.checkout[s.id];
+    if (link) location.href = link + (link.includes('?') ? '&' : '?') + 'prefilled_email=' + encodeURIComponent(f.email.value);
+    else toast('checkout opens soon · thank you');
+  });
+
+  // contact sheet
+  const sheet = $('#sheet'), scrim = $('#scrim'), topics = $('#topics');
+  let topic = 'a question';
+  topics.innerHTML = ['a question', 'a big order', 'a business jingle', 'a collab'].map((x) => `<button type="button" class="chip" role="radio" aria-checked="${x === topic}" data-v="${x}">${x}</button>`).join('');
+  $$('.chip', topics).forEach((c) => c.addEventListener('click', () => { topic = c.dataset.v; $$('.chip', topics).forEach((x) => x.setAttribute('aria-checked', String(x === c))); }));
+  let lastFocus;
+  const openSheet = () => { hap(); lastFocus = document.activeElement; $('#contactForm').hidden = false; $('#sent').hidden = true; sheet.classList.add('on'); scrim.classList.add('on'); sheet.setAttribute('aria-hidden', 'false'); setTimeout(() => $('#contactForm input').focus({ preventScroll: true }), 400); };
+  const closeSheet = () => { sheet.classList.remove('on'); scrim.classList.remove('on'); sheet.setAttribute('aria-hidden', 'true'); lastFocus && lastFocus.focus && lastFocus.focus({ preventScroll: true }); };
+  $('#contactLink').addEventListener('click', openSheet);
+  $('#closeSheet').addEventListener('click', closeSheet); scrim.addEventListener('click', closeSheet); $('#doneBtn').addEventListener('click', closeSheet);
+  sheet.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+  $('#contactForm').addEventListener('submit', async (e) => {
+    e.preventDefault(); const f = e.target;
+    if (!/^\S+@\S+\.\S+$/.test(f.email.value)) { f.email.focus(); toast('add your email so i can write back'); return; }
+    hap(); await send('contact', { topic, name: f.name.value, email: f.email.value, message: f.message.value });
+    f.hidden = true; $('#sent').hidden = false; f.reset();
+  });
+
+  renderOrder();
+})();
