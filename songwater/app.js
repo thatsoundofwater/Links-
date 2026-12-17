@@ -90,7 +90,7 @@
     <g class="f2"><path d="${fw(10, 5, 24)}" fill="none" stroke="#1D1D1F" stroke-opacity=".26" stroke-width="1.2" vector-effect="non-scaling-stroke"/></g>
     <g class="f1"><path d="${fw(6, 12, 24)}" fill="none" stroke="#1D1D1F" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/></g>
   </svg></div>`;
-  const lyr = ['happy', 'birthday', 'maya,', 'this', "one's", 'only', 'yours.'].map((w, i) => `<span class="${w.startsWith('maya') ? 'name tname' : ''}" style="--dl:${(i * 0.38).toFixed(2)}s">${w} </span>`).join('');
+  const lyr = ['happy', 'birthday', 'ava,', 'this', "one's", 'only', 'yours.'].map((w, i) => `<span class="${w.startsWith('ava') ? 'name tname' : ''}" style="--dl:${(i * 0.38).toFixed(2)}s">${w} </span>`).join('');
   $('#tiers').innerHTML = C.songs.map((s, i) => `
     <button type="button" class="tier ${i ? 'rv2' : 'rv'}" data-id="${s.id}" aria-expanded="false">
       <div class="prev" aria-hidden="true">${s.id === 'beat' ? flowSvg : `<div class="lyr">${lyr}</div>`}</div>
@@ -324,10 +324,10 @@
 
   /* ---------- lyric video in the phone ---------- */
   const lv = $('#lv');
-  const lines = ['maya, you walked in like morning', 'and the whole room learned your name', 'you laugh before the joke is over', 'and somehow i do the same', 'so here is a song, only yours', 'nobody else gets this one', 'maya, maya', 'you are my favorite kind of sun'].map((l) => l.split(' '));
+  const lines = ['ava, you walked in like morning', 'and the whole room learned your name', 'you laugh before the joke is over', 'and somehow i do the same', 'so here is a song, only yours', 'nobody else gets this one', 'ava, ava', 'you are my favorite kind of sun'].map((l) => l.split(' '));
   const total = lines.reduce((n, l) => n + l.length, 0);
-  lv.innerHTML = `<div class="card" id="lvIntro"><div class="a">a song for</div><div class="n">maya</div></div>
-    <div class="scroll" id="lvScroll"><div class="rows" id="lvRows">${lines.map((l) => `<div class="row">${l.map((w) => `<span class="${w.replace(/[^a-z]/g, '') === 'maya' ? 'name' : ''}">${esc(w)}</span>`).join('')}</div>`).join('')}</div></div>
+  lv.innerHTML = `<div class="card" id="lvIntro"><div class="a">a song for</div><div class="n">ava</div></div>
+    <div class="scroll" id="lvScroll"><div class="rows" id="lvRows">${lines.map((l) => `<div class="row">${l.map((w) => `<span class="${w.replace(/[^a-z]/g, '') === 'ava' ? 'name' : ''}">${esc(w)}</span>`).join('')}</div>`).join('')}</div></div>
     <div class="card" id="lvOutro"><div class="w">songw<span class="at">@</span>ter</div><div class="t">songs that flow</div></div>`;
   const words = $$('#lvRows span'), lrows = $$('#lvRows .row');
   let t = 0; const introEnd = 8, lyricEnd = introEnd + total + 10, end = lyricEnd + 10;
@@ -440,7 +440,7 @@
   const PREV = { cry: ['you', 'walked', 'in', 'like', 'morning'], laugh: ['you', 'ate', 'my', 'fries', 'again'] };
   const namePrev = $('#namePrev'); let npT;
   const setName = (raw) => {
-    const n = cleanName(raw); const show = n || 'maya';
+    const n = cleanName(raw); const show = n || 'ava';
     nameSpans.forEach(({ el, tail }) => { el.textContent = show + tail; });
     const intro = $('#lvIntro .n'); if (intro) intro.textContent = show;
     $$('.tname').forEach((el) => { el.textContent = show + ', '; });
