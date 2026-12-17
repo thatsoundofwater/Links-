@@ -620,4 +620,25 @@
   // the top wordmark: once its light sweep finishes, drop the sweep layer so the @ shows its water like the footer one
   (() => { const wm = $('.wordmark.sweep'); if (!wm) return; const done = () => wm.classList.remove('sweep');
     wm.addEventListener('animationend', (e) => { if (e.target === wm) done(); }); setTimeout(done, 4000); })();
+
+  // app icons: a thin water line shows there's more to swipe, plus one gentle nudge the first time the row shows up
+  (() => {
+    const row = $('.more-apps'), track = $('#moreTrack'); if (!row || !track) return;
+    const thumb = $('i', track); let touched = false;
+    const update = () => {
+      const over = row.scrollWidth - row.clientWidth > 4; track.classList.toggle('on', over); if (!over) return;
+      const frac = row.clientWidth / row.scrollWidth; const pos = row.scrollLeft / (row.scrollWidth - row.clientWidth);
+      thumb.style.width = (frac * 100) + '%'; thumb.style.transform = `translateX(${pos * (1 / frac - 1) * 100}%)`;
+    };
+    row.addEventListener('scroll', update, { passive: true }); addEventListener('resize', update); update();
+    ['pointerdown', 'touchstart', 'wheel'].forEach((ev) => row.addEventListener(ev, () => (touched = true), { passive: true }));
+    if (reduced.matches || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return; io.disconnect();
+      if (touched || row.scrollWidth - row.clientWidth < 4 || row.scrollLeft > 0) return;
+      setTimeout(() => { if (touched) return; row.style.scrollSnapType = 'none'; row.scrollTo({ left: 64, behavior: 'smooth' });
+        setTimeout(() => { if (!touched) row.scrollTo({ left: 0, behavior: 'smooth' }); setTimeout(() => (row.style.scrollSnapType = ''), 700); }, 750); }, 500);
+    }), { threshold: .8 });
+    io.observe(row);
+  })();
 })();
