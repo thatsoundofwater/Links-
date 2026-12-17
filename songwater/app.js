@@ -591,4 +591,8 @@
     const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('filled', e.isIntersecting)), { threshold: .6 });
     tps.forEach((t) => io.observe(t));
   })();
+
+  // the top wordmark: once its light sweep finishes, drop the sweep layer so the @ shows its water like the footer one
+  (() => { const wm = $('.wordmark.sweep'); if (!wm) return; const done = () => wm.classList.remove('sweep');
+    wm.addEventListener('animationend', (e) => { if (e.target === wm) done(); }); setTimeout(done, 4000); })();
 })();
