@@ -951,8 +951,3 @@ html.leaving body{opacity:0;transform:translateY(-6px);transition:opacity .4s ea
 .use-in[aria-expanded=true]{opacity:.55}
 @media (max-width:400px){.choose-in{padding:2px 12px 14px;gap:8px}.choose-in>button{padding:11px 12px}}
 .use-in{top:35px}
-/* water fill on "what are we making?": a soft wavy waterline rises through the words, drifting sideways like water */
-.wfill{background:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200' preserveAspectRatio='none'%3E%3Crect width='400' height='200' fill='%23D9D3CC'/%3E%3Cpath d='M0 100 Q25 93 50 100 T100 100 T150 100 T200 100 T250 100 T300 100 T350 100 T400 100 V200 H0Z' fill='%231D1D1F'/%3E%3C/svg%3E") 0 0/200% 200% no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;transition:background-position 1.6s cubic-bezier(.45,0,.25,1)}
-.wfill.filled{background-position:100% 100%;transition-delay:var(--wd,0s)}
-#songs .litsteps .lw.wfill{opacity:1!important;display:block;width:max-content;margin:0 auto;padding:0 .08em}
-@media (prefers-reduced-motion:reduce){.wfill{background-position:100% 100%;transition:none}}
