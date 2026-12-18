@@ -17,65 +17,56 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/styles.css?v=12180727">
+<link rel="stylesheet" href="/styles.css?v=12180746">
 <style>
-  html,body{height:100%}
+  html,body{min-height:100%}
   body{min-height:100svh;display:flex;flex-direction:column;overflow-x:hidden}
-  .g-top{display:flex;justify-content:center;padding:calc(22px + env(safe-area-inset-top)) 24px 0;position:relative;z-index:2}
+  .g-top{display:flex;justify-content:center;padding:calc(22px + env(safe-area-inset-top)) 24px 0;position:relative;z-index:3}
   .g-top .wordmark{font-size:20px;color:var(--ink)}
-  .g{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 24px calc(40px + env(safe-area-inset-bottom));position:relative;z-index:2;text-align:center}
-  /* the same phone as the homepage lyric video, a little bigger */
-  .g .phone{opacity:0;transform:translateY(16px) scale(.97);transition:opacity 1.1s var(--ease),transform 1.2s var(--ease)}
-  .in .g .phone,.g.in .phone{opacity:1;transform:none}
-  .g .screen{width:min(282px,70vw);height:auto;aspect-ratio:9/16;max-height:66svh;cursor:pointer}
-  .g .lv{display:block}
-  .g .card{gap:8px;transition:opacity .8s ease}
-  .g .card .a{font-size:12px;letter-spacing:.01em}
-  .g .card .n{font-size:clamp(34px,10vw,44px);max-width:88%;line-height:1.05;word-break:break-word;opacity:0;filter:blur(6px);transition:opacity 1.2s var(--ease) .5s,filter 1.2s var(--ease) .5s}
-  .g.in .card .n{opacity:1;filter:none}
-  .g .card .f{font-size:12px;color:var(--grey)}
-  .g .card .tap{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.72);color:var(--blue);font-size:12px;font-weight:600;letter-spacing:.01em;white-space:nowrap;animation:tapbreathe 2.8s ease-in-out infinite}
-  @keyframes tapbreathe{0%,100%{opacity:.75}50%{opacity:1}}
-  .g .screen.playing .card{opacity:0;pointer-events:none}
-  .g .screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease}
-  .g .screen.playing video{opacity:1}
-  /* audio only: the card stays, a thin water line fills at the bottom of the screen */
-  .g .screen.audio.playing .card{opacity:1}
-  .g .screen.audio .card .tap{transition:opacity .5s ease}
-  .g .screen.audio.playing .card .tap{opacity:0;animation:none}
-  .g-line{position:absolute;left:22px;right:22px;bottom:30px;height:3px;border-radius:3px;background:rgba(70,50,30,.1);overflow:hidden;opacity:0;transition:opacity .6s ease}
-  .g-line i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;background:var(--blue);transition:width .25s linear}
-  .screen.audio.playing .g-line{opacity:1}
-  .g .phone{-webkit-box-reflect:below 0 linear-gradient(transparent,transparent)!important}
-  .g .phone::after{display:none}
+  .g{flex:1;display:flex;flex-direction:column;align-items:center;padding:0 0 calc(56px + env(safe-area-inset-bottom));position:relative;z-index:2;text-align:center}
+  /* the stage: full screen, the homepage mist behind, the words on top */
+  .g-stage{position:relative;width:100%;height:min(76svh,760px);cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+  .g-stage .mist{inset:-60px 0;opacity:0;transition:opacity 1.6s ease .2s}
+  .g.in .g-stage .mist{opacity:1}
+  .g-stage .lv{position:absolute;inset:0;background:none;max-width:620px;margin:0 auto}
+  .g-stage .lv::before{display:none}
+  .g .card{gap:10px;transition:opacity .9s ease}
+  .g .card .a{font-size:15px;letter-spacing:.01em;color:var(--grey);opacity:0;transform:translateY(8px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+  .g .card .n{font-size:clamp(56px,17vw,112px);font-weight:650;letter-spacing:-.045em;max-width:92%;line-height:1;word-break:break-word;color:var(--blue);text-shadow:0 0 34px rgba(0,102,204,.18);opacity:0;filter:blur(8px);transform:translateY(10px);transition:opacity 1.3s var(--ease) .25s,filter 1.3s var(--ease) .25s,transform 1.3s var(--ease) .25s}
+  .g .card .f{font-size:15px;color:var(--grey2);opacity:0;transition:opacity 1s ease .8s}
+  .g.in .card .a,.g.in .card .n,.g.in .card .f{opacity:1;filter:none;transform:none}
+  .g .card .tap{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);padding:9px 18px;border-radius:999px;background:rgba(255,255,255,.66);box-shadow:inset 0 0 0 .5px rgba(70,50,30,.10);color:var(--blue);font-size:14px;font-weight:600;letter-spacing:.01em;white-space:nowrap;animation:tapbreathe 2.8s ease-in-out infinite;transition:opacity .5s ease}
+  @keyframes tapbreathe{0%,100%{opacity:.7}50%{opacity:1}}
+  .g.go .card .tap,.g.started .card .tap{opacity:0;animation:none}
+  .g .lv .card .w{font-size:clamp(40px,11vw,60px);font-weight:600;letter-spacing:-.03em}
+  .g .lv .card .t{font-size:15px;color:var(--grey)}
+  /* the lyric lines: same look as the homepage phone, full size */
+  .g .lv .scroll{left:24px;right:24px;top:0;bottom:0;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 80%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 80%,transparent 100%);text-align:left}
+  .g .lv .rows{transition:transform .9s var(--ease)}
+  .g .lv .row{height:auto;min-height:0;padding:20px 0;font-size:clamp(30px,8.2vw,44px);line-height:1.12;letter-spacing:-.035em}
+  /* a video upload plays full width instead */
+  .g-stage video{position:absolute;inset:0;margin:auto;width:auto;height:100%;max-width:100%;object-fit:contain;opacity:0;transition:opacity .9s ease;border-radius:24px}
+  .g.go.video .g-stage video,.g.started.video .g-stage video{opacity:1}
+  .g.started.video #gIntro{opacity:0}
   /* the custom-beat wave from the homepage, as the song's progress: blue fills left to right as it plays */
-  .g-wave{position:relative;width:calc(min(282px,70vw) + 22px);margin-top:30px;opacity:0;transform:translateY(8px);transition:opacity 1.1s var(--ease) .5s,transform 1.1s var(--ease) .5s}
+  .g-wave{position:relative;width:min(560px,86vw);margin-top:6px;opacity:0;transform:translateY(8px);transition:opacity 1.1s var(--ease) .5s,transform 1.1s var(--ease) .5s}
   .g.in .g-wave{opacity:1;transform:none}
-  .g-wave .flow{height:44px}
+  .g-wave .flow{height:48px}
   .g-wave .flow g{animation-play-state:paused}
   .g.go .g-wave .flow g{animation-play-state:running}
   .g-wave .flow.blue{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--gp,0%)) 0 0);transition:clip-path .3s linear}
-  .g .g-line{display:none}
-  .missing .g-wave{display:none}
-  .g-msg{max-width:30ch;margin:30px auto 0;font-size:17px;line-height:1.5;color:#3A3A3C;opacity:0;transition:opacity 1.2s ease}
+  .g-msg{max-width:30ch;margin:34px auto 0;padding:0 24px;font-size:18px;line-height:1.5;color:#3A3A3C;opacity:0;transition:opacity 1.2s ease}
   .g-msg.on{opacity:1}
   .g-end{margin-top:22px;display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;pointer-events:none;transition:opacity 1s ease}
   .g-end.on{opacity:1;pointer-events:auto}
   .g-make{font-size:15px;font-weight:600}
   .g-save{position:relative;overflow:hidden;font-variant-numeric:tabular-nums}
   .g-save i{position:absolute;left:0;top:0;bottom:0;width:var(--sp,0%);background:rgba(0,102,204,.10);transition:width .3s linear;pointer-events:none}
-  .g-none{display:none;flex-direction:column;align-items:center;gap:14px}
+  .g-none{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 24px}
   .g-none h1{font-size:clamp(34px,8vw,52px);letter-spacing:-.04em;font-weight:650}
   .g-none p{color:var(--grey);margin:0}
   .missing .g-none{display:flex}
-  .missing .phone,.missing .g-msg,.missing .g-end{display:none}
-  /* lyric mode: the words scroll and light like the homepage phone */
-  .g .screen.lyric.playing .card{opacity:1}
-  .g .screen.lyric #gIntro .tap{transition:opacity .5s ease}
-  .g .screen.lyric.playing #gIntro .tap{opacity:0;animation:none}
-  .g .lv .scroll{top:0}
-  .g .lv .card .w{font-size:24px}
-  .g .lv .card .t{font-size:11px}
+  .missing .g-stage,.missing .g-wave,.missing .g-msg,.missing .g-end{display:none}
   @media (prefers-reduced-motion:reduce){.g .card .tap{animation:none}}
 </style>
 </head>
@@ -83,25 +74,21 @@
 <div class="pool" aria-hidden="true"><i></i><i></i><i class="t"></i></div>
 <header class="g-top"><a href="/" class="wordmark small" aria-label="songw@ter home">songw<span class="at">@</span>ter</a></header>
 <main class="g" id="g">
-  <div class="phone">
-    <div class="screen" id="gScreen" role="button" tabindex="0" aria-label="play your song">
-      <div class="island"></div>
-      <div class="sheen"></div>
-      <div class="lv" id="gLv">
-        <div class="card" id="gIntro">
-          <div class="a">a song for</div>
-          <div class="n" id="gName">&nbsp;</div>
-          <div class="f" id="gFrom"></div>
-          <div class="tap" id="gTap">tap to play</div>
-        </div>
-        <div class="scroll" id="gScroll" style="opacity:0"><div class="rows" id="gRows"></div></div>
-        <div class="card" id="gOutro" style="opacity:0"><div class="w">songw<span class="at">@</span>ter</div><div class="t">songs that flow</div></div>
+  <section class="g-stage" id="gScreen" role="button" tabindex="0" aria-label="play your song">
+    <div class="mist" id="gMist" aria-hidden="true"></div>
+    <div class="lv" id="gLv">
+      <div class="card" id="gIntro">
+        <div class="a">a song for</div>
+        <div class="n" id="gName">&nbsp;</div>
+        <div class="f" id="gFrom"></div>
+        <div class="tap" id="gTap">tap to play</div>
       </div>
-      <video id="gVideo" playsinline preload="metadata"></video>
-      <div class="g-line"><i id="gProg"></i></div>
-      <audio id="gAud" preload="metadata"></audio>
+      <div class="scroll" id="gScroll" style="opacity:0"><div class="rows" id="gRows"></div></div>
+      <div class="card" id="gOutro" style="opacity:0"><div class="w">songw<span class="at">@</span>ter</div><div class="t">songs that flow</div></div>
     </div>
-  </div>
+    <video id="gVideo" playsinline preload="metadata"></video>
+    <audio id="gAud" preload="metadata"></audio>
+  </section>
 
   <div class="g-wave" id="gWave" aria-hidden="true"></div>
 
@@ -144,6 +131,28 @@
       const isVideo = s.media_type === 'video';
       const scr = $('#gScreen');
       const media = isVideo ? $('#gVideo') : $('#gAud');
+      if (isVideo) g.classList.add('video');
+      // the homepage mist: tinted blobs that drift, slowly change color, and pulse with the song
+      const mistDefs = [
+        { x: 50, y: 50, w: 700, h: 260, c: 'rgba(255,255,255,0.95)', dx: 40, dy: 14, d: 23, k: 1 },
+        { x: 34, y: 46, w: 440, h: 230, t: 36, v: '--tint', dx: 46, dy: 18, d: 29, k: 2 },
+        { x: 68, y: 56, w: 480, h: 240, t: 32, v: '--tint2', dx: -38, dy: 16, d: 26, k: 2 },
+        { x: 44, y: 60, w: 300, h: 150, c: 'rgba(255,250,243,0.80)', dx: 30, dy: -12, d: 19, k: 4 },
+        { x: 58, y: 42, w: 340, h: 170, t: 22, v: '--tint3', dx: -26, dy: 10, d: 21, k: 4 }
+      ];
+      $('#gMist').innerHTML = mistDefs.map((b, i) => `<div class="d" style="left:${b.x}%;top:${b.y}%;width:${b.w}px;height:${b.h}px;margin:${-b.h / 2}px 0 0 ${-b.w / 2}px;--dx:${b.dx}px;--dy:${b.dy}px;--dur:${b.d}s;--delay:${-i * 3}s"><div class="b" style="background:radial-gradient(closest-side, ${b.t ? `color-mix(in srgb, var(${b.v}) ${b.t}%, transparent)` : b.c}, rgba(255,255,255,0) 100%)"></div></div>`).join('');
+      const PAL = ['130,168,214', '176,158,214', '122,178,186', '214,166,118', '222,186,104', '214,150,168', '150,186,150', '206,150,120', '120,150,214'];
+      let mi = 0; const tint = () => { const r = document.documentElement.style; r.setProperty('--tint', `rgb(${PAL[mi % 9]})`); r.setProperty('--tint2', `rgb(${PAL[(mi + 3) % 9]})`); r.setProperty('--tint3', `rgb(${PAL[(mi + 6) % 9]})`); };
+      tint(); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => { if (!document.hidden) { mi++; tint(); } }, 6000);
+      // the mist reacts to the low end, like the homepage (needs the file to allow it; if not, it just breathes)
+      let ac = null, an = null, fq = null, kick = 0;
+      const hookAudio = () => {
+        if (ac || !media.crossOrigin) return;
+        try { const AC = window.AudioContext || window.webkitAudioContext; ac = new AC(); const src = ac.createMediaElementSource(media); an = ac.createAnalyser(); an.fftSize = 512; an.smoothingTimeConstant = 0.6; fq = new Uint8Array(an.frequencyBinCount); src.connect(an); an.connect(ac.destination); g.classList.add('reactive'); } catch (_) { ac = null; }
+      };
+      const react = () => { if (an && !media.paused) { an.getByteFrequencyData(fq); let s2 = 0; for (let i = 1; i < 10; i++) s2 += fq[i]; const lvl = s2 / (9 * 255); kick = Math.max(lvl > kick ? lvl : kick * 0.9, 0); document.documentElement.style.setProperty('--kick', Math.min(1, Math.max(0, (kick - 0.35) * 2.2)).toFixed(3)); } if (!media.paused) requestAnimationFrame(react); };
+      media.crossOrigin = 'anonymous';
+      media.addEventListener('error', () => { if (media.crossOrigin) { media.removeAttribute('crossorigin'); media.crossOrigin = null; media.src = s.media_url; media.load(); } }, { once: true });
       media.src = s.media_url;
       const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
       const norm = (w) => w.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -170,17 +179,17 @@
           let cur = 0; starts.forEach((st, li) => { if (n > st) cur = li; });
           words.forEach((w, i) => w.classList.toggle('on', i < n));
           rows.forEach((r, li) => { const d = li - cur; r.style.opacity = d < -2 ? 0 : d === -2 ? 0.12 : d === -1 ? 0.3 : d === 0 ? 1 : Math.max(0.18, 0.62 - d * 0.11); r.style.transform = `scale(${d === 0 ? 1 : 0.96})`; });
-          $('#gRows').style.transform = `translateY(${Math.round(scr.clientHeight * 0.36) - cur * 73}px)`;
+          const rr = rows[cur]; $('#gRows').style.transform = `translateY(${Math.round(scr.clientHeight * 0.42 - rr.offsetTop - rr.offsetHeight / 2)}px)`;
         };
       } else if (!isVideo) scr.classList.add('audio');
 
       let fadeT = null;
-      const fadeTo = (to, ms, done) => { cancelAnimationFrame(fadeT); const from = media.volume, t0 = performance.now(); const step = (t) => { const k = Math.min(1, (t - t0) / ms); media.volume = from + (to - from) * k; if (k < 1) fadeT = requestAnimationFrame(step); else if (done) done(); }; fadeT = requestAnimationFrame(step); };
+      const fadeTo = (to, ms, done) => { cancelAnimationFrame(fadeT); const from = media.volume, t0 = performance.now(); const step = (t) => { const k = Math.min(1, (t - t0) / ms); media.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k < 1) fadeT = requestAnimationFrame(step); else if (done) done(); }; fadeT = requestAnimationFrame(step); };
       const tick = () => { paintAt(media.currentTime); if (!media.paused) requestAnimationFrame(tick); };
-      const end = () => { scr.classList.remove('playing'); paintAt(1e9); $('#gEnd').classList.add('on'); if (s.message) $('#gMsg').classList.add('on'); };
-      const play = () => { media.volume = 0; media.play().then(() => { scr.classList.add('playing'); fadeTo(1, 900); requestAnimationFrame(tick); }).catch(() => {}); };
+      const end = () => { scr.classList.remove('playing'); g.classList.remove('playing'); document.documentElement.style.setProperty('--kick', '0'); paintAt(1e9); $('#gEnd').classList.add('on'); if (s.message) $('#gMsg').classList.add('on'); };
+      const play = () => { hookAudio(); if (ac && ac.state === 'suspended') ac.resume(); media.volume = 0; media.play().then(() => { scr.classList.add('playing'); g.classList.add('playing', 'started'); fadeTo(1, 900); requestAnimationFrame(tick); requestAnimationFrame(react); }).catch(() => {}); };
       // tap the phone: play (volume eases in), tap again: pause (eases out). never a hard start or stop
-      const toggle = () => { hap(); if (media.paused) play(); else fadeTo(0, 500, () => media.pause()); };
+      const toggle = () => { hap(); if (media.paused) play(); else fadeTo(0, 500, () => { media.pause(); g.classList.remove('playing'); }); };
       scr.addEventListener('click', toggle);
       scr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
       media.addEventListener('ended', end);
