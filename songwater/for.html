@@ -17,7 +17,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/styles.css?v=12180855">
+<link rel="stylesheet" href="/styles.css?v=12180908">
 <style>
   html,body{min-height:100%}
   body{min-height:100svh;display:flex;flex-direction:column;overflow-x:hidden}
@@ -52,7 +52,7 @@
   .g .lv .rows{transition:transform .9s var(--ease)}
   .g .lv .row{height:auto;min-height:0;padding:20px 0;font-size:clamp(30px,8.2vw,44px);line-height:1.12;letter-spacing:-.035em}
   /* lyric lines like @rea 3: big, left-aligned, filling the screen; the word being sung is brightest */
-  .g .lv .scroll{position:absolute;left:24px;right:24px;top:44px;bottom:0;overflow:hidden;text-align:left;transition:opacity .7s ease;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 16%,#000 78%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 16%,#000 78%,transparent 100%)}
+  .g .lv .scroll{position:absolute;left:24px;right:24px;top:44px;bottom:0;overflow:hidden;text-align:left;transition:opacity .7s ease;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 66%,transparent 86%);mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 66%,transparent 86%)}
   .g .lv .rows{transition:transform .85s cubic-bezier(.45,0,.25,1)}
   .g .lv .row{height:auto;display:block;padding:12px 0;border:0;font-size:clamp(36px,10vw,56px);line-height:1.04;font-weight:750;letter-spacing:-.045em;transform:none!important;transition:opacity .6s ease}
   .g .lv .row span{margin-right:0;color:#C9C1B8;transition:color .25s ease}
@@ -206,8 +206,8 @@
           words.forEach((w, i) => { w.classList.toggle('on', i < n - 1); w.classList.toggle('now', i === n - 1); });
           if (cur !== lastCur) {
             lastCur = cur;
-            rows.forEach((r, li) => { const d = Math.abs(li - cur); r.style.opacity = d === 0 ? 1 : d === 1 ? 0.7 : d === 2 ? 0.45 : 0.28; });
-            const rr = rows[cur]; $('#gRows').style.transform = `translateY(${Math.round(scr.clientHeight * 0.42 - rr.offsetTop - rr.offsetHeight / 2)}px)`;
+            rows.forEach((r, li) => { const d = li - cur; r.style.opacity = d === 0 ? 1 : d === 1 ? 0.75 : d === 2 ? 0.5 : d > 2 ? 0.3 : d === -1 ? 0.4 : 0.18; });
+            const rr = rows[cur]; $('#gRows').style.transform = `translateY(${Math.round(scr.clientHeight * 0.36 - rr.offsetTop - rr.offsetHeight / 2)}px)`;
           }
         };
       } else if (!isVideo) scr.classList.add('audio');
@@ -284,11 +284,11 @@
             if (aLyr > 0.01) {
               let n = 0; while (n < ws.length && ws[n] <= t) n++;
               let cur = 0; L.forEach((r, li) => { if (r.vis[0][0] && n > r.vis[0][0].i) cur = li; });
-              const target = L[cur].y + L[cur].h / 2 - H * 0.42; scrollY = scrollY == null ? target : scrollY + (target - scrollY) * 0.1;
+              const target = L[cur].y + L[cur].h / 2 - H * 0.36; scrollY = scrollY == null ? target : scrollY + (target - scrollY) * 0.1;
               c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.font = `750 104px ${FONT}`;
               L.forEach((r, li) => {
                 const top = r.y - scrollY; if (top > H || top + r.h < 0) return;
-                const d = Math.abs(li - cur), op = (d === 0 ? 1 : d === 1 ? 0.7 : d === 2 ? 0.45 : 0.28) * cl((H * 0.8 - top) / 300) * cl((top + r.h - H * 0.1) / 260); if (op < 0.01) return;
+                const d = li - cur, op = (d === 0 ? 1 : d === 1 ? 0.75 : d === 2 ? 0.5 : d > 2 ? 0.3 : d === -1 ? 0.4 : 0.18) * cl((H * 0.68 - top) / 260) * cl((top + r.h - H * 0.1) / 260); if (op < 0.01) return;
                 c.globalAlpha = aLyr * op;
                 r.vis.forEach((vl, k) => vl.forEach((o) => { c.fillStyle = o.i === n - 1 ? (o.name ? '#0066CC' : '#1D1D1F') : o.i < n - 1 ? (o.name ? 'rgba(0,102,204,.6)' : '#8E8780') : '#C9C1B8'; c.fillText(o.w, PAD + o.x, top + RP + (k + 1) * LH - 22); }));
               });
