@@ -17,7 +17,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/styles.css?v=12180722">
+<link rel="stylesheet" href="/styles.css?v=12180727">
 <style>
   html,body{height:100%}
   body{min-height:100svh;display:flex;flex-direction:column;overflow-x:hidden}
@@ -62,6 +62,8 @@
   .g-end{margin-top:22px;display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;pointer-events:none;transition:opacity 1s ease}
   .g-end.on{opacity:1;pointer-events:auto}
   .g-make{font-size:15px;font-weight:600}
+  .g-save{position:relative;overflow:hidden;font-variant-numeric:tabular-nums}
+  .g-save i{position:absolute;left:0;top:0;bottom:0;width:var(--sp,0%);background:rgba(0,102,204,.10);transition:width .3s linear;pointer-events:none}
   .g-none{display:none;flex-direction:column;align-items:center;gap:14px}
   .g-none h1{font-size:clamp(34px,8vw,52px);letter-spacing:-.04em;font-weight:650}
   .g-none p{color:var(--grey);margin:0}
@@ -106,6 +108,7 @@
   <p class="g-msg" id="gMsg"></p>
   <div class="g-end" id="gEnd">
     <button type="button" class="pill" id="gAgain">play it again</button>
+    <button type="button" class="pill g-save" id="gSave" hidden>save as video</button>
     <a class="g-make" href="/">make a song for someone ›</a>
   </div>
 
@@ -191,6 +194,88 @@
       media.addEventListener('play', () => g.classList.add('go'));
       media.addEventListener('pause', () => g.classList.remove('go'));
       media.addEventListener('ended', () => { g.classList.remove('go'); gw.style.setProperty('--gp', '100%'); });
+      /* ---------- save as video: the word scroll + the song, drawn frame by frame into a vertical mp4 ---------- */
+      const saveBtn = $('#gSave'); saveBtn.hidden = false;
+      const nameLC = s.for_name.toLowerCase(), fileBase = (nameLC.replace(/[^a-z0-9]+/g, '-') || 'song') + '-songwater';
+      const shareOrDownload = async (blob, ext) => {
+        const file = new File([blob], `${fileBase}.${ext}`, { type: blob.type });
+        try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: `a song for ${nameLC}` }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      };
+      const label = (t, p) => { saveBtn.innerHTML = `<i></i>${t}`; saveBtn.style.setProperty('--sp', (p || 0) + '%'); };
+      saveBtn.addEventListener('click', async () => {
+        if (saveBtn.dataset.busy) return; hap();
+        if (isVideo) { saveBtn.dataset.busy = 1; label('saving…'); try { const b = await (await fetch(s.media_url)).blob(); await shareOrDownload(b, 'mp4'); } catch (_) { alert('couldn\u2019t save the video. try again'); } delete saveBtn.dataset.busy; label('save as video'); return; }
+        const types = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
+        const mime = window.MediaRecorder && types.find((t) => MediaRecorder.isTypeSupported(t));
+        if (!mime) { alert('this browser can\u2019t make videos. try safari or chrome'); return; }
+        saveBtn.dataset.busy = 1; label('getting the song…');
+        const AC = window.AudioContext || window.webkitAudioContext; const ac = new AC();
+        try {
+          if (!media.paused) fadeTo(0, 400, () => media.pause());
+          const buf = await ac.decodeAudioData(await (await fetch(s.media_url)).arrayBuffer());
+          const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+          const FONT = '-apple-system, "SF Pro Display", "Inter", system-ui, sans-serif';
+          // lay out the lyric rows once (word wrap at the video's width)
+          const PAD = 96, LH = 88, RP = 36; c.font = `700 74px ${FONT}`;
+          const space = c.measureText(' ').width; let wi = 0;
+          const L = lyric ? lines.map((l) => { const vis = [[]]; let x = 0; l.forEach((w) => { const ww = c.measureText(w).width; if (x && x + ww > W - PAD * 2) { vis.push([]); x = 0; } vis[vis.length - 1].push({ w, i: wi++, x, name: nameKeys.includes(norm(w)) }); x += ww + space; }); return { vis, h: vis.length * LH + RP * 2 }; }) : [];
+          let acc = 0; L.forEach((r) => { r.y = acc; acc += r.h; });
+          const first = lyric ? ws[0] : 0, last = lyric ? ws[ws.length - 1] : buf.duration;
+          const fw2 = (k, A, y0, ph) => { c.beginPath(); for (let x = 0; x <= 900; x += 6) { const y = y0 + A * Math.sin(k * Math.PI * x / 1800 + ph); x ? c.lineTo(90 + x, y) : c.moveTo(90 + x, y); } };
+          let scrollY = null;
+          const draw = (t) => {
+            // linen + color mist (same as the phone)
+            const g1 = c.createRadialGradient(W / 2, H * 0.4, 0, W / 2, H * 0.4, H * 0.75); g1.addColorStop(0, '#F3EFEA'); g1.addColorStop(0.55, '#ECE8E3'); g1.addColorStop(1, '#E2DDD7'); c.fillStyle = g1; c.fillRect(0, 0, W, H);
+            const mist = (x, y, r, col) => { const m = c.createRadialGradient(x, y, 0, x, y, r); m.addColorStop(0, col); m.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = m; c.fillRect(0, 0, W, H); };
+            mist(W * 0.2 + Math.sin(t * 0.21) * 60, H * 0.1, 900, 'rgba(176,158,214,.20)'); mist(W * 0.85 + Math.cos(t * 0.17) * 60, H * 0.95, 950, 'rgba(130,168,214,.20)');
+            const cl = (v) => Math.max(0, Math.min(1, v));
+            const aIntro = lyric ? cl((first - 0.35 - t) / 0.6 + 1) * (t < first - 0.35 ? 1 : cl(1 - (t - (first - 0.35)) / 0.6)) : 1;
+            const aLyr = lyric ? Math.min(cl((t - (first - 0.35)) / 0.6), cl((last + 3 - t) / 0.6)) : 0;
+            const aOut = lyric ? cl((t - (last + 3)) / 0.6) : cl((t - buf.duration) / 0.6);
+            c.textAlign = 'center'; c.textBaseline = 'middle';
+            if (aIntro > 0.01) { c.globalAlpha = aIntro; c.fillStyle = '#86868B'; c.font = `400 40px ${FONT}`; c.fillText('a song for', W / 2, H * 0.43); c.fillStyle = '#0066CC'; c.font = `700 150px ${FONT}`; c.fillText(nameLC, W / 2, H * 0.43 + 130, W - 120); if (s.from_name) { c.fillStyle = '#86868B'; c.font = `400 40px ${FONT}`; c.fillText('from ' + s.from_name.toLowerCase(), W / 2, H * 0.43 + 250); } }
+            if (aLyr > 0.01) {
+              let n = 0; while (n < ws.length && ws[n] <= t) n++;
+              let cur = 0; L.forEach((r, li) => { if (r.vis[0][0] && n > r.vis[0][0].i) cur = li; });
+              const target = L[cur].y + L[cur].h / 2 - H * 0.42; scrollY = scrollY == null ? target : scrollY + (target - scrollY) * 0.12;
+              c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.font = `700 74px ${FONT}`;
+              L.forEach((r, li) => {
+                const top = r.y - scrollY; if (top > H || top + r.h < 0) return;
+                const d = li - cur, op = (d < -2 ? 0 : d === -2 ? 0.12 : d === -1 ? 0.3 : d === 0 ? 1 : Math.max(0.18, 0.62 - d * 0.11)) * cl((H * 0.8 - top) / 320) * cl((top + r.h - H * 0.08) / 220); if (op < 0.01) return;
+                c.globalAlpha = aLyr * op;
+                r.vis.forEach((vl, k) => vl.forEach((o) => { c.fillStyle = o.i < n ? (o.name ? '#0066CC' : '#1D1D1F') : '#A39B92'; c.fillText(o.w, PAD + o.x, top + RP + (k + 1) * LH - 18); }));
+                c.globalAlpha = aLyr * op * 0.5; c.fillStyle = 'rgba(70,50,30,.12)'; c.fillRect(PAD, top + r.h - 1, W - PAD * 2, 2);
+              });
+              c.textAlign = 'center'; c.textBaseline = 'middle';
+            }
+            if (aOut > 0.01) { c.globalAlpha = aOut; c.font = `600 96px ${FONT}`; const a1 = 'songw', a2 = '@', a3 = 'ter'; const w1 = c.measureText(a1).width, w2 = c.measureText(a2).width, w3 = c.measureText(a3).width; let x = W / 2 - (w1 + w2 + w3) / 2; c.textAlign = 'left'; c.fillStyle = '#1D1D1F'; c.fillText(a1, x, H * 0.46); c.fillStyle = '#0066CC'; c.fillText(a2, x + w1, H * 0.46); c.fillStyle = '#1D1D1F'; c.fillText(a3, x + w1 + w2, H * 0.46); c.textAlign = 'center'; c.fillStyle = '#86868B'; c.font = `400 40px ${FONT}`; c.fillText('songs that flow', W / 2, H * 0.46 + 90); }
+            // the wave: blue fills as the song plays
+            c.globalAlpha = 1; const p = Math.min(1, t / buf.duration), wy = H - 190;
+            c.lineCap = 'round'; c.lineWidth = 3; c.strokeStyle = 'rgba(0,102,204,.22)'; fw2(4, 14, wy + 14, -t * 0.7); c.stroke();
+            c.strokeStyle = 'rgba(29,29,31,.26)'; fw2(10, 11, wy, t * 1.1); c.stroke();
+            c.lineWidth = 4; c.strokeStyle = '#1D1D1F'; fw2(6, 26, wy, t * 0.7); c.stroke();
+            c.save(); c.beginPath(); c.rect(0, 0, 90 + 900 * p, H); c.clip(); c.lineWidth = 5; c.strokeStyle = '#0066CC'; fw2(6, 26, wy, t * 0.7); c.stroke(); c.restore();
+            c.fillStyle = '#86868B'; c.font = `500 30px ${FONT}`; c.fillText('songwater.studio', W / 2, H - 100);
+          };
+          const total = buf.duration + (lyric ? Math.max(0, last + 3.8 - buf.duration) : 1.6);
+          const dest = ac.createMediaStreamDestination(); const src = ac.createBufferSource(); src.buffer = buf;
+          const gn = ac.createGain(); gn.gain.setValueAtTime(0, ac.currentTime); gn.gain.linearRampToValueAtTime(1, ac.currentTime + 0.4);
+          src.connect(gn); gn.connect(dest);
+          const stream = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+          const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6e6 }); const chunks = [];
+          rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+          const done = new Promise((res) => { rec.onstop = res; });
+          draw(0); rec.start(500); const t0 = ac.currentTime + 0.05; src.start(t0);
+          let raf = 0; const frame = () => { const t = Math.max(0, ac.currentTime - t0); draw(t); label(`making your video · ${Math.min(99, Math.round(t / total * 100))}%`, t / total * 100); if (t < total) raf = requestAnimationFrame(frame); else rec.stop(); };
+          raf = requestAnimationFrame(frame);
+          await done; cancelAnimationFrame(raf);
+          label('ready', 100);
+          await shareOrDownload(new Blob(chunks, { type: mime.split(';')[0] }), mime.includes('mp4') ? 'mp4' : 'webm');
+        } catch (e) { alert('couldn\u2019t make the video. try again'); }
+        finally { try { ac.close(); } catch (_) {} delete saveBtn.dataset.busy; label('save as video'); }
+      });
+
       $('#gAgain').addEventListener('click', () => { hap(); $('#gEnd').classList.remove('on'); media.currentTime = 0; gw.style.setProperty('--gp', '0%'); paintAt(0); play(); });
     })
     .catch(missing);
