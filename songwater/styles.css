@@ -864,3 +864,8 @@ html.jsscroll .rvs{opacity:var(--p,0);transform:translateY(calc((1 - var(--p,0))
 @media (max-width:400px){.music{padding:16px 14px 18px;margin:0 -4px}}
 #speedRow .chip{padding:0 11px;font-size:14px}
 #speedRow .chip .plus{font-size:13px;margin-left:1px}
+.modechips{margin:-2px 0 2px}
+.modechips .chip{height:36px}
+.music .vibe{display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--grey)}
+.music .vibe[hidden]{display:none}
+.music .vibe textarea{background:rgba(255,255,255,.75)}

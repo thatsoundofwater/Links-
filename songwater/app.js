@@ -113,14 +113,16 @@
     </button>`).join('');
 
   /* ---------- order state ---------- */
-  const order = { tier: null, used: null, mood: 'cry', rush: '', voice: 'female', genre: '', era: 'today', lyrics: 'clean', speed: '' };
-  const OPTS = { voice: ['female', 'male', 'duet'], genre: ['r&b', 'pop', 'hip-hop', 'gospel', 'soul', 'country', 'acoustic', 'lo-fi'], era: ['today', '90s', '80s', '70s'], lyrics: ['clean', 'explicit'], speed: ['slow 60–80', 'mid 85–105', 'fast 110+'] };
+  const order = { tier: null, used: null, mood: 'cry', rush: '', voice: 'female', genre: '', era: 'today', lyrics: 'clean', speed: '', mode: 'pick' };
+  const OPTS = { voice: ['female', 'male', 'duet'], genre: ['r&b', 'pop', 'hip-hop', 'gospel', 'soul', 'country', 'acoustic', 'lo-fi'], era: ['today', '90s', '80s', '70s'], lyrics: ['clean', 'explicit'], speed: ['slow 60–80', 'mid 85–105', 'fast 110+'], mode: ['pick', 'feel'] };
+  const OPT_LABEL = { pick: 'i\u2019ll pick', feel: 'make it how you feel it' };
   $$('.optchips').forEach((box) => {
     const k = box.dataset.k;
-    box.innerHTML = OPTS[k].map((v) => `<button type="button" class="chip" role="radio" data-v="${v}" aria-checked="${order[k] === v}">${k === 'speed' ? v.replace(/ (.+)$/, ' <span class="plus">$1</span>') : v}</button>`).join('');
+    box.innerHTML = OPTS[k].map((v) => `<button type="button" class="chip" role="radio" data-v="${v}" aria-checked="${order[k] === v}">${k === 'mode' ? OPT_LABEL[v] : k === 'speed' ? v.replace(/ (.+)$/, ' <span class="plus">$1</span>') : v}</button>`).join('');
     box.addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; hap();
       order[k] = ((k === 'genre' || k === 'speed') && order[k] === b.dataset.v) ? '' : b.dataset.v;
-      $$('.chip', box).forEach((c) => c.setAttribute('aria-checked', String(c.dataset.v === order[k]))); });
+      $$('.chip', box).forEach((c) => c.setAttribute('aria-checked', String(c.dataset.v === order[k])));
+      if (k === 'mode') renderOrder(); });
   });
   const RUSH = C.rush || [{ id: '', label: '5–7 days', add: 0 }];
   const rushLink = (tier, r) => (C.checkout || {})[tier + '_' + r] || '';
@@ -159,8 +161,11 @@
       $('#attach').classList.add('on');
       const ownBeat = typeof order.used === 'number' || order.used === 'desc';
       $('#songOpts').hidden = false;
-      $$('#songOpts .song-only').forEach((el) => reveal(el, s.id === 'song'));
-      reveal($('#genreRow'), !ownBeat); reveal($('#speedRow'), !ownBeat);
+      const feel = order.mode === 'feel';
+      $$('#songOpts .song-only:not(.pickrow)').forEach((el) => reveal(el, s.id === 'song'));
+      reveal($('.pickrow.song-only'), s.id === 'song' && !feel);
+      reveal($('#genreRow'), !ownBeat && !feel); reveal($('#speedRow'), !ownBeat && !feel); reveal($('#eraRow'), !feel);
+      reveal($('#vibeBox'), feel);
       $('#attNote').textContent = s.id === 'beat' ? 'a hum, a voice memo, a melody you can’t get out of your head. i’ll play it back with real instruments.' : 'a hum, a melody, a voice memo of how it should go. i’ll build the song around it.';
       const canRush = forceRush || RUSH.slice(1).some((r) => rushLink(s.id, r.id));
       reveal($('#rush'), canRush); if (!canRush) order.rush = '';
@@ -423,8 +428,9 @@
     const s = C.songs.find((x) => x.id === order.tier);
     const rr = RUSH.find((x) => x.id === order.rush) || RUSH[0];
     const ownBeat = typeof order.used === 'number' || order.used === 'desc';
-    const details = { genre: ownBeat ? '' : order.genre, speed: ownBeat ? '' : order.speed, bpm: ownBeat ? '' : f.bpm.value.replace(/\D/g, ''), era: order.era };
-    if (s.id === 'song') Object.assign(details, { voice: order.voice, lyrics: order.lyrics, say_name: f.say_name.value, must_say: f.must_say.value });
+    const feel = order.mode === 'feel';
+    const details = feel ? { mode: 'make it how you feel it', vibe: f.vibe.value } : { genre: ownBeat ? '' : order.genre, speed: ownBeat ? '' : order.speed, bpm: ownBeat ? '' : f.bpm.value.replace(/\D/g, ''), era: order.era };
+    if (s.id === 'song') Object.assign(details, feel ? {} : { voice: order.voice }, { lyrics: order.lyrics, say_name: f.say_name.value, must_say: f.must_say.value });
     const data = { details, song: s.id, price: priceOf(s) + (order.rush ? ' · rush ' + rr.label : ''), mood: order.mood, attachments: atts.map((a) => a.name), for: f.for.value, occasion: f.occasion.value, story: f.story.value, email: f.email.value,
       beat: order.used === 'desc' ? { describe: desc, bpm: $('#descBpm').value.replace(/\D/g, ''), notes: $('#descText').value } : (typeof order.used === 'number' ? C.beats[order.used].name : null) };
     data.website = f.website ? f.website.value : '';
@@ -460,7 +466,7 @@
   const openReview = (data, s) => {
     const d = data.details || {}; const { lanes, genre } = stackFor(data, s);
     $('#rTitle').textContent = s.id === 'song' ? 'your song.' : 'your beat.';
-    const bits = ['for ' + data.for.trim().toLowerCase(), genre || (typeof order.used === 'number' ? C.beats[order.used].name : ''), d.era && d.era !== 'today' ? d.era : '',
+    const bits = d.mode ? ['for ' + data.for.trim().toLowerCase(), 'made by feel', s.id === 'song' ? d.lyrics : ''].filter(Boolean) : ['for ' + data.for.trim().toLowerCase(), genre || (typeof order.used === 'number' ? C.beats[order.used].name : ''), d.era && d.era !== 'today' ? d.era : '',
       d.bpm ? d.bpm + ' bpm' : (d.speed ? d.speed.split(' ')[0] : ''), s.id === 'song' ? (d.voice === 'duet' ? 'duet' : (d.voice || 'female') + ' voice') : '', s.id === 'song' ? d.lyrics : ''].filter(Boolean);
     $('#rSum').innerHTML = bits.map((b) => `<span>${esc(b)}</span>`).join('<i>·</i>');
     $('#rStack').innerHTML = lanes.map((name, i) => {
