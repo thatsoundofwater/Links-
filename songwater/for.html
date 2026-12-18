@@ -17,7 +17,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/styles.css?v=12180842">
+<link rel="stylesheet" href="/styles.css?v=12180848">
 <style>
   html,body{min-height:100%}
   body{min-height:100svh;display:flex;flex-direction:column;overflow-x:hidden}
@@ -211,7 +211,11 @@
       const end = () => { scr.classList.remove('playing'); g.classList.remove('playing'); document.documentElement.style.setProperty('--kick', '0'); paintAt(1e9); $('#gEnd').classList.add('on'); if (s.message) $('#gMsg').classList.add('on'); };
       const play = () => { $('#gMsg').classList.remove('on'); $('#gEnd').classList.remove('on'); hookAudio(); if (ac && ac.state === 'suspended') ac.resume(); media.volume = 0; media.play().then(() => { g.classList.add('started'); fadeTo(1, 900); requestAnimationFrame(tick); requestAnimationFrame(react); }).catch(() => {}); };
       // tap the phone: play (volume eases in), tap again: pause (eases out). never a hard start or stop
-      const setPlaying = (on) => { g.classList.toggle('playing', on); g.classList.toggle('go', on); scr.classList.toggle('playing', on); if (!on) document.documentElement.style.setProperty('--kick', '0'); };
+      // when the music stops, the line settles flat like a string coming to rest instead of snapping
+      const linePaths = [...document.querySelectorAll('.g-hline path')];
+      const settle = () => linePaths.forEach((p) => { const now = getComputedStyle(p).transform; p.style.animation = 'none'; p.style.transition = 'none'; p.style.transform = now === 'none' ? '' : now; void p.getBoundingClientRect(); p.style.transition = 'transform 1.4s cubic-bezier(.22,1,.36,1)'; p.style.transform = 'scaleY(.04)'; });
+      const unsettle = () => linePaths.forEach((p) => { p.style.animation = ''; p.style.transition = ''; p.style.transform = ''; });
+      const setPlaying = (on) => { if (on) unsettle(); else settle(); g.classList.toggle('playing', on); g.classList.toggle('go', on); scr.classList.toggle('playing', on); if (!on) document.documentElement.style.setProperty('--kick', '0'); };
       media.addEventListener('play', () => setPlaying(true));
       media.addEventListener('pause', () => setPlaying(false));
       media.addEventListener('seeked', () => paintAt(media.currentTime));
