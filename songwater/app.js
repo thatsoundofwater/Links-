@@ -121,7 +121,7 @@
   /* ---------- order state ---------- */
   const order = { tier: null, used: null, mood: 'cry', rush: '', voice: 'female', genre: '', era: 'today', lyrics: 'clean', speed: '', mode: 'pick', sounds: [] };
   const OPTS = { voice: ['female', 'male', 'duet'], genre: ['r&b', 'pop', 'hip-hop', 'gospel', 'soul', 'country', 'acoustic', 'lo-fi'], era: ['today', '90s', '80s', '70s'], lyrics: ['clean', 'explicit'], speed: ['slow 60–80', 'mid 85–105', 'fast 110+'], mode: ['pick', 'feel'], sounds: ['piano', 'guitar', 'strings', '808s', 'synths', 'horns', 'choir', 'live drums'] };
-  const OPT_LABEL = { pick: 'i\u2019ll pick', feel: 'you pick' };
+  const OPT_LABEL = { pick: 'you pick', feel: 'i\u2019ll pick' };
   $$('.optchips').forEach((box) => {
     const k = box.dataset.k;
     box.innerHTML = OPTS[k].map((v) => `<button type="button" class="chip" role="radio" data-v="${v}" aria-checked="${Array.isArray(order[k]) ? order[k].includes(v) : order[k] === v}">${k === 'mode' ? OPT_LABEL[v] : k === 'speed' ? v.replace(/ (.+)$/, ' <span class="plus">$1</span>') : v}</button>`).join('');
@@ -556,7 +556,7 @@
   const openReview = (data, s) => {
     const d = data.details || {}; const { lanes, genre } = stackFor(data, s);
     $('#rTitle').textContent = s.id === 'song' ? 'your song.' : 'your beat.';
-    const bits = d.mode ? ['for ' + data.for.trim().toLowerCase(), 'you pick the sound', s.id === 'song' ? d.lyrics : ''].filter(Boolean) : ['for ' + data.for.trim().toLowerCase(), genre || (typeof order.used === 'number' ? C.beats[order.used].name : ''), d.era && d.era !== 'today' ? d.era : '',
+    const bits = d.mode ? ['for ' + data.for.trim().toLowerCase(), 'i\u2019ll pick the sound', s.id === 'song' ? d.lyrics : ''].filter(Boolean) : ['for ' + data.for.trim().toLowerCase(), genre || (typeof order.used === 'number' ? C.beats[order.used].name : ''), d.era && d.era !== 'today' ? d.era : '',
       d.bpm ? d.bpm + ' bpm' : (d.speed ? d.speed.split(' ')[0] : ''), s.id === 'song' ? (d.voice === 'duet' ? 'duet' : (d.voice || 'female') + ' voice') : '', s.id === 'song' ? d.lyrics : ''].filter(Boolean);
     $('#rSum').innerHTML = bits.map((b) => `<span>${esc(b)}</span>`).join('<i>·</i>');
     $('#rStack').classList.toggle('vibe', !!d.mode);
