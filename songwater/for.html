@@ -17,7 +17,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/styles.css?v=12180806">
+<link rel="stylesheet" href="/styles.css?v=12180810">
 <style>
   html,body{min-height:100%}
   body{min-height:100svh;display:flex;flex-direction:column;overflow-x:hidden}
@@ -29,7 +29,7 @@
   .g-stage .mist{inset:-60px 0;opacity:0;transition:opacity 1.6s ease .2s}
   .g.in .g-stage .mist{opacity:1}
   .g-stage{display:flex;flex-direction:column}
-  .g-hline{position:relative;z-index:2;width:min(600px,88%);height:110px;margin:10px auto 0;flex:0 0 auto;--beat:.5s}
+  .g-hline{position:relative;z-index:2;width:min(600px,88%);height:110px;margin:0 auto 6px;flex:0 0 auto;--beat:.5s}
   .g.reactive.playing .line-wrap .s1{animation:none;transform:scaleY(calc(.05 + var(--kick,0) * 1));transition:transform .09s linear}
   .g.reactive.playing .line-wrap .s2{animation:none;transform:scaleY(calc(-.05 - var(--kick,0) * .8));transition:transform .09s linear}
   .g-stage .lv{position:relative;flex:1;width:100%;background:none;max-width:620px;margin:0 auto}
@@ -73,6 +73,16 @@
 <main class="g" id="g">
   <section class="g-stage" id="gScreen" role="button" tabindex="0" aria-label="play your song">
     <div class="mist" id="gMist" aria-hidden="true"></div>
+    <div class="lv" id="gLv">
+      <div class="card" id="gIntro">
+        <div class="a">a song for</div>
+        <div class="n" id="gName">&nbsp;</div>
+        <div class="f" id="gFrom"></div>
+        <div class="tap" id="gTap">tap to play</div>
+      </div>
+      <div class="scroll" id="gScroll" style="opacity:0"><div class="rows" id="gRows"></div></div>
+      <div class="card" id="gOutro" style="opacity:0"><div class="w">songw<span class="at">@</span>ter</div><div class="t">songs that flow</div></div>
+    </div>
     <div class="g-hline">
       <div class="line-wrap">
         <svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
@@ -84,16 +94,6 @@
           <path class="s2" fill="none" stroke="#0066CC" stroke-opacity="0.4" stroke-width="1.2" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
         </svg>
       </div>
-    </div>
-    <div class="lv" id="gLv">
-      <div class="card" id="gIntro">
-        <div class="a">a song for</div>
-        <div class="n" id="gName">&nbsp;</div>
-        <div class="f" id="gFrom"></div>
-        <div class="tap" id="gTap">tap to play</div>
-      </div>
-      <div class="scroll" id="gScroll" style="opacity:0"><div class="rows" id="gRows"></div></div>
-      <div class="card" id="gOutro" style="opacity:0"><div class="w">songw<span class="at">@</span>ter</div><div class="t">songs that flow</div></div>
     </div>
     <video id="gVideo" playsinline preload="metadata"></video>
     <audio id="gAud" preload="metadata"></audio>
