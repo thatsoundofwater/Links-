@@ -951,3 +951,24 @@ html.leaving body{opacity:0;transform:translateY(-6px);transition:opacity .4s ea
 .use-in[aria-expanded=true]{opacity:.55}
 @media (max-width:400px){.choose-in{padding:2px 12px 14px;gap:8px}.choose-in>button{padding:11px 12px}}
 .use-in{top:35px}
+/* rays, lighter on phones: no live blur or blending, soft edges are drawn into the gradient, only transform moves */
+.hero>.rays{mix-blend-mode:normal!important}
+.hero>.rays i{filter:none!important;background:radial-gradient(50% 60% at 50% 0%,rgba(255,253,248,.55),rgba(255,253,248,.22) 45%,rgba(255,253,248,0) 75%)!important;will-change:transform;backface-visibility:hidden}
+.hero>.rays.still i{animation-play-state:paused}
+
+/* ===== smooth scrolling on phones: same look, far less work per frame ===== */
+/* water: no mask on the moving layer (it forced a full re-render every frame); a still vignette on top fades the edges instead */
+.pool{-webkit-mask-image:none!important;mask-image:none!important;contain:strict;transform:translateZ(0)}
+.pool::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(236,232,227,0) 30%,rgba(236,232,227,.62) 85%)}
+.pool i{will-change:transform;backface-visibility:hidden}
+/* glows: the gradients are already soft, the extra live blur was pure cost */
+.tiers::before,.tiers::after{filter:none!important;opacity:.6}
+.foot-mark::before{filter:none!important}
+/* price cards: frosted blur over moving water is heavy on phones; use a near-solid linen card there */
+@media (hover:none),(pointer:coarse){
+  .tier{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(250,248,245,.93)!important}
+}
+/* the page scrolls as the page, not as a box inside it (hidden made body its own scroller on iPhone) */
+html,body{overflow-x:clip!important}
+@supports not (overflow:clip){html,body{overflow-x:visible!important}main,footer,.hero{overflow-x:hidden}}
+.pool{contain:none!important;transform:none!important}

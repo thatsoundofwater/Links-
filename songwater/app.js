@@ -431,9 +431,16 @@
   /* ---------- dock ---------- */
   const dock = $('#dock');
   const heroEl = $('.hero');
-  const onScroll = () => { const d = document.documentElement; const atBottom = innerHeight + scrollY >= d.scrollHeight - 36;
-    const away = !atBottom && heroEl && scrollY < heroEl.offsetHeight * 0.55; dock.classList.toggle('away', !!away); if (dock.classList.contains('docked') !== atBottom) { if (dock.classList.contains('mini')) flip(() => dock.classList.toggle('docked', atBottom)); else dock.classList.toggle('docked', atBottom); } $$('.circle').forEach((c) => (c.tabIndex = atBottom ? 0 : -1)); };
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  let heroH = heroEl ? heroEl.offsetHeight : 0, docH = document.documentElement.scrollHeight, lastBottom = null, dockTick = false;
+  addEventListener('resize', () => { heroH = heroEl ? heroEl.offsetHeight : 0; docH = document.documentElement.scrollHeight; });
+  const onScrollNow = () => { dockTick = false; const sy = scrollY; if (sy + innerHeight > docH - 400) docH = document.documentElement.scrollHeight;
+    const atBottom = innerHeight + sy >= docH - 36;
+    const away = !atBottom && heroEl && sy < heroH * 0.55; if (dock.classList.contains('away') !== !!away) dock.classList.toggle('away', !!away);
+    if (dock.classList.contains('docked') !== atBottom) { if (dock.classList.contains('mini')) flip(() => dock.classList.toggle('docked', atBottom)); else dock.classList.toggle('docked', atBottom); }
+    if (lastBottom !== atBottom) { lastBottom = atBottom; $$('.circle').forEach((c) => (c.tabIndex = atBottom ? 0 : -1)); } };
+  const onScroll = () => { if (!dockTick) { dockTick = true; requestAnimationFrame(onScrollNow); } };
+  addEventListener('scroll', onScroll, { passive: true }); onScrollNow();
+  new ResizeObserver(() => { docH = document.documentElement.scrollHeight; heroH = heroEl ? heroEl.offsetHeight : 0; }).observe(document.body);
   $('#toTop').addEventListener('click', () => { hap(); scrollTo({ top: 0, behavior: reduced.matches ? 'auto' : 'smooth' }); });
   // "songs" (footer) and the music-note circle start an order: open the full song form and glide to it
   const startOrder = (e) => {
@@ -605,6 +612,8 @@
   // coming back from checkout (back button): undo the fade
   addEventListener('pageshow', () => document.documentElement.classList.remove('leaving'));
 
+  { const rays = $('.hero>.rays'); if (rays && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => rays.classList.toggle('still', !e.isIntersecting)).observe($('.hero') || rays); }
+
   // headline: rotate the last word (business → film → show → commercial)
   const rotWords = $$('#rot > span');
   if (rotWords.length && !reduced.matches) {
@@ -624,18 +633,18 @@
     const ranges = { rv: [0, .30], rv2: [.10, .38], zm: [0, .40] };
     const smooth = (t) => t * t * (3 - 2 * t);
     let ticking = false;
+    // read every position first, then write only what changed: one layout per frame instead of dozens
+    const rvsEls = $$('.rvs'), rvEls = $$('.rv, .rv2, .zm'), heroOut = $$('.heroout');
+    const kinds = rvEls.map((el) => el.classList.contains('zm') ? 'zm' : el.classList.contains('rv2') ? 'rv2' : 'rv');
+    const last = new Map();
+    const put = (el, v) => { const s = v.toFixed(3); if (last.get(el) !== s) { last.set(el, s); el.style.setProperty('--p', s); } };
     const update = () => {
       ticking = false;
-      const vh = innerHeight;
-      $$('.rvs').forEach((el) => { const r = el.getBoundingClientRect(); el.style.setProperty('--p', smooth(clamp((vh - r.top) / (r.height + 80))).toFixed(4)); });
-      $$('.rv, .rv2, .zm').forEach((el) => {
-        const r = el.getBoundingClientRect();
-        const k = el.classList.contains('zm') ? 'zm' : el.classList.contains('rv2') ? 'rv2' : 'rv';
-        const [a, b] = ranges[k], span = vh + r.height;
-        const t = clamp(((vh - r.top) / span - a) / (b - a));
-        el.style.setProperty('--p', smooth(t).toFixed(4));
-      });
-      $$('.heroout').forEach((el) => el.style.setProperty('--p', clamp(scrollY / 520).toFixed(4)));
+      const vh = innerHeight, sy = scrollY;
+      const a1 = rvsEls.map((el) => el.getBoundingClientRect()), a2 = rvEls.map((el) => el.getBoundingClientRect());
+      rvsEls.forEach((el, i) => { const r = a1[i]; put(el, smooth(clamp((vh - r.top) / (r.height + 80)))); });
+      rvEls.forEach((el, i) => { const r = a2[i]; const [a, b] = ranges[kinds[i]], span = vh + r.height; put(el, smooth(clamp(((vh - r.top) / span - a) / (b - a)))); });
+      heroOut.forEach((el) => put(el, clamp(sy / 520)));
     };
     const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
     addEventListener('scroll', req, { passive: true }); addEventListener('resize', req);
@@ -679,15 +688,16 @@
     walk(h); h.classList.add('litup');
   });
   litH.push(...$$('.litsteps')); $$('.litsteps').forEach((h) => h.classList.add('litup'));
+  const litWs = litH.map((h) => [...h.querySelectorAll('.lw')]), litN = litH.map(() => -1); let litTick = false;
   const litUpdate = () => {
-    const vh = innerHeight;
-    litH.forEach((h) => {
-      const ws = h.querySelectorAll('.lw'); if (!ws.length) return;
-      const r = h.getBoundingClientRect(); const p = reduced.matches ? 1 : Math.max(0, Math.min(1, (vh * 0.92 - r.top) / (vh * 0.42)));
-      const n = Math.round(p * ws.length); ws.forEach((w, i) => w.classList.toggle('on', i < n));
+    litTick = false; const vh = innerHeight; const tops = litH.map((h) => h.getBoundingClientRect().top);
+    litH.forEach((h, k) => {
+      const ws = litWs[k]; if (!ws.length) return;
+      const p = reduced.matches ? 1 : Math.max(0, Math.min(1, (vh * 0.92 - tops[k]) / (vh * 0.42)));
+      const n = Math.round(p * ws.length); if (n === litN[k]) return; litN[k] = n; ws.forEach((w, i) => w.classList.toggle('on', i < n));
     });
   };
-  addEventListener('scroll', () => requestAnimationFrame(litUpdate), { passive: true }); addEventListener('resize', litUpdate); litUpdate(); setTimeout(litUpdate, 400);
+  addEventListener('scroll', () => { if (!litTick) { litTick = true; requestAnimationFrame(litUpdate); } }, { passive: true }); addEventListener('resize', litUpdate); litUpdate(); setTimeout(litUpdate, 400);
 
   /* ---------- thank-you screen (Stripe sends buyers back to /?thanks=1) ---------- */
   if (/[?&]thanks=1\b/.test(location.search)) {
