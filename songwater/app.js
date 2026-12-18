@@ -74,7 +74,7 @@
     <div class="brow" id="descRow">
       <button type="button" class="beat" id="descBtn" aria-expanded="false">
         <span class="lead" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M10.5 2.5 L13.5 5.5 L6 13 L2.5 13.5 L3 10 Z" fill="none" stroke="#0066CC" stroke-width="1.4" stroke-linejoin="round"/></svg></span>
-        <span class="info"><span class="nm" style="display:block;color:#0066CC">or describe the beat</span><span class="meta" style="display:block">tell me the vibe and i'll make it from scratch</span></span>
+        <span class="info"><span class="nm" style="display:block;color:#0066CC">or describe the beat ›</span><span class="meta" style="display:block">tell me the vibe and i'll make it from scratch</span></span>
       </button>
       <div class="panel"><div><div class="desc-inner">
         <div class="grp"><div class="gl">genre</div><div class="chips" role="group" aria-label="genre">${chipSet(['r&b', 'hip-hop', 'pop', 'gospel', 'soul', 'lo-fi', 'afrobeats', 'country'], false, 'genre')}</div></div>
@@ -305,15 +305,18 @@
     $('.beat', r).addEventListener('click', () => { hap(); if (i === P.idx && P.playing) pause(); else play(i, i !== P.idx); });
     [$('.use', r), $('.use-in', r)].forEach((a) => a && a.addEventListener('click', () => { order.used = i; order.tier = 'song'; renderOrder(); }));
   });
+  // "or describe the beat" now goes straight to the order form's music card (one place to describe it, no repeat)
   $('#descBtn').addEventListener('click', () => {
-    hap();
-    // keep the describe row steady while the beat panel above it closes
-    const row = $('#descRow'), top0 = row.getBoundingClientRect().top, t0 = performance.now();
-    P.open = P.open === 'desc' ? P.idx : 'desc'; renderPlayer();
-    const hold = () => { const d = row.getBoundingClientRect().top - top0; if (Math.abs(d) > 0.5) window.scrollBy(0, d); if (performance.now() - t0 < 1000) requestAnimationFrame(hold); };
-    requestAnimationFrame(hold);
+    hap(); order.used = null; if (!order.tier) order.tier = 'song'; if (order.mode !== 'pick') order.mode = 'pick';
+    $$('[data-k=mode] .chip').forEach((c) => c.setAttribute('aria-checked', String(c.dataset.v === 'pick')));
+    renderOrder();
+    setTimeout(() => {
+      const m = $('.music'); if (!m) return;
+      const top = m.getBoundingClientRect().top + scrollY - Math.min(110, innerHeight * 0.14);
+      scrollTo({ top, behavior: reduced.matches ? 'auto' : 'smooth' });
+      setTimeout(() => m.animate([{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,.9), 0 0 0 0 rgba(0,102,204,0)' }, { boxShadow: 'inset 0 1px 0 rgba(255,255,255,.9), 0 0 0 3px rgba(0,102,204,.22)' }, { boxShadow: 'inset 0 1px 0 rgba(255,255,255,.9), 0 0 0 0 rgba(0,102,204,0)' }], { duration: 1600, easing: 'ease' }), 700);
+    }, 450);
   });
-  $('#useDesc').addEventListener('click', () => { order.used = 'desc'; order.tier = 'song'; renderOrder(); });
   $('#barPlay').addEventListener('click', () => { hap(); P.playing ? pause() : play(); });
   $('#barNext').addEventListener('click', () => { hap(); next(); });
   $('#seek').addEventListener('input', (e) => seekTo(e.target.value / 1000));
