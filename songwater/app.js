@@ -131,16 +131,18 @@
   const priceOf = (s) => { const base = parseInt(String(s.price).replace(/\D/g, ''), 10) || 0; const r = RUSH.find((x) => x.id === order.rush) || RUSH[0]; return '$' + (base + (r.add || 0)); };
   const panel = $('#orderPanel');
   // glide a block in or out instead of popping it (used inside the order form)
-  const EASE = 'cubic-bezier(0.22,1,0.36,1)';
+  // water, not a slam: an even in-out glide, and the flex gap travels with the block so nothing pops at the end
+  const EASE = 'cubic-bezier(0.45,0,0.25,1)';
   const reveal = (el, show) => {
     if (!el || el.hidden === !show) return;
     if (el._rv) { el._rv.cancel(); el._rv = null; }
-    if (reduced.matches || !panel.classList.contains('open')) { el.hidden = !show; return; }
+    if (reduced.matches || !panel.classList.contains('open') || panel._fresh) { el.hidden = !show; return; }
+    const gap = parseFloat(getComputedStyle(el.parentElement).rowGap) || 0;
     el.style.overflow = 'hidden';
     if (show) { el.hidden = false; const h = el.scrollHeight;
-      el._rv = el.animate([{ height: '0px', opacity: 0, transform: 'translateY(-6px)' }, { height: h + 'px', opacity: 1, transform: 'none' }], { duration: 520, easing: EASE }); }
+      el._rv = el.animate([{ height: '0px', marginTop: -gap + 'px', opacity: 0, transform: 'translateY(-4px)' }, { height: h + 'px', marginTop: '0px', opacity: 1, transform: 'none', offset: 1 }], { duration: 560, easing: EASE }); }
     else { const h = el.offsetHeight;
-      el._rv = el.animate([{ height: h + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 380, easing: EASE }); }
+      el._rv = el.animate([{ height: h + 'px', marginTop: '0px', opacity: 1 }, { opacity: 0, offset: 0.45 }, { height: '0px', marginTop: -gap + 'px', opacity: 0 }], { duration: 500, easing: EASE }); }
     el._rv.onfinish = () => { el._rv = null; el.style.overflow = ''; if (!show) el.hidden = true; };
   };
   Array.from($('#orderForm').children).forEach((c, i) => c.style.setProperty('--k', Math.min(i, 14)));
@@ -150,7 +152,8 @@
       const s = C.songs.find((x) => x.id === t.dataset.id); $('.tc', t).textContent = on ? 'selected ✓' : 'choose ' + s.name + ' ›';
     });
     const s = C.songs.find((x) => x.id === order.tier);
-    panel.classList.toggle('open', !!s);
+    const wasOpen = panel.classList.contains('open');
+    panel.classList.toggle('open', !!s); panel._fresh = !!s && !wasOpen; if (panel._fresh) setTimeout(() => { panel._fresh = false; }, 0);
     if (s) {
       let line = s.name + ' · ' + s.price;
       if (s.id === 'song') {
@@ -192,7 +195,7 @@
   $$('.tier').forEach((t) => t.addEventListener('click', () => {
     hap(); const was = order.tier; order.tier = order.tier === t.dataset.id ? null : t.dataset.id;
     if (was && order.tier) $$('#chosenLine, #checkoutBtn').forEach((el) => el.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 500, easing: 'ease' }));
-    renderOrder();
+    renderOrder(); panel._fresh = false;
     // opening: once the form starts to open, glide down so its title sits near the top of the screen
     if (!was && order.tier && !reduced.matches) setTimeout(() => {
       const top = $('#orderForm .form-title').getBoundingClientRect().top;
