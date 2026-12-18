@@ -17,7 +17,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/styles.css?v=12180852">
+<link rel="stylesheet" href="/styles.css?v=12180855">
 <style>
   html,body{min-height:100%}
   body{min-height:100svh;display:flex;flex-direction:column;overflow-x:hidden}
@@ -167,8 +167,8 @@
         { x: 58, y: 42, w: 340, h: 170, t: 22, v: '--tint3', dx: -26, dy: 10, d: 21, k: 4 }
       ];
       $('#gMist').innerHTML = mistDefs.map((b, i) => `<div class="d" style="left:${b.x}%;top:${b.y}%;width:${b.w}px;height:${b.h}px;margin:${-b.h / 2}px 0 0 ${-b.w / 2}px;--dx:${b.dx}px;--dy:${b.dy}px;--dur:${b.d}s;--delay:${-i * 3}s"><div class="b" style="background:radial-gradient(closest-side, ${b.t ? `color-mix(in srgb, var(${b.v}) ${b.t}%, transparent)` : b.c}, rgba(255,255,255,0) 100%)"></div></div>`).join('');
-      const PAL = ['130,168,214', '176,158,214', '122,178,186', '214,166,118', '222,186,104', '214,150,168', '150,186,150', '206,150,120', '120,150,214'];
-      let mi = 0; const tint = () => { const r = document.documentElement.style; r.setProperty('--tint', `rgb(${PAL[mi % 9]})`); r.setProperty('--tint2', `rgb(${PAL[(mi + 3) % 9]})`); r.setProperty('--tint3', `rgb(${PAL[(mi + 6) % 9]})`); };
+      const PAL = ['74,128,196', '130,168,214', '176,158,214', '122,178,186', '214,166,118', '222,186,104', '214,150,168', '150,186,150', '206,150,120', '120,150,214'];
+      let mi = 0; const tint = () => { const r = document.documentElement.style; const N = PAL.length; r.setProperty('--tint', `rgb(${PAL[mi % N]})`); r.setProperty('--tint2', `rgb(${PAL[(mi + 3) % N]})`); r.setProperty('--tint3', `rgb(${PAL[(mi + 6) % N]})`); };
       tint(); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => { if (!document.hidden) { mi++; tint(); } }, 6000);
       // the mist reacts to the low end, like the homepage (needs the file to allow it; if not, it just breathes)
       let ac = null, an = null, fq = null, kick = 0;
