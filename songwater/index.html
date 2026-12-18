@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://songwater.studio/og.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=12172217">
+<link rel="stylesheet" href="styles.css?v=12172219">
 </head>
 <body>
 <div class="pool" id="pool" aria-hidden="true"><i></i><i></i><i class="t"></i><b class="lamp"></b></div>
@@ -121,11 +121,13 @@
           </label>
           <div class="songonly" id="songOpts" hidden>
             <label class="song-only">how do you say the name?<input name="say_name" type="text" placeholder="like ay-vuh or ah-vuh" autocomplete="off"></label>
+            <div class="music"><div class="music-t">the music</div>
             <div class="optrow song-only"><div class="opt-l">the voice</div><div class="optchips" data-k="voice" role="radiogroup" aria-label="the voice"></div></div>
             <div class="optrow" id="genreRow"><div class="opt-l">the sound</div><div class="optchips" data-k="genre" role="radiogroup" aria-label="genre"></div></div>
-            <div class="optrow" id="speedRow"><div class="opt-l">the speed</div><div class="optchips" data-k="speed" role="radiogroup" aria-label="speed"></div><input class="bpm" name="bpm" type="text" inputmode="numeric" maxlength="3" placeholder="exact bpm? (optional)" aria-label="exact bpm, optional" autocomplete="off"></div>
+            <div class="optrow" id="speedRow"><div class="opt-l">the speed</div><div class="optchips" data-k="speed" role="radiogroup" aria-label="speed"></div><input class="bpm" name="bpm" type="text" inputmode="numeric" maxlength="3" placeholder="exact bpm" aria-label="exact bpm, optional" autocomplete="off"></div>
             <div class="optrow"><div class="opt-l">the era</div><div class="optchips" data-k="era" role="radiogroup" aria-label="era"></div></div>
             <div class="optrow song-only"><div class="opt-l">the lyrics</div><div class="optchips" data-k="lyrics" role="radiogroup" aria-label="lyrics"></div></div>
+            </div>
             <label class="song-only">anything it has to say?<input name="must_say" type="text" placeholder="a nickname, an inside joke, a date…" autocomplete="off"></label>
           </div>
           <label>the story<textarea name="story" rows="4" placeholder="the inside jokes, what you love about it, the moment it's for…"></textarea></label>
@@ -252,7 +254,7 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="config.js?v=12172217"></script>
-<script src="app.js?v=12172217"></script>
+<script src="config.js?v=12172219"></script>
+<script src="app.js?v=12172219"></script>
 </body>
 </html>

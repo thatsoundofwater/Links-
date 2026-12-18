@@ -848,3 +848,19 @@ html.jsscroll .rvs{opacity:var(--p,0);transform:translateY(calc((1 - var(--p,0))
 .sheet .sflow{opacity:0;transform:translateY(12px);transition:opacity .25s ease,transform .3s ease}
 .sheet.on .sflow{opacity:1;transform:none;transition:opacity .7s ease,transform .9s cubic-bezier(.22,1,.36,1);transition-delay:calc(.16s + var(--k,0) * .05s)}
 @media (prefers-reduced-motion:reduce){.sheet .sflow{opacity:1;transform:none;transition:none}}
+
+/* order options: lighter chips, music choices grouped in one soft card */
+.music{display:flex;flex-direction:column;gap:18px;padding:18px 18px 20px;border-radius:22px;background:rgba(255,255,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(70,50,30,.04),0 10px 30px rgba(70,50,30,.06)}
+.music-t{font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--ink);margin-bottom:-4px}
+.optrow{gap:9px}
+.opt-l{font-size:13px;color:var(--grey)}
+.optchips{gap:6px}
+.optchips .chip,.rush-chips .chip{min-height:36px;height:36px;padding:0 14px;font-size:15px}
+.optchips .chip .plus{font-size:14px}
+#speedRow{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:6px}
+#speedRow .opt-l{flex-basis:100%}
+.order input.bpm{width:118px;height:36px;padding:0 14px;font-size:15px;border-radius:999px;border:1px dashed rgba(70,50,30,.22);background:transparent;box-shadow:none;text-align:center}
+.order input.bpm:focus{border-style:solid;border-color:rgba(0,102,204,.45);background:rgba(255,255,255,.7)}
+@media (max-width:400px){.music{padding:16px 14px 18px;margin:0 -4px}}
+#speedRow .chip{padding:0 11px;font-size:14px}
+#speedRow .chip .plus{font-size:13px;margin-left:1px}
