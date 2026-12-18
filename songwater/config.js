@@ -15,6 +15,9 @@ window.SONGWATER = {
   // empty = the silent demo keeps running on its own.
   lyric: { file: '', words: [] },
 
+  // leasing a beat from the list as-is (no song). you keep ownership and can lease it again.
+  lease: { price: '$29' },
+
   songs: [
     { id: 'beat', name: 'custom beat', price: '$49',  length: 'about 2 minutes · instrumental',
       desc: 'an original beat built around the vibe. yours to keep or post.' },
@@ -25,6 +28,7 @@ window.SONGWATER = {
   // Stripe Payment Links (Stripe dashboard → Payment Links). Empty = "checkout coming soon".
   checkout: { beat: 'https://buy.stripe.com/6oU5kwbokfqpbfsdO9dfG02', song: 'https://buy.stripe.com/bJe8wI0JGfqpgzM25rdfG01',
     // rush links: one Stripe Payment Link per price. the rush choice only shows once these are filled in.
+    lease: '',    // just the beat, as-is (lease) · $29 — the "just the beat" button shows once this is filled in
     beat_48: '',  // custom beat · 48 hours · $79
     beat_24: '',  // custom beat · 24 hours · $99
     song_48: '',  // full song · 48 hours · $179

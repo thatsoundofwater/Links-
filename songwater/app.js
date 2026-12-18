@@ -66,7 +66,12 @@
       </button>
       <div class="bline"><i></i></div>
       <div class="rfill" aria-hidden="true"><span class="edge"><i></i></span></div>
-      <a href="#orderPanel" class="use-in">use this beat ›</a>
+      <a href="#orderPanel" class="use-in" aria-expanded="false">use this beat ›</a>
+      <div class="choose"><div><div class="choose-in">
+        <button type="button" class="pick-song"><span class="pk">put a song on it</span><span class="pp">full song · $149</span></button>
+        <button type="button" class="pick-lease"><span class="pk">just the beat</span><span class="pp">as-is · ${esc((C.lease || {}).price || '$29')}</span></button>
+        <form class="lease-form" novalidate hidden><p class="lease-note">this is a lease, not a sale. you can use it in your own music and videos, but <b>Rainy Keys keeps all rights</b>. you don\u2019t own the beat, can\u2019t resell it or register it as yours, and it can be leased to others. <a href="terms.html#lease">lease terms</a></p><label class="lease-ok"><input type="checkbox" name="ok"><span>i understand i\u2019m leasing, not buying the rights</span></label><input type="email" name="email" placeholder="your email" autocomplete="email" aria-label="your email"><button type="submit" class="pill lease-go">checkout · ${esc((C.lease || {}).price || '$29')}</button></form>
+      </div></div></div>
       <div class="panel"><div><div class="bpanel-inner">
         <a href="#orderPanel" class="pill use">use this beat for my song ›</a>
         <span class="small" style="font-size:13px">full song · $149</span>
@@ -144,6 +149,14 @@
       el._rv = el.animate([{ height: '0px', marginTop: -gap + 'px', opacity: 0, transform: 'translateY(-4px)' }, { height: h + 'px', marginTop: '0px', opacity: 1, transform: 'none', offset: 1 }], { duration: 560, easing: EASE }); }
     else { const h = el.offsetHeight;
       el._rv = el.animate([{ height: h + 'px', marginTop: '0px', opacity: 1 }, { opacity: 0, offset: 0.45 }, { height: '0px', marginTop: -gap + 'px', opacity: 0 }], { duration: 500, easing: EASE }); }
+    el._rv.onfinish = () => { el._rv = null; el.style.overflow = ''; if (!show) el.hidden = true; };
+  };
+  const leaseReveal = (el, show) => {
+    if (el.hidden === !show) return; if (el._rv) { el._rv.cancel(); el._rv = null; }
+    if (reduced.matches) { el.hidden = !show; return; }
+    el.style.overflow = 'hidden';
+    if (show) { el.hidden = false; const h = el.scrollHeight; el._rv = el.animate([{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }], { duration: 520, easing: EASE }); }
+    else { const h = el.offsetHeight; el._rv = el.animate([{ height: h + 'px', opacity: 1 }, { opacity: 0, offset: .4 }, { height: '0px', opacity: 0 }], { duration: 420, easing: EASE }); }
     el._rv.onfinish = () => { el._rv = null; el.style.overflow = ''; if (!show) el.hidden = true; };
   };
   Array.from($('#orderForm').children).forEach((c, i) => c.style.setProperty('--k', Math.min(i, 14)));
@@ -316,7 +329,26 @@
   // controls
   rows.forEach((r, i) => {
     $('.beat', r).addEventListener('click', () => { hap(); if (i === P.idx && P.playing) pause(); else play(i, i !== P.idx); });
-    [$('.use', r), $('.use-in', r)].forEach((a) => a && a.addEventListener('click', () => { order.used = i; order.tier = 'song'; renderOrder(); }));
+    $('.use', r) && $('.use', r).addEventListener('click', () => { order.used = i; order.tier = 'song'; renderOrder(); });
+    // "use this beat" now asks: put a song on it, or just the beat
+    const useIn = $('.use-in', r), ch = $('.choose', r), lf = $('.lease-form', r);
+    useIn.addEventListener('click', (e) => { e.preventDefault(); hap(); const on = !r.classList.contains('choosing');
+      rows.forEach((o) => { if (o !== r) { o.classList.remove('choosing'); $('.use-in', o).setAttribute('aria-expanded', 'false'); } });
+      r.classList.toggle('choosing', on); useIn.setAttribute('aria-expanded', String(on)); if (!on) leaseReveal(lf, false); });
+    $('.pick-song', r).addEventListener('click', () => { hap(); r.classList.remove('choosing'); order.used = i; order.tier = 'song'; renderOrder();
+      setTimeout(() => $('#orderPanel').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' }), 300); });
+    $('.pick-lease', r).addEventListener('click', () => { hap(); const show = lf.hidden; leaseReveal(lf, show); if (show) setTimeout(() => { const em = $('input[type=email]', lf); if (matchMedia('(hover:hover)').matches) em.focus({ preventScroll: true }); }, 500); });
+    lf.addEventListener('submit', async (e) => {
+      e.preventDefault(); const em = $('input[type=email]', lf), go = $('.lease-go', lf);
+      const ok = $('.lease-ok input', lf); if (!ok.checked) { ok.focus(); $('.lease-ok', lf).animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { duration: 320, easing: 'ease' }); toast('tick the box: it\u2019s a lease, not the rights'); return; }
+      if (!/^\S+@\S+\.\S+$/.test(em.value)) { em.focus(); toast('add your email so i can send the beat'); return; }
+      const link = (C.checkout || {}).lease; if (!link) { toast('beat leases open soon. message me and i\u2019ll send it'); return; }
+      if (go.classList.contains('filling')) return; hap(); go.classList.add('filling');
+      const saved = await send('order', { song: 'lease', price: (C.lease || {}).price || '$29', for: C.beats[i].name, email: em.value, beat: C.beats[i].name, details: { genre: C.beats[i].mood, bpm: String(C.beats[i].bpm), mode: 'lease \u00b7 agreed: no rights' } });
+      if (!saved || !saved.id) { go.classList.remove('filling'); toast('couldn\u2019t start checkout. try again in a sec'); return; }
+      document.documentElement.classList.add('leaving'); await new Promise((res) => setTimeout(res, reduced.matches ? 0 : 420));
+      location.href = link + (link.includes('?') ? '&' : '?') + 'prefilled_email=' + encodeURIComponent(em.value) + '&client_reference_id=' + encodeURIComponent(saved.id);
+    });
   });
   // "or describe the beat" now goes straight to the order form's music card (one place to describe it, no repeat)
   $('#descBtn').addEventListener('click', () => {
