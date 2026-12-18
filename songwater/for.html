@@ -17,7 +17,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/styles.css?v=12180848">
+<link rel="stylesheet" href="/styles.css?v=12180852">
 <style>
   html,body{min-height:100%}
   body{min-height:100svh;display:flex;flex-direction:column;overflow-x:hidden}
@@ -64,18 +64,23 @@
   .g-stage video{position:absolute;inset:0;margin:auto;width:auto;height:100%;max-width:100%;object-fit:contain;opacity:0;transition:opacity .9s ease;border-radius:24px}
   .g.go.video .g-stage video,.g.started.video .g-stage video{opacity:1}
   .g.started.video #gIntro{opacity:0}
-  .g-msg{max-width:30ch;margin:34px auto 0;padding:0 24px;font-size:18px;line-height:1.5;color:#3A3A3C;opacity:0;transition:opacity 1.2s ease}
-  .g-msg.on{opacity:1}
-  .g-end{margin-top:22px;display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;pointer-events:none;transition:opacity 1s ease}
+  .g-note{max-width:30ch;margin:40px auto 0;padding:0 24px;opacity:0;transform:translateY(10px);transition:opacity 1.2s ease,transform 1.2s var(--ease)}
+  .g-note.on{opacity:1;transform:none}
+  .g-note p{margin:0;font-size:20px;line-height:1.5;letter-spacing:-.01em;color:var(--ink)}
+  .g-sig{margin-top:12px;font-size:16px;color:var(--grey)}
+  .g-end{margin-top:34px;display:flex;flex-direction:column;align-items:center;gap:26px;opacity:0;pointer-events:none;transition:opacity 1s ease}
   .g-end.on{opacity:1;pointer-events:auto}
-  .g-make{font-size:15px;font-weight:600}
+  .g-btns{display:flex;gap:10px;justify-content:center}
+  .g-btns .pill{height:44px;padding:0 20px;font-size:15px}
+  .g-make{font-size:13px;font-weight:500;color:var(--grey);text-decoration:none;letter-spacing:.01em}
+  .g-make:hover{color:var(--blue)}
   .g-save{position:relative;overflow:hidden;font-variant-numeric:tabular-nums}
   .g-save i{position:absolute;left:0;top:0;bottom:0;width:var(--sp,0%);background:rgba(0,102,204,.10);transition:width .3s linear;pointer-events:none}
   .g-none{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 24px}
   .g-none h1{font-size:clamp(34px,8vw,52px);letter-spacing:-.04em;font-weight:650}
   .g-none p{color:var(--grey);margin:0}
   .missing .g-none{display:flex}
-  .missing .g-stage,.missing .g-wave,.missing .g-msg,.missing .g-end{display:none}
+  .missing .g-stage,.missing .g-wave,.missing .g-note,.missing .g-end{display:none}
   @media (prefers-reduced-motion:reduce){.g .card .tap{animation:none}}
 </style>
 </head>
@@ -111,10 +116,12 @@
     <audio id="gAud" preload="metadata"></audio>
   </section>
 
-  <p class="g-msg" id="gMsg"></p>
+  <div class="g-note" id="gMsg"><p id="gMsgT"></p><div class="g-sig" id="gSig"></div></div>
   <div class="g-end" id="gEnd">
-    <button type="button" class="pill" id="gAgain">play it again</button>
-    <button type="button" class="pill g-save" id="gSave" hidden>save as video</button>
+    <div class="g-btns">
+      <button type="button" class="pill" id="gAgain">play again</button>
+      <button type="button" class="pill g-save" id="gSave" hidden>save video</button>
+    </div>
     <a class="g-make" href="/">make a song for someone ›</a>
   </div>
 
@@ -144,7 +151,7 @@
       $('#gName').textContent = s.for_name.toLowerCase();
       document.title = 'a song for ' + s.for_name.toLowerCase() + ' · songw@ter';
       if (s.from_name) $('#gFrom').textContent = 'from ' + s.from_name.toLowerCase();
-      if (s.message) $('#gMsg').textContent = s.message;
+      if (s.message) $('#gMsgT').textContent = s.message; if (s.from_name) $('#gSig').textContent = '\u2014 ' + s.from_name.toLowerCase();
       requestAnimationFrame(() => requestAnimationFrame(() => g.classList.add('in')));
 
       const isVideo = s.media_type === 'video';
@@ -244,7 +251,7 @@
       const label = (t, p) => { saveBtn.innerHTML = `<i></i>${t}`; saveBtn.style.setProperty('--sp', (p || 0) + '%'); };
       saveBtn.addEventListener('click', async () => {
         if (saveBtn.dataset.busy) return; hap();
-        if (isVideo) { saveBtn.dataset.busy = 1; label('saving…'); try { const b = await (await fetch(s.media_url)).blob(); await shareOrDownload(b, 'mp4'); } catch (_) { alert('couldn\u2019t save the video. try again'); } delete saveBtn.dataset.busy; label('save as video'); return; }
+        if (isVideo) { saveBtn.dataset.busy = 1; label('saving…'); try { const b = await (await fetch(s.media_url)).blob(); await shareOrDownload(b, 'mp4'); } catch (_) { alert('couldn\u2019t save the video. try again'); } delete saveBtn.dataset.busy; label('save video'); return; }
         const types = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
         const mime = window.MediaRecorder && types.find((t) => MediaRecorder.isTypeSupported(t));
         if (!mime) { alert('this browser can\u2019t make videos. try safari or chrome'); return; }
@@ -316,7 +323,7 @@
           label('ready', 100);
           await shareOrDownload(new Blob(chunks, { type: mime.split(';')[0] }), mime.includes('mp4') ? 'mp4' : 'webm');
         } catch (e) { console.error('video failed', e && (e.stack || e)); alert('couldn\u2019t make the video. try again'); }
-        finally { try { ac.close(); } catch (_) {} delete saveBtn.dataset.busy; label('save as video'); }
+        finally { try { ac.close(); } catch (_) {} delete saveBtn.dataset.busy; label('save video'); }
       });
 
       $('#gAgain').addEventListener('click', () => { hap(); $('#gEnd').classList.remove('on'); media.currentTime = 0; gw.style.setProperty('--gp', '0%'); paintAt(0); play(); });
