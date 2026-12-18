@@ -127,6 +127,20 @@
   const forceRush = /[?&]rush=1/.test(location.search);
   const priceOf = (s) => { const base = parseInt(String(s.price).replace(/\D/g, ''), 10) || 0; const r = RUSH.find((x) => x.id === order.rush) || RUSH[0]; return '$' + (base + (r.add || 0)); };
   const panel = $('#orderPanel');
+  // glide a block in or out instead of popping it (used inside the order form)
+  const EASE = 'cubic-bezier(0.22,1,0.36,1)';
+  const reveal = (el, show) => {
+    if (!el || el.hidden === !show) return;
+    if (el._rv) { el._rv.cancel(); el._rv = null; }
+    if (reduced.matches || !panel.classList.contains('open')) { el.hidden = !show; return; }
+    el.style.overflow = 'hidden';
+    if (show) { el.hidden = false; const h = el.scrollHeight;
+      el._rv = el.animate([{ height: '0px', opacity: 0, transform: 'translateY(-6px)' }, { height: h + 'px', opacity: 1, transform: 'none' }], { duration: 520, easing: EASE }); }
+    else { const h = el.offsetHeight;
+      el._rv = el.animate([{ height: h + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 380, easing: EASE }); }
+    el._rv.onfinish = () => { el._rv = null; el.style.overflow = ''; if (!show) el.hidden = true; };
+  };
+  Array.from($('#orderForm').children).forEach((c, i) => c.style.setProperty('--k', Math.min(i, 14)));
   const renderOrder = () => {
     $$('.tier').forEach((t) => {
       const on = t.dataset.id === order.tier; t.classList.toggle('sel', on); t.setAttribute('aria-expanded', String(on));
@@ -145,11 +159,11 @@
       $('#attach').classList.add('on');
       const ownBeat = typeof order.used === 'number' || order.used === 'desc';
       $('#songOpts').hidden = false;
-      $$('#songOpts .song-only').forEach((el) => (el.hidden = s.id !== 'song'));
-      $('#genreRow').hidden = ownBeat; $('#speedRow').hidden = ownBeat;
+      $$('#songOpts .song-only').forEach((el) => reveal(el, s.id === 'song'));
+      reveal($('#genreRow'), !ownBeat); reveal($('#speedRow'), !ownBeat);
       $('#attNote').textContent = s.id === 'beat' ? 'a hum, a voice memo, a melody you can’t get out of your head. i’ll play it back with real instruments.' : 'a hum, a melody, a voice memo of how it should go. i’ll build the song around it.';
       const canRush = forceRush || RUSH.slice(1).some((r) => rushLink(s.id, r.id));
-      $('#rush').hidden = !canRush; if (!canRush) order.rush = '';
+      reveal($('#rush'), canRush); if (!canRush) order.rush = '';
       if (canRush) $('#rushChips').innerHTML = RUSH.filter((r) => !r.id || forceRush || rushLink(s.id, r.id)).map((r) => `<button type="button" class="chip" role="radio" aria-checked="${r.id === order.rush}" data-r="${r.id}">${r.short || r.label}${r.add ? ` <span class="plus">+$${r.add}</span>` : ''}</button>`).join('');
       const rr = RUSH.find((x) => x.id === order.rush) || RUSH[0];
       $('#fineLine').textContent = 'secure checkout · delivered in ' + rr.label;
@@ -157,7 +171,16 @@
       $('#checkoutBtn').textContent = 'continue to checkout · ' + priceOf(s);
     }
   };
-  $$('.tier').forEach((t) => t.addEventListener('click', () => { hap(); order.tier = order.tier === t.dataset.id ? null : t.dataset.id; renderOrder(); }));
+  $$('.tier').forEach((t) => t.addEventListener('click', () => {
+    hap(); const was = order.tier; order.tier = order.tier === t.dataset.id ? null : t.dataset.id;
+    if (was && order.tier) $$('#chosenLine, #checkoutBtn').forEach((el) => el.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 500, easing: 'ease' }));
+    renderOrder();
+    // opening: once the form starts to open, glide down so its title sits near the top of the screen
+    if (!was && order.tier && !reduced.matches) setTimeout(() => {
+      const top = $('#orderForm .form-title').getBoundingClientRect().top;
+      if (top > innerHeight * 0.55) scrollTo({ top: scrollY + top - Math.min(140, innerHeight * 0.18), behavior: 'smooth' });
+    }, 380);
+  }));
   $('#rushChips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; hap(); order.rush = b.dataset.r; renderOrder(); });
   const seg = $('.seg');
   $$('.seg button').forEach((b) => b.addEventListener('click', () => {
@@ -739,4 +762,10 @@
 
   // app icons + friend picture fade in softly once loaded
   $$('.more-apps img, .friend img').forEach((im) => { const done = () => im.classList.add('loaded'); if (im.complete && im.naturalWidth) done(); else { im.addEventListener('load', done); im.addEventListener('error', () => im.classList.add('failed')); } });
+
+  // every sheet flows: its parts rise in one after another as it slides up
+  $$('.sheet').forEach((sh) => {
+    const items = $$('.sheet-title, .sheet-sub, #contactForm > *, .qa, .r-sum, .stack, .r-ask, #rGo, .r-back', sh);
+    items.forEach((el, i) => { el.classList.add('sflow'); el.style.setProperty('--k', Math.min(i, 12)); });
+  });
 })();
