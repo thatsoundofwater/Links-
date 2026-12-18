@@ -506,7 +506,7 @@
     if (!saved) { go.classList.remove('filling'); toast('couldn’t send that. check your connection and try again'); return; }
     setTimeout(() => go.classList.remove('filling'), 1600);
     const link = order.rush ? rushLink(s.id, order.rush) : C.checkout[s.id];
-    if (link) location.href = link + (link.includes('?') ? '&' : '?') + 'prefilled_email=' + encodeURIComponent(f.email.value) + '&client_reference_id=' + encodeURIComponent(saved.id);
+    if (link) { document.documentElement.classList.add('leaving'); await new Promise((r) => setTimeout(r, reduced.matches ? 0 : 420)); location.href = link + (link.includes('?') ? '&' : '?') + 'prefilled_email=' + encodeURIComponent(f.email.value) + '&client_reference_id=' + encodeURIComponent(saved.id); }
     else { closeR(); toast('got it · checkout opens soon'); }
   });
 
@@ -532,8 +532,13 @@
     if (!/^\S+@\S+\.\S+$/.test(f.email.value)) { f.email.focus(); toast('add your email so i can write back'); return; }
     hap(); const ok = await send('contact', { topic, name: f.name.value, email: f.email.value, message: f.message.value, website: f.website ? f.website.value : '' });
     if (!ok) { toast('couldn’t send that. try again in a sec'); return; }
-    f.hidden = true; $('#sent').hidden = false; f.reset();
+    // the form melts away, then "sent" rises in its place
+    const done = () => { f.hidden = true; f.style.opacity = ''; f.style.transform = ''; $('#sent').hidden = false; f.reset(); };
+    if (reduced.matches || !f.animate) done(); else f.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-8px)' }], { duration: 320, easing: 'ease', fill: 'forwards' }).onfinish = done;
   });
+
+  // coming back from checkout (back button): undo the fade
+  addEventListener('pageshow', () => document.documentElement.classList.remove('leaving'));
 
   // headline: rotate the last word (business → film → show → commercial)
   const rotWords = $$('#rot > span');

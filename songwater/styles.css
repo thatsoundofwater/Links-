@@ -872,3 +872,9 @@ html.jsscroll .rvs{opacity:var(--p,0);transform:translateY(calc((1 - var(--p,0))
 .beat-only[hidden]{display:none!important}
 .music label.beat-only{display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--grey)}
 #descRow .panel{display:none!important}
+/* leaving for checkout: the page settles into linen instead of cutting */
+html.leaving body{opacity:0;transform:translateY(-6px);transition:opacity .4s ease,transform .45s cubic-bezier(.4,0,.2,1)}
+/* sheets sink back down softly, no hard drop */
+.sheet{transition:transform .6s cubic-bezier(.32,.72,0,1),visibility .6s}
+.scrim{transition:opacity .55s ease}
+@media (prefers-reduced-motion:reduce){html.leaving body{transition:none}}
