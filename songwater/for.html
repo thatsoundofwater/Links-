@@ -17,7 +17,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/styles.css?v=12180838">
+<link rel="stylesheet" href="/styles.css?v=12180842">
 <style>
   html,body{min-height:100%}
   body{min-height:100svh;display:flex;flex-direction:column;overflow-x:hidden}
@@ -25,13 +25,13 @@
   .g-top .wordmark{font-size:20px;color:var(--ink)}
   .g{flex:1;display:flex;flex-direction:column;align-items:center;padding:0 0 calc(56px + env(safe-area-inset-bottom));position:relative;z-index:2;text-align:center}
   /* the stage: full screen, the homepage mist behind, the words on top */
-  .g-stage{position:relative;width:100%;height:min(76svh,760px);cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+  .g-stage{position:relative;width:100%;height:calc(100svh - 64px - env(safe-area-inset-top));min-height:520px;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
   /* the mist sits on the line, like the homepage */
   .g-lmist{position:absolute!important;left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;width:100vw;height:340px;transform:translate(-50%,-50%);z-index:-1;opacity:0;transition:opacity 1.6s ease .2s}
   .g-hline .line-wrap{position:relative;z-index:1}
   .g.in .g-lmist{opacity:1}
   .g-stage{display:flex;flex-direction:column}
-  .g-hline{position:relative;z-index:2;width:min(600px,88%);height:110px;margin:0 auto 6px;flex:0 0 auto;--beat:.5s}
+  .g-hline{position:relative;z-index:2;width:min(600px,88%);height:110px;margin:0 auto calc(5svh + env(safe-area-inset-bottom));flex:0 0 auto;--beat:.5s}
   /* same motion as the homepage line (vibrates on the beat); the bass just makes the swing a little bigger */
   .g-hline .line-wrap svg{transition:transform .12s linear}
   .g.reactive.playing .g-hline .line-wrap svg{transform:scaleY(calc(.8 + var(--kick,0) * .45))}
@@ -209,7 +209,7 @@
       const fadeTo = (to, ms, done) => { cancelAnimationFrame(fadeT); const from = media.volume, t0 = performance.now(); const step = (t) => { const k = Math.min(1, (t - t0) / ms); media.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k < 1) fadeT = requestAnimationFrame(step); else if (done) done(); }; fadeT = requestAnimationFrame(step); };
       const tick = () => { paintAt(media.currentTime); if (!media.paused) requestAnimationFrame(tick); };
       const end = () => { scr.classList.remove('playing'); g.classList.remove('playing'); document.documentElement.style.setProperty('--kick', '0'); paintAt(1e9); $('#gEnd').classList.add('on'); if (s.message) $('#gMsg').classList.add('on'); };
-      const play = () => { hookAudio(); if (ac && ac.state === 'suspended') ac.resume(); media.volume = 0; media.play().then(() => { g.classList.add('started'); fadeTo(1, 900); requestAnimationFrame(tick); requestAnimationFrame(react); }).catch(() => {}); };
+      const play = () => { $('#gMsg').classList.remove('on'); $('#gEnd').classList.remove('on'); hookAudio(); if (ac && ac.state === 'suspended') ac.resume(); media.volume = 0; media.play().then(() => { g.classList.add('started'); fadeTo(1, 900); requestAnimationFrame(tick); requestAnimationFrame(react); }).catch(() => {}); };
       // tap the phone: play (volume eases in), tap again: pause (eases out). never a hard start or stop
       const setPlaying = (on) => { g.classList.toggle('playing', on); g.classList.toggle('go', on); scr.classList.toggle('playing', on); if (!on) document.documentElement.style.setProperty('--kick', '0'); };
       media.addEventListener('play', () => setPlaying(true));
