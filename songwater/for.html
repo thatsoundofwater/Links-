@@ -17,7 +17,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/styles.css?v=12180833">
+<link rel="stylesheet" href="/styles.css?v=12180838">
 <style>
   html,body{min-height:100%}
   body{min-height:100svh;display:flex;flex-direction:column;overflow-x:hidden}
@@ -209,9 +209,14 @@
       const fadeTo = (to, ms, done) => { cancelAnimationFrame(fadeT); const from = media.volume, t0 = performance.now(); const step = (t) => { const k = Math.min(1, (t - t0) / ms); media.volume = Math.max(0, Math.min(1, from + (to - from) * k)); if (k < 1) fadeT = requestAnimationFrame(step); else if (done) done(); }; fadeT = requestAnimationFrame(step); };
       const tick = () => { paintAt(media.currentTime); if (!media.paused) requestAnimationFrame(tick); };
       const end = () => { scr.classList.remove('playing'); g.classList.remove('playing'); document.documentElement.style.setProperty('--kick', '0'); paintAt(1e9); $('#gEnd').classList.add('on'); if (s.message) $('#gMsg').classList.add('on'); };
-      const play = () => { hookAudio(); if (ac && ac.state === 'suspended') ac.resume(); media.volume = 0; media.play().then(() => { scr.classList.add('playing'); g.classList.add('playing', 'started'); fadeTo(1, 900); requestAnimationFrame(tick); requestAnimationFrame(react); }).catch(() => {}); };
+      const play = () => { hookAudio(); if (ac && ac.state === 'suspended') ac.resume(); media.volume = 0; media.play().then(() => { g.classList.add('started'); fadeTo(1, 900); requestAnimationFrame(tick); requestAnimationFrame(react); }).catch(() => {}); };
       // tap the phone: play (volume eases in), tap again: pause (eases out). never a hard start or stop
-      const toggle = () => { hap(); if (media.paused) play(); else fadeTo(0, 500, () => { media.pause(); g.classList.remove('playing'); }); };
+      const setPlaying = (on) => { g.classList.toggle('playing', on); g.classList.toggle('go', on); scr.classList.toggle('playing', on); if (!on) document.documentElement.style.setProperty('--kick', '0'); };
+      media.addEventListener('play', () => setPlaying(true));
+      media.addEventListener('pause', () => setPlaying(false));
+      media.addEventListener('seeked', () => paintAt(media.currentTime));
+      // pause right away (iPhones ignore volume fades on web audio, so never wait on one)
+      const toggle = () => { hap(); if (media.paused) play(); else media.pause(); };
       scr.addEventListener('click', toggle);
       scr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
       media.addEventListener('ended', end);

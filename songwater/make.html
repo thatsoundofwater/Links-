@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#F1EDE8">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/styles.css?v=12180833">
+<link rel="stylesheet" href="/styles.css?v=12180838">
 <style>
   .timer{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:18px;background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 .5px rgba(70,50,30,.12)}
   .tm-word{min-height:40px;font-size:30px;font-weight:700;letter-spacing:-.03em;color:var(--blue)}
@@ -116,7 +116,8 @@
   });
   const tap = () => {
     if (!tm.audio || tm.audio.paused || tm.times.length >= tm.words.length) return;
-    tm.times.push(Math.round(tm.audio.currentTime * 1000) / 1000);
+    // a tap lands a split second after you hear the word; pull it back so the words light on time
+    tm.times.push(Math.max(0, Math.round((tm.audio.currentTime - 0.15) * 1000) / 1000));
     const n = tm.times.length;
     if (n >= tm.words.length) { setTimeout(() => stopTiming(true), 1200); return; }
     $('#tmWord').textContent = tm.words[n]; setStatus(`word ${n + 1} of ${tm.words.length}`);
