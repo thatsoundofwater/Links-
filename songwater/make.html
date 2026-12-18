@@ -7,8 +7,12 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#F1EDE8">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/styles.css?v=12180641">
+<link rel="stylesheet" href="/styles.css?v=12180717">
 <style>
+  .timer{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:18px;background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 .5px rgba(70,50,30,.12)}
+  .tm-word{min-height:40px;font-size:30px;font-weight:700;letter-spacing:-.03em;color:var(--blue)}
+  #tmTap{flex:1;min-height:64px;font-size:17px}
+  .timer .row{display:flex;gap:10px}
   .mk{max-width:520px;margin:0 auto;padding:calc(36px + env(safe-area-inset-top)) 22px 80px;position:relative;z-index:2}
   .mk h1{font-size:clamp(34px,8vw,48px);letter-spacing:-.04em;font-weight:650;margin:28px 0 6px}
   .mk .sub{color:var(--grey);margin:0 0 26px;font-size:15px}
@@ -45,6 +49,14 @@
     <label>a note (optional)<textarea name="message" rows="2" maxlength="280" placeholder="happy birthday. this one's only yours."></textarea></label>
     <label class="file" id="fileLbl">choose the song (lyric video or audio)<input type="file" name="file" accept="video/mp4,video/quicktime,audio/*" required></label>
     <span class="tiny">mp4, mov, mp3, m4a or wav · up to 50 MB</span>
+    <label>lyrics (one line per line of the song)<textarea name="lyrics" rows="6" maxlength="4000" placeholder="ava, you walked in like morning&#10;and the whole room learned your name"></textarea></label>
+    <div class="timer" id="timer">
+      <div class="tiny" id="tmHelp">add the song file and lyrics, then time the words: press start and tap once on every word as it's sung.</div>
+      <div class="tm-word" id="tmWord"></div>
+      <div class="row"><button type="button" class="pill" id="tmStart">start timing</button><button type="button" class="pill" id="tmTap" disabled>tap · next word</button></div>
+      <div class="tiny" id="tmStatus"></div>
+    </div>
+    <input type="hidden" name="word_times" id="wordTimes">
     <label>order # (optional)<input type="text" name="order_id" placeholder="from the order email" autocomplete="off"></label>
     <label>admin key<input type="password" name="key" required autocomplete="current-password"></label>
     <button type="submit" class="pill big" id="go">publish the page</button>
@@ -85,8 +97,37 @@
   f.key.addEventListener('change', () => { try { localStorage.setItem('sw_admin', f.key.value.trim()); } catch (_) {} list(); });
   list();
 
+  // tap-along timer: play the song, tap once per word as it's sung -> the gift page lights each word on time
+  const tm = { audio: null, times: [], words: [], url: '' };
+  const words = () => f.lyrics.value.split(/\s+/).filter(Boolean);
+  const setStatus = (t) => { $('#tmStatus').textContent = t; };
+  const stopTiming = (done) => { if (tm.audio) tm.audio.pause(); $('#tmTap').disabled = true; $('#tmStart').textContent = 'start timing';
+    if (done) { $('#wordTimes').value = JSON.stringify(tm.times); $('#tmWord').textContent = '✓ timed'; setStatus(`all ${tm.times.length} words timed. publish when ready, or time it again.`); }
+    else { $('#wordTimes').value = ''; setStatus(`stopped at word ${tm.times.length} of ${tm.words.length}. start again to redo it.`); } };
+  $('#tmStart').addEventListener('click', () => {
+    const file = f.file.files[0]; tm.words = words();
+    if (!file || !file.type.startsWith('audio/')) { alert('choose an audio file first (the lyric scroll is made from audio + lyrics)'); return; }
+    if (!tm.words.length) { alert('paste the lyrics first'); return; }
+    if (tm.audio && !tm.audio.paused) { stopTiming(false); return; }
+    if (tm.url) URL.revokeObjectURL(tm.url); tm.url = URL.createObjectURL(file);
+    tm.audio = new Audio(tm.url); tm.times = []; $('#wordTimes').value = '';
+    tm.audio.addEventListener('ended', () => { if (tm.times.length < tm.words.length) stopTiming(false); });
+    tm.audio.play().then(() => { $('#tmTap').disabled = false; $('#tmStart').textContent = 'stop'; $('#tmWord').textContent = tm.words[0]; setStatus(`word 1 of ${tm.words.length}: tap when you hear it (space bar works too)`); $('#tmTap').focus(); });
+  });
+  const tap = () => {
+    if (!tm.audio || tm.audio.paused || tm.times.length >= tm.words.length) return;
+    tm.times.push(Math.round(tm.audio.currentTime * 1000) / 1000);
+    const n = tm.times.length;
+    if (n >= tm.words.length) { setTimeout(() => stopTiming(true), 1200); return; }
+    $('#tmWord').textContent = tm.words[n]; setStatus(`word ${n + 1} of ${tm.words.length}`);
+  };
+  $('#tmTap').addEventListener('pointerdown', (e) => { e.preventDefault(); tap(); });
+  addEventListener('keydown', (e) => { if (e.code === 'Space' && tm.audio && !tm.audio.paused && document.activeElement && document.activeElement.tagName !== 'TEXTAREA' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); tap(); } });
+  f.lyrics.addEventListener('input', () => { if ($('#wordTimes').value) { $('#wordTimes').value = ''; $('#tmWord').textContent = ''; setStatus('lyrics changed, time the words again.'); } });
+
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (f.lyrics.value.trim() && !$('#wordTimes').value && !confirm('the lyrics aren\u2019t timed yet, so the page will play without the word scroll. publish anyway?')) return;
     const key = f.key.value.trim(); try { localStorage.setItem('sw_admin', key); } catch (_) {}
     const fd = new FormData(f); fd.delete('key');
     const go = $('#go'); go.disabled = true; go.textContent = 'uploading…';
@@ -94,7 +135,7 @@
       const r = await fetch(FN, { method: 'POST', headers: { 'x-admin-key': key }, body: fd }); const j = await r.json();
       if (!j.ok) { alert(j.error || 'that didn’t work'); return; }
       $('#lnk').textContent = j.link; $('#open').href = j.link; $('#done').classList.add('on');
-      f.reset(); f.key.value = key; $('#fileLbl').firstChild.textContent = 'choose the song (lyric video or audio)'; list();
+      f.reset(); f.key.value = key; $('#wordTimes').value = ''; $('#tmWord').textContent = ''; setStatus(''); $('#fileLbl').firstChild.textContent = 'choose the song (lyric video or audio)'; list();
       $('#done').scrollIntoView({ behavior: 'smooth', block: 'center' });
     } catch (_) { alert('couldn’t upload. check your connection and try again'); }
     finally { go.disabled = false; go.textContent = 'publish the page'; }
