@@ -886,3 +886,12 @@ html.leaving body{opacity:0;transform:translateY(-6px);transition:opacity .4s ea
 /* beat list rows and sheets: same even glide */
 .panel{transition:grid-template-rows .75s cubic-bezier(.45,0,.25,1)}
 .panel-inner{transition:opacity .6s ease, transform .8s cubic-bezier(.45,0,.25,1)}
+/* app icons: crop to the icon itself (Apple's artwork carries its own rim), one clean edge like the home screen */
+.more-apps .app .ic{position:relative;display:block;width:62px;height:62px;border-radius:22.37%;overflow:hidden;isolation:isolate;background:#ECE8E3;box-shadow:0 1px 1.5px rgba(70,50,30,.10),0 6px 16px rgba(70,50,30,.10);transition:transform .6s cubic-bezier(.45,0,.25,1),box-shadow .6s ease}
+.more-apps .app .ic::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08);pointer-events:none}
+.more-apps .app .ic img{display:block;width:100%;height:100%;border-radius:0;background:none;box-shadow:none;transform:scale(1.085);transition:none}
+.more-apps .app:hover .ic{transform:translateY(-3px);box-shadow:0 2px 3px rgba(70,50,30,.10),0 12px 24px rgba(70,50,30,.14)}
+.more-apps .app:hover img{transform:scale(1.085);box-shadow:none}
+.more-apps .app{gap:8px}
+.more-apps .app .n{font-size:13px;font-weight:600;letter-spacing:-.015em;margin-top:2px;-webkit-font-smoothing:antialiased}
+.more-apps .app .d{font-size:11px;line-height:1.28;letter-spacing:-.003em;color:#8E8A85;-webkit-font-smoothing:antialiased}
