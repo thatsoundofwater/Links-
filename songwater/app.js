@@ -50,10 +50,11 @@
     `<div class="d" style="left:${b.x}%;top:${b.y}%;width:${b.w}px;height:${b.h}px;margin:${-b.h / 2}px 0 0 ${-b.w / 2}px;--dx:${b.dx}px;--dy:${b.dy}px;--dur:${b.d}s;--delay:${-i * 3}s"><div class="b" data-k="${b.k}" data-i="${i}" style="background:radial-gradient(closest-side, ${b.t ? `color-mix(in srgb, var(${b.v}) ${b.t}%, transparent)` : b.c}, rgba(255,255,255,0) 100%)"></div></div>`).join('');
 
   /* ---------- beats list ---------- */
+  const TINTS = { 'r&b': '214,166,118', 'lo-fi': '176,158,214', 'piano soul': '122,178,186', pop: '130,168,214', gospel: '222,186,104', 'hip-hop': '150,150,170', soul: '206,150,120', afrobeats: '224,164,96', country: '196,160,118' };
   const list = $('#beatList');
   const chipSet = (items, multi, group) => items.map((x) => `<button type="button" class="chip" data-g="${group}" data-v="${esc(x)}" aria-pressed="false">${esc(x)}</button>`).join('');
   list.innerHTML = C.beats.map((b, i) => `
-    <div class="brow" data-i="${i}">
+    <div class="brow" data-i="${i}" style="--rc:rgb(${b.tint || TINTS[b.mood] || '130,168,214'})">
       <button type="button" class="beat" aria-label="play ${esc(b.name)}">
         <span class="lead" aria-hidden="true">
           <span class="num">${i + 1}</span>
@@ -244,7 +245,6 @@
     m.style.setProperty('--tint3', 'rgb(' + MIST_PAL[(mistI + 6) % L] + ')'); };
   const setMistAt = (rgb) => { const k = MIST_PAL.indexOf(rgb); if (k < 0) MIST_PAL.unshift(rgb); mistI = Math.max(0, MIST_PAL.indexOf(rgb)); applyMist(); };
   if (!reduced.matches) setInterval(() => { if (document.hidden) return; mistI = (mistI + 1) % MIST_PAL.length; applyMist(); }, 6000);
-  const TINTS = { 'r&b': '214,166,118', 'lo-fi': '176,158,214', 'piano soul': '122,178,186', pop: '130,168,214', gospel: '222,186,104', 'hip-hop': '150,150,170', soul: '206,150,120', afrobeats: '224,164,96', country: '196,160,118' };
   const setBeatVars = () => { hero.style.setProperty('--beat', (60 / cur().bpm).toFixed(3) + 's'); document.documentElement.style.setProperty('--beatg', (60 / cur().bpm).toFixed(3) + 's');
     const bc = cur().tint || TINTS[cur().mood] || '130,168,214'; setMistAt(bc); document.documentElement.style.setProperty('--beatc', 'rgb(' + bc + ')');
     $$('.mist .b').forEach((b) => { const k = +b.dataset.k, i = +b.dataset.i, bs = 60 / cur().bpm; b.style.setProperty('--pulse', (bs * k).toFixed(3) + 's'); b.style.setProperty('--pdelay', (i * bs / 2).toFixed(3) + 's'); }); };
@@ -423,7 +423,27 @@
     $('#lvRows').style.transform = `translateY(${160 - curLine * 73}px)`;
     $('#lvIntro').style.opacity = t < introEnd ? 1 : 0; $('#lvScroll').style.opacity = t >= introEnd && t < lyricEnd ? 1 : 0; $('#lvOutro').style.opacity = t >= lyricEnd ? 1 : 0;
   };
-  if (reduced.matches) { t = introEnd + total; lvPaint(); } else { lvPaint(); setInterval(() => { t = t >= end ? 0 : t + 1; lvPaint(); }, 360); }
+  const LY = C.lyric || {};
+  if (LY.file && LY.words && LY.words.length === total) {
+    // the real song: words light exactly when they're sung. tap the phone to hear it (fades in and out)
+    const la = new Audio(LY.file); la.preload = 'metadata'; let fadeT = null, demoTimer = null;
+    const ws = LY.words, first = ws[0], last = ws[ws.length - 1];
+    const fade = (to, ms, done) => { clearInterval(fadeT); const from = la.volume, t0 = performance.now(); fadeT = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); la.volume = from + (to - from) * k; if (k >= 1) { clearInterval(fadeT); done && done(); } }, 30); };
+    const syncPaint = () => {
+      const ct = la.currentTime; let n = 0; while (n < ws.length && ws[n] <= ct) n++;
+      t = ct < first - 0.3 ? 0 : (ct > last + 4 ? lyricEnd : introEnd + n); lvPaint();
+      if (!la.paused) requestAnimationFrame(syncPaint);
+    };
+    const scr = $('#lyricScreen'); scr.classList.add('hearable'); scr.setAttribute('role', 'button'); scr.setAttribute('tabindex', '0'); scr.setAttribute('aria-label', 'hear the ava song');
+    const toggle = () => {
+      hap();
+      if (la.paused) { if (P.playing) pause(); clearInterval(demoTimer); la.volume = 0; la.play().then(() => { fade(1, 900); scr.classList.add('on'); requestAnimationFrame(syncPaint); }).catch(() => {}); }
+      else fade(0, 700, () => { la.pause(); scr.classList.remove('on'); });
+    };
+    scr.addEventListener('click', toggle); scr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    la.addEventListener('ended', () => { scr.classList.remove('on'); t = lyricEnd; lvPaint(); });
+    if (reduced.matches) { t = introEnd + total; lvPaint(); } else { lvPaint(); demoTimer = setInterval(() => { t = t >= end ? 0 : t + 1; lvPaint(); }, 360); }
+  } else if (reduced.matches) { t = introEnd + total; lvPaint(); } else { lvPaint(); setInterval(() => { t = t >= end ? 0 : t + 1; lvPaint(); }, 360); }
 
   /* ---------- forms ---------- */
   // sends to the songw@ter function; returns { id, ref } on success, null on failure

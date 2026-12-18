@@ -2,13 +2,18 @@
 window.SONGWATER = {
   // Beats: drop each mp3 in /beats and set `file`. Leave file empty to run the silent demo.
   beats: [
-    { name: 'pacific',    mood: 'r&b',        bpm: 84,  len: '2:10', file: '' },
-    { name: 'drift',  mood: 'lo-fi',      bpm: 78,  len: '1:54', file: '' },
-    { name: 'blue river', mood: 'piano soul', bpm: 72,  len: '2:22', file: '' },
-    { name: 'flow',      mood: 'pop',        bpm: 104, len: '2:01', file: '' },
-    { name: 'low tide',     mood: 'r&b',        bpm: 68,  len: '2:30', file: '' },
-    { name: 'still water',    mood: 'gospel',     bpm: 92,  len: '2:14', file: '' }
+    { name: 'pacific',    mood: 'r&b',        bpm: 84,  len: '2:10', file: '', tint: '74,128,196' },
+    { name: 'drift',  mood: 'lo-fi',      bpm: 78,  len: '1:54', file: '', tint: '168,160,210' },
+    { name: 'blue river', mood: 'piano soul', bpm: 72,  len: '2:22', file: '', tint: '92,168,186' },
+    { name: 'flow',      mood: 'pop',        bpm: 104, len: '2:01', file: '', tint: '104,178,226' },
+    { name: 'low tide',     mood: 'r&b',        bpm: 68,  len: '2:30', file: '', tint: '196,150,172' },
+    { name: 'still water',    mood: 'gospel',     bpm: 92,  len: '2:14', file: '', tint: '206,184,138' }
   ],
+
+  // the lyric video demo (top of the page). when the real "ava" song is done:
+  // drop it in /beats (or anywhere) and set file; words = the second each word starts, in order (48 words).
+  // empty = the silent demo keeps running on its own.
+  lyric: { file: '', words: [] },
 
   songs: [
     { id: 'beat', name: 'custom beat', price: '$49',  length: 'about 2 minutes · instrumental',
