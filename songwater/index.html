@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://songwater.studio/og.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=12172227">
+<link rel="stylesheet" href="styles.css?v=12172231">
 </head>
 <body>
 <div class="pool" id="pool" aria-hidden="true"><i></i><i></i><i class="t"></i><b class="lamp"></b></div>
@@ -99,7 +99,7 @@
           <div class="form-title">tell me about it.</div>
           <div class="chosen" id="chosenLine"></div>
 
-          <div class="mood-block">
+          <div class="mood-block" id="moodBlock">
             <div class="label">this song should…</div>
             <div class="seg" role="radiogroup" aria-label="song mood">
               <div class="seg-pill" id="segPill"></div>
@@ -112,9 +112,9 @@
             </div>
           </div>
 
-          <label>who or what is it for?<input name="for" type="text" placeholder="ava, my dog biscuit, my coffee shop…" required autocomplete="off"></label>
+          <label id="forLbl"><span id="forTxt">who or what is it for?</span><input name="for" type="text" placeholder="ava, my dog biscuit, my coffee shop…" required autocomplete="off"></label>
           <div class="name-prev" id="namePrev" aria-hidden="true"></div>
-          <label>the occasion
+          <label id="occLbl">the occasion
             <select name="occasion">
               <option>birthday</option><option>anniversary</option><option>wedding</option><option>just because</option><option>in memory</option><option>new baby</option><option>graduation</option><option>my pet</option><option>my business or brand</option><option>my film</option><option>my show</option><option>a commercial</option><option>an event</option><option>a party</option><option>a game</option><option>my team or crew</option><option>a holiday</option><option>something else</option>
             </select>
@@ -126,13 +126,16 @@
             <label class="vibe" id="vibeBox" hidden>describe it your way (optional)<textarea name="vibe" rows="3" maxlength="600" placeholder="a slow jam for my wife, something that feels like a summer night… or just leave it to me."></textarea></label>
             <div class="optrow song-only pickrow"><div class="opt-l">the voice</div><div class="optchips" data-k="voice" role="radiogroup" aria-label="the voice"></div></div>
             <div class="optrow pickrow" id="genreRow"><div class="opt-l">the sound</div><div class="optchips" data-k="genre" role="radiogroup" aria-label="genre"></div></div>
+            <div class="optrow beat-only pickrow" id="soundsRow" hidden><div class="opt-l">the sounds (up to 3)</div><div class="optchips" data-k="sounds" role="group" aria-label="sounds"></div></div>
             <div class="optrow pickrow" id="speedRow"><div class="opt-l">the speed</div><div class="optchips" data-k="speed" role="radiogroup" aria-label="speed"></div><input class="bpm" name="bpm" type="text" inputmode="numeric" maxlength="3" placeholder="exact bpm" aria-label="exact bpm, optional" autocomplete="off"></div>
             <div class="optrow pickrow" id="eraRow"><div class="opt-l">the era</div><div class="optchips" data-k="era" role="radiogroup" aria-label="era"></div></div>
+            
+            <label class="beat-only" id="refLbl" hidden>a song it should feel like (optional)<input name="ref" type="text" placeholder="artist · song" autocomplete="off"></label>
             <div class="optrow song-only"><div class="opt-l">the lyrics</div><div class="optchips" data-k="lyrics" role="radiogroup" aria-label="lyrics"></div></div>
             </div>
             <label class="song-only">anything it has to say?<input name="must_say" type="text" placeholder="a nickname, an inside joke, a date…" autocomplete="off"></label>
           </div>
-          <label>the story<textarea name="story" rows="4" placeholder="the inside jokes, what you love about it, the moment it's for…"></textarea></label>
+          <label id="storyLbl"><span id="storyTxt">the story</span><textarea name="story" rows="4" placeholder="the inside jokes, what you love about it, the moment it's for…"></textarea></label>
           <div class="attach" id="attach">
             <div class="att-lab">hum it or send a sound <span>optional</span></div>
             <div class="att-row">
@@ -256,7 +259,7 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="config.js?v=12172227"></script>
-<script src="app.js?v=12172227"></script>
+<script src="config.js?v=12172231"></script>
+<script src="app.js?v=12172231"></script>
 </body>
 </html>

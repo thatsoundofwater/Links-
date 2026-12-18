@@ -113,15 +113,16 @@
     </button>`).join('');
 
   /* ---------- order state ---------- */
-  const order = { tier: null, used: null, mood: 'cry', rush: '', voice: 'female', genre: '', era: 'today', lyrics: 'clean', speed: '', mode: 'pick' };
-  const OPTS = { voice: ['female', 'male', 'duet'], genre: ['r&b', 'pop', 'hip-hop', 'gospel', 'soul', 'country', 'acoustic', 'lo-fi'], era: ['today', '90s', '80s', '70s'], lyrics: ['clean', 'explicit'], speed: ['slow 60–80', 'mid 85–105', 'fast 110+'], mode: ['pick', 'feel'] };
+  const order = { tier: null, used: null, mood: 'cry', rush: '', voice: 'female', genre: '', era: 'today', lyrics: 'clean', speed: '', mode: 'pick', sounds: [] };
+  const OPTS = { voice: ['female', 'male', 'duet'], genre: ['r&b', 'pop', 'hip-hop', 'gospel', 'soul', 'country', 'acoustic', 'lo-fi'], era: ['today', '90s', '80s', '70s'], lyrics: ['clean', 'explicit'], speed: ['slow 60–80', 'mid 85–105', 'fast 110+'], mode: ['pick', 'feel'], sounds: ['piano', 'guitar', 'strings', '808s', 'synths', 'horns', 'choir', 'live drums'] };
   const OPT_LABEL = { pick: 'i\u2019ll pick', feel: 'you choose genre & direction' };
   $$('.optchips').forEach((box) => {
     const k = box.dataset.k;
-    box.innerHTML = OPTS[k].map((v) => `<button type="button" class="chip" role="radio" data-v="${v}" aria-checked="${order[k] === v}">${k === 'mode' ? OPT_LABEL[v] : k === 'speed' ? v.replace(/ (.+)$/, ' <span class="plus">$1</span>') : v}</button>`).join('');
+    box.innerHTML = OPTS[k].map((v) => `<button type="button" class="chip" role="radio" data-v="${v}" aria-checked="${Array.isArray(order[k]) ? order[k].includes(v) : order[k] === v}">${k === 'mode' ? OPT_LABEL[v] : k === 'speed' ? v.replace(/ (.+)$/, ' <span class="plus">$1</span>') : v}</button>`).join('');
     box.addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; hap();
-      order[k] = ((k === 'genre' || k === 'speed') && order[k] === b.dataset.v) ? '' : b.dataset.v;
-      $$('.chip', box).forEach((c) => c.setAttribute('aria-checked', String(c.dataset.v === order[k])));
+      if (k === 'sounds') { const v = b.dataset.v; order.sounds = order.sounds.includes(v) ? order.sounds.filter((x) => x !== v) : order.sounds.concat(v).slice(-3); }
+      else order[k] = ((k === 'genre' || k === 'speed') && order[k] === b.dataset.v) ? '' : b.dataset.v;
+      $$('.chip', box).forEach((c) => c.setAttribute('aria-checked', String(Array.isArray(order[k]) ? order[k].includes(c.dataset.v) : c.dataset.v === order[k])));
       if (k === 'mode') renderOrder(); });
   });
   const RUSH = C.rush || [{ id: '', label: '5–7 days', add: 0 }];
@@ -166,6 +167,18 @@
       reveal($('.pickrow.song-only'), s.id === 'song' && !feel);
       reveal($('#genreRow'), !ownBeat && !feel); reveal($('#speedRow'), !ownBeat && !feel); reveal($('#eraRow'), !feel);
       reveal($('#vibeBox'), feel);
+      // a beat isn't a song: no mood, no occasion, its own questions
+      const beat = s.id === 'beat';
+      reveal($('#moodBlock'), !beat); reveal($('#occLbl'), !beat);
+      reveal($('#soundsRow'), beat && !feel); reveal($('#refLbl'), beat);
+      const np = $('#namePrev'); if (np) reveal(np, !beat);
+      const swapTxt = (el, t) => { if (el.textContent === t) return; el.textContent = t; el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease' }); };
+      swapTxt($('#orderForm .form-title'), beat ? 'tell me about the beat.' : 'tell me about it.');
+      swapTxt($('#forTxt'), beat ? 'what’s it for?' : 'who or what is it for?');
+      $('#orderForm input[name="for"]').placeholder = beat ? 'my next single, a youtube intro, my shop’s ad…' : 'ava, my dog biscuit, my coffee shop…';
+      swapTxt($('#storyTxt'), beat ? 'anything else?' : 'the story');
+      $('#orderForm textarea[name="story"]').placeholder = beat ? 'where it’s going, the feel, the length you need…' : 'the inside jokes, what you love about it, the moment it’s for…';
+      $('#vibeBox textarea').placeholder = beat ? 'dark and moody, something to ride to… or just leave it to me.' : 'a slow jam for my wife, something that feels like a summer night… or just leave it to me.';
       $('#attNote').textContent = s.id === 'beat' ? 'a hum, a voice memo, a melody you can’t get out of your head. i’ll play it back with real instruments.' : 'a hum, a melody, a voice memo of how it should go. i’ll build the song around it.';
       const canRush = forceRush || RUSH.slice(1).some((r) => rushLink(s.id, r.id));
       reveal($('#rush'), canRush); if (!canRush) order.rush = '';
@@ -431,7 +444,8 @@
     const feel = order.mode === 'feel';
     const details = feel ? { mode: 'you choose genre & direction', vibe: f.vibe.value } : { genre: ownBeat ? '' : order.genre, speed: ownBeat ? '' : order.speed, bpm: ownBeat ? '' : f.bpm.value.replace(/\D/g, ''), era: order.era };
     if (s.id === 'song') Object.assign(details, feel ? {} : { voice: order.voice }, { lyrics: order.lyrics, say_name: f.say_name.value, must_say: f.must_say.value });
-    const data = { details, song: s.id, price: priceOf(s) + (order.rush ? ' · rush ' + rr.label : ''), mood: order.mood, attachments: atts.map((a) => a.name), for: f.for.value, occasion: f.occasion.value, story: f.story.value, email: f.email.value,
+    if (s.id === 'beat') Object.assign(details, feel ? {} : { sounds: order.sounds.join(', ') }, { ref: f.ref.value });
+    const data = { details, song: s.id, price: priceOf(s) + (order.rush ? ' · rush ' + rr.label : ''), mood: s.id === 'beat' ? '' : order.mood, attachments: atts.map((a) => a.name), for: f.for.value, occasion: s.id === 'beat' ? '' : f.occasion.value, story: f.story.value, email: f.email.value,
       beat: order.used === 'desc' ? { describe: desc, bpm: $('#descBpm').value.replace(/\D/g, ''), notes: $('#descText').value } : (typeof order.used === 'number' ? C.beats[order.used].name : null) };
     data.website = f.website ? f.website.value : '';
     pending = { data, s, f };
@@ -452,6 +466,7 @@
     if (typeof order.used === 'number') genre = C.beats[order.used].mood;
     if (order.used === 'desc') genre = desc.genre || '';
     lanes = (KIT[genre] || ['piano', 'bass', 'drums', 'pads']).slice();
+    if (s.id === 'beat' && order.sounds.length && order.mode !== 'feel') lanes = order.sounds.concat(lanes.filter((x) => !order.sounds.some((y) => x.includes(y) || y.includes(x)))).slice(0, 5);
     if (order.used === 'desc' && desc.sounds.length) lanes = desc.sounds.concat(lanes.filter((x) => !desc.sounds.some((y) => x.includes(y) || y.includes(x)))).slice(0, 6);
     if (d.era && ERA_DRUMS[d.era]) lanes = lanes.map((x) => (/^drums$|soft drums|^808s$/.test(x) && !(x === '808s' && d.era !== '90s') ? ERA_DRUMS[d.era] : x));
     if (s.id === 'song') {
