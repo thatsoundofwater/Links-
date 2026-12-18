@@ -17,7 +17,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/styles.css?v=12180717">
+<link rel="stylesheet" href="/styles.css?v=12180722">
 <style>
   html,body{height:100%}
   body{min-height:100svh;display:flex;flex-direction:column;overflow-x:hidden}
@@ -46,9 +46,18 @@
   .g-line{position:absolute;left:22px;right:22px;bottom:30px;height:3px;border-radius:3px;background:rgba(70,50,30,.1);overflow:hidden;opacity:0;transition:opacity .6s ease}
   .g-line i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:3px;background:var(--blue);transition:width .25s linear}
   .screen.audio.playing .g-line{opacity:1}
-  .g .phone{-webkit-box-reflect:none}
+  .g .phone{-webkit-box-reflect:below 0 linear-gradient(transparent,transparent)!important}
   .g .phone::after{display:none}
-  .g-msg{max-width:30ch;margin:40px auto 0;font-size:17px;line-height:1.5;color:#3A3A3C;opacity:0;transition:opacity 1.2s ease}
+  /* the custom-beat wave from the homepage, as the song's progress: blue fills left to right as it plays */
+  .g-wave{position:relative;width:calc(min(282px,70vw) + 22px);margin-top:30px;opacity:0;transform:translateY(8px);transition:opacity 1.1s var(--ease) .5s,transform 1.1s var(--ease) .5s}
+  .g.in .g-wave{opacity:1;transform:none}
+  .g-wave .flow{height:44px}
+  .g-wave .flow g{animation-play-state:paused}
+  .g.go .g-wave .flow g{animation-play-state:running}
+  .g-wave .flow.blue{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--gp,0%)) 0 0);transition:clip-path .3s linear}
+  .g .g-line{display:none}
+  .missing .g-wave{display:none}
+  .g-msg{max-width:30ch;margin:30px auto 0;font-size:17px;line-height:1.5;color:#3A3A3C;opacity:0;transition:opacity 1.2s ease}
   .g-msg.on{opacity:1}
   .g-end{margin-top:22px;display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;pointer-events:none;transition:opacity 1s ease}
   .g-end.on{opacity:1;pointer-events:auto}
@@ -91,6 +100,8 @@
       <audio id="gAud" preload="metadata"></audio>
     </div>
   </div>
+
+  <div class="g-wave" id="gWave" aria-hidden="true"></div>
 
   <p class="g-msg" id="gMsg"></p>
   <div class="g-end" id="gEnd">
@@ -170,8 +181,17 @@
       scr.addEventListener('click', toggle);
       scr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
       media.addEventListener('ended', end);
-      media.addEventListener('timeupdate', () => { if (media.duration) $('#gProg').style.width = (media.currentTime / media.duration * 100) + '%'; });
-      $('#gAgain').addEventListener('click', () => { hap(); $('#gEnd').classList.remove('on'); media.currentTime = 0; paintAt(0); play(); });
+      const fw = (k, A, y) => { let d = ''; for (let x = 0; x <= 1200; x += 8) d += (x ? ' L' : 'M') + x + ' ' + (y + A * Math.sin(k * Math.PI * x / 600)).toFixed(2); return d; };
+      const strand = (cls, d, stroke, op, w) => `<g class="${cls}"><path d="${d}" fill="none" stroke="${stroke}" stroke-opacity="${op}" stroke-width="${w}" stroke-linecap="round" vector-effect="non-scaling-stroke"/></g>`;
+      $('#gWave').innerHTML = `<div class="flow"><svg viewBox="0 0 600 48" preserveAspectRatio="none">${strand('f3', fw(4, 6, 30), '#0066CC', '.22', 1.2)}${strand('f2', fw(10, 5, 24), '#1D1D1F', '.26', 1.2)}${strand('f1', fw(6, 12, 24), '#1D1D1F', '1', 1.6)}</svg></div>`
+        + `<div class="flow blue"><svg viewBox="0 0 600 48" preserveAspectRatio="none">${strand('f1', fw(6, 12, 24), '#0066CC', '1', 2)}</svg></div>`;
+      const gw = $('#gWave');
+      const setProg = () => { if (media.duration) gw.style.setProperty('--gp', (media.currentTime / media.duration * 100).toFixed(2) + '%'); };
+      media.addEventListener('timeupdate', setProg);
+      media.addEventListener('play', () => g.classList.add('go'));
+      media.addEventListener('pause', () => g.classList.remove('go'));
+      media.addEventListener('ended', () => { g.classList.remove('go'); gw.style.setProperty('--gp', '100%'); });
+      $('#gAgain').addEventListener('click', () => { hap(); $('#gEnd').classList.remove('on'); media.currentTime = 0; gw.style.setProperty('--gp', '0%'); paintAt(0); play(); });
     })
     .catch(missing);
 })();
