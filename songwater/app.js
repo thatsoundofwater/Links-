@@ -445,7 +445,7 @@
     }, 560);
   };
   $('#toOrder').addEventListener('click', startOrder);
-  $$('footer nav a[href="#songs"]').forEach((a) => a.addEventListener('click', startOrder));
+  $$('footer nav a[href="#songs"], .hero-cta').forEach((a) => a.addEventListener('click', startOrder));
 
   /* ---------- lyric video in the phone ---------- */
   const lv = $('#lv');
