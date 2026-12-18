@@ -2,12 +2,12 @@
 window.SONGWATER = {
   // Beats: drop each mp3 in /beats and set `file`. Leave file empty to run the silent demo.
   beats: [
-    { name: 'velvet hour',    mood: 'r&b',        bpm: 84,  len: '2:10', file: '' },
-    { name: 'late checkout',  mood: 'lo-fi',      bpm: 78,  len: '1:54', file: '' },
-    { name: 'after the rain', mood: 'piano soul', bpm: 72,  len: '2:22', file: '' },
-    { name: 'gold hour',      mood: 'pop',        bpm: 104, len: '2:01', file: '' },
-    { name: 'slow dance',     mood: 'r&b',        bpm: 68,  len: '2:30', file: '' },
-    { name: 'first light',    mood: 'gospel',     bpm: 92,  len: '2:14', file: '' }
+    { name: 'pacific',    mood: 'r&b',        bpm: 84,  len: '2:10', file: '' },
+    { name: 'drift',  mood: 'lo-fi',      bpm: 78,  len: '1:54', file: '' },
+    { name: 'blue river', mood: 'piano soul', bpm: 72,  len: '2:22', file: '' },
+    { name: 'flow',      mood: 'pop',        bpm: 104, len: '2:01', file: '' },
+    { name: 'low tide',     mood: 'r&b',        bpm: 68,  len: '2:30', file: '' },
+    { name: 'still water',    mood: 'gospel',     bpm: 92,  len: '2:14', file: '' }
   ],
 
   songs: [
