@@ -352,7 +352,7 @@
   });
   // "or describe the beat" now goes straight to the order form's music card (one place to describe it, no repeat)
   $('#descBtn').addEventListener('click', () => {
-    hap(); order.used = null; if (!order.tier) order.tier = 'song'; if (order.mode !== 'pick') order.mode = 'pick';
+    hap(); order.used = null; order.tier = 'beat'; if (order.mode !== 'pick') order.mode = 'pick';
     $$('[data-k=mode] .chip').forEach((c) => c.setAttribute('aria-checked', String(c.dataset.v === 'pick')));
     renderOrder();
     setTimeout(() => {
