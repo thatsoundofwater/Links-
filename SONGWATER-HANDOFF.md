@@ -64,7 +64,9 @@ What the page does now:
 - Lyrics in the **@rea 3 layout**: big bold left-aligned lines that scroll up, with the word being sung darkest (the name in blue), sung words mid-grey, unsung light. No tilt.
 - At the bottom: the **homepage hero line** (vibrates while playing, fills blue as progress) with the **homepage mist sitting on the line** (drifts, changes color, pulses with bass when the audio allows CORS).
 - Tapping anywhere pauses or resumes, and everything stops on pause.
-- After the end: an outro "songw@ter · songs that flow", then the note, "play it again", "**save as video**" and "make a song for someone ›".
+- After the end: an outro "songw@ter · songs that flow", then the note (big ink, signed "— from-name"), **play again** and **save video** side by side, then a small grey "make a song for someone ›".
+- The line eases flat when the music stops. The stage fills the screen, with the line near the bottom. The mist starts on the homepage blue (74,128,196) and cycles.
+- **He approved this version (Dec 18, "looks good now"). Don't redesign it without asking.**
 - Save as video: renders the same look on a 1080×1920 canvas, records it in real time with MediaRecorder (mp4 on iPhone/Chrome), then opens the share sheet or downloads.
 - If no lyrics or timing exist: an audio file shows only the intro and the line. A video upload plays the video.
 - Demo: `songwater.studio/for/demo` (row in songwater_gifts, audio `/demo/demo.mp3`).
