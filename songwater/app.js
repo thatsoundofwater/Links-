@@ -193,6 +193,16 @@
       $('#checkoutBtn').textContent = 'continue to checkout · ' + priceOf(s);
     }
   };
+  // close the order form: fold it away and glide back up to the two cards
+  const closeOrder = () => {
+    if (!order.tier) return; hap();
+    const tiers = $('.tiers') || $$('.tier')[0];
+    const top = tiers.getBoundingClientRect().top + scrollY - Math.min(120, innerHeight * 0.16);
+    if (scrollY > top) scrollTo({ top, behavior: reduced.matches ? 'auto' : 'smooth' });
+    order.tier = null; renderOrder();
+  };
+  $('#formClose').addEventListener('click', closeOrder);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && order.tier && !document.querySelector('.sheet.on')) closeOrder(); });
   $$('.tier').forEach((t) => t.addEventListener('click', () => {
     hap(); const was = order.tier; order.tier = order.tier === t.dataset.id ? null : t.dataset.id;
     if (was && order.tier) $$('#chosenLine, #checkoutBtn').forEach((el) => el.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 500, easing: 'ease' }));
