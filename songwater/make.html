@@ -7,33 +7,61 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#F1EDE8">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/styles.css?v=12180838">
+<link rel="stylesheet" href="/styles.css?v=12180929">
 <style>
-  .timer{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:18px;background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 .5px rgba(70,50,30,.12)}
-  .tm-word{min-height:40px;font-size:30px;font-weight:700;letter-spacing:-.03em;color:var(--blue)}
-  #tmTap{flex:1;min-height:64px;font-size:17px}
-  .timer .row{display:flex;gap:10px}
-  .mk{max-width:520px;margin:0 auto;padding:calc(36px + env(safe-area-inset-top)) 22px 80px;position:relative;z-index:2}
-  .mk h1{font-size:clamp(34px,8vw,48px);letter-spacing:-.04em;font-weight:650;margin:28px 0 6px}
-  .mk .sub{color:var(--grey);margin:0 0 26px;font-size:15px}
-  .mk form{display:flex;flex-direction:column;gap:14px}
+  .mk{max-width:520px;margin:0 auto;padding:calc(36px + env(safe-area-inset-top)) 22px 90px;position:relative;z-index:2}
+  .mk h1{font-size:clamp(34px,8vw,46px);letter-spacing:-.04em;font-weight:650;margin:30px 0 6px}
+  .mk .sub{color:var(--grey);margin:0 0 34px;font-size:15px;line-height:1.45}
+  .mk form{display:flex;flex-direction:column}
+  .step{display:flex;flex-direction:column;gap:10px;padding:0 0 30px}
+  .step + .step{padding-top:26px;border-top:.5px solid rgba(70,50,30,.12)}
+  .st-h{display:flex;align-items:baseline;gap:10px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--grey);margin-bottom:4px}
+  .st-h b{font-weight:600;color:var(--blue);font-variant-numeric:tabular-nums}
   .mk label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--grey)}
-  .mk input[type=text],.mk input[type=password],.mk textarea{padding:14px 16px;border-radius:12px;border:1px solid rgba(0,0,0,.14);background:var(--raised);font-size:17px;line-height:1.45;font-family:inherit;color:var(--ink);caret-color:var(--blue)}
-  .mk textarea{resize:vertical}
-  .mk .file{padding:18px 16px;border-radius:14px;border:1px dashed rgba(0,102,204,.35);background:rgba(251,250,248,.6);color:var(--blue);font-size:15px;font-weight:600;text-align:center;cursor:pointer}
-  .mk .file input{display:none}
-  .mk .tiny{font-size:12px;color:var(--grey2)}
-  .mk .done{display:none;margin-top:22px;padding:18px;border-radius:18px;background:rgba(251,250,248,.75);box-shadow:inset 0 1px 0 #fff,0 10px 30px rgba(70,50,30,.1)}
+  .mk input[type=text],.mk input[type=password],.mk textarea{padding:13px 15px;border-radius:14px;border:none;background:rgba(251,250,248,.8);box-shadow:inset 0 0 0 .5px rgba(70,50,30,.16);font-size:17px;line-height:1.45;font-family:inherit;color:var(--ink);caret-color:var(--blue);outline:none;transition:box-shadow .3s cubic-bezier(.45,0,.25,1)}
+  .mk input:focus,.mk textarea:focus{box-shadow:inset 0 0 0 1px rgba(0,102,204,.45)}
+  .mk textarea{resize:none}
+  .mk .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .mk .two label{min-width:0}
+  .mk input[type=text],.mk input[type=password],.mk textarea{width:100%;box-sizing:border-box;min-width:0}
+  .file{flex-direction:row!important;align-items:center;gap:14px!important;padding:14px 16px;border-radius:16px;background:rgba(251,250,248,.8);box-shadow:inset 0 0 0 .5px rgba(70,50,30,.16);cursor:pointer;transition:transform .2s cubic-bezier(.3,.7,.4,1.4)}
+  .file:active{transform:scale(.985)}
+  .file input{display:none}
+  .fl-ic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(0,102,204,.08);color:var(--blue)}
+  .fl-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .fl-t{font-size:16px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fl-m{font-size:12px;color:var(--grey2)}
+  .fl-go{color:var(--grey2);font-size:20px}
+  .file.has .fl-ic{background:var(--blue);color:#fff}
+  .mk .tiny{font-size:12px;color:var(--grey2);line-height:1.45}
+  .timer{display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:22px 18px 18px;border-radius:20px;background:rgba(251,250,248,.8);box-shadow:inset 0 0 0 .5px rgba(70,50,30,.14),0 14px 34px rgba(70,50,30,.06)}
+  .tm-top{display:flex;justify-content:space-between;align-items:center}
+  .tm-lbl{font-size:12px;color:var(--grey2)}
+  #tmStart{border:none;background:none;padding:4px 0;font:inherit;font-size:14px;font-weight:600;color:var(--blue);cursor:pointer}
+  .tm-word{min-height:52px;display:flex;align-items:baseline;gap:12px;font-size:40px;font-weight:700;letter-spacing:-.04em;color:var(--ink);line-height:1.2;overflow:hidden}
+  .tm-word .nx{font-size:22px;font-weight:600;color:#C9C1B8;letter-spacing:-.02em;white-space:nowrap}
+  .tm-word.idle{font-size:17px;font-weight:500;letter-spacing:-.01em;color:var(--grey2);min-height:52px;align-items:center}
+  .tm-bar{height:2px;border-radius:2px;background:#E4DFDA;overflow:hidden}
+  .tm-bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .35s cubic-bezier(.45,0,.25,1)}
+  #tmTap{width:100%;min-height:68px;border:none;border-radius:999px;background:#1D1D1F;color:#F1EDE8;font:inherit;font-size:17px;font-weight:600;cursor:pointer;transition:transform .18s cubic-bezier(.3,.7,.4,1.4),opacity .3s}
+  #tmTap:active{transform:scale(.96)}
+  #tmTap[disabled]{opacity:.12;cursor:default}
+  .key-row{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;font-size:15px;color:var(--ink)}
+  .key-row button{border:none;background:none;font:inherit;font-size:14px;color:var(--blue);cursor:pointer}
+  .key-row .ok{color:var(--blue);font-weight:600}
+  #go{margin-top:8px;width:100%;min-height:58px;border:none;border-radius:999px;background:#1D1D1F;color:#F1EDE8;font:inherit;font-size:17px;font-weight:600;cursor:pointer;box-shadow:0 12px 30px rgba(70,50,30,.14);transition:transform .18s cubic-bezier(.3,.7,.4,1.4),opacity .3s}
+  #go:active{transform:scale(.97)}
+  #go[disabled]{opacity:.5}
+  .mk .done{display:none;margin-top:26px;padding:20px;border-radius:20px;background:rgba(251,250,248,.85);box-shadow:inset 0 0 0 .5px rgba(70,50,30,.14),0 14px 34px rgba(70,50,30,.08)}
   .mk .done.on{display:block}
-  .mk .done .lnk{font-size:17px;font-weight:600;word-break:break-all}
-  .mk .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-  .mk h2{font-size:21px;letter-spacing:-.02em;margin:40px 0 10px}
-  .mk .list{display:flex;flex-direction:column;gap:2px}
-  .mk .it{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 4px;font-size:15px}
+  .mk .done .lnk{font-size:17px;font-weight:600;word-break:break-all;margin-top:4px}
+  .mk .row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .mk h2{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--grey);margin:46px 0 8px}
+  .mk .list{display:flex;flex-direction:column}
+  .mk .it{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 2px;font-size:15px;border-bottom:.5px solid rgba(70,50,30,.1)}
   .mk .it a{font-weight:500}
   .mk .it .off{color:var(--grey2);text-decoration:line-through}
   .mk .it button{border:none;background:none;color:var(--grey);font-size:13px;cursor:pointer}
-  .mk .pill.big[disabled]{opacity:.5}
 </style>
 </head>
 <body>
@@ -44,26 +72,45 @@
   <p class="sub">upload the finished song and get a link like songwater.studio/for/ava to send them.</p>
 
   <form id="mk">
-    <label>who is it for?<input type="text" name="for_name" placeholder="ava" required autocomplete="off"></label>
-    <label>from (optional)<input type="text" name="from_name" placeholder="jordan" autocomplete="off"></label>
-    <label>a note (optional)<textarea name="message" rows="2" maxlength="280" placeholder="happy birthday. this one's only yours."></textarea></label>
-    <label class="file" id="fileLbl">choose the song (lyric video or audio)<input type="file" name="file" accept="video/mp4,video/quicktime,audio/*" required></label>
-    <span class="tiny">mp4, mov, mp3, m4a or wav · up to 50 MB</span>
-    <label>lyrics (one line per line of the song)<textarea name="lyrics" rows="6" maxlength="4000" placeholder="ava, you walked in like morning&#10;and the whole room learned your name"></textarea></label>
-    <div class="timer" id="timer">
-      <div class="tiny" id="tmHelp">add the song file and lyrics, then time the words: press start and tap once on every word as it's sung.</div>
-      <div class="tm-word" id="tmWord"></div>
-      <div class="row"><button type="button" class="pill" id="tmStart">start timing</button><button type="button" class="pill" id="tmTap" disabled>tap · next word</button></div>
-      <div class="tiny" id="tmStatus"></div>
+    <div class="step">
+      <div class="st-h"><b>1</b>who it's for</div>
+      <div class="two">
+        <label>for<input type="text" name="for_name" placeholder="ava" required autocomplete="off"></label>
+        <label>from<input type="text" name="from_name" placeholder="jordan" autocomplete="off"></label>
+      </div>
+      <label>note (optional)<textarea name="message" rows="2" maxlength="280" placeholder="happy birthday. this one's only yours."></textarea></label>
     </div>
-    <input type="hidden" name="word_times" id="wordTimes">
-    <label>order # (optional)<input type="text" name="order_id" placeholder="from the order email" autocomplete="off"></label>
-    <label>admin key<input type="password" name="key" required autocomplete="current-password"></label>
-    <button type="submit" class="pill big" id="go">publish the page</button>
+    <div class="step">
+      <div class="st-h"><b>2</b>the song</div>
+      <label class="file" id="fileLbl">
+        <span class="fl-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>
+        <span class="fl-tx"><span class="fl-t" id="fileName">choose song</span><span class="fl-m" id="fileMeta">mp3, m4a, wav or video · up to 50 MB</span></span>
+        <span class="fl-go">›</span>
+        <input type="file" name="file" accept="video/mp4,video/quicktime,audio/*" required>
+      </label>
+    </div>
+    <div class="step">
+      <div class="st-h"><b>3</b>lyrics + timing</div>
+      <textarea name="lyrics" rows="6" maxlength="4000" placeholder="ava, you walked in like morning&#10;and the whole room learned your name" aria-label="lyrics, one line per line of the song"></textarea>
+      <div class="timer" id="timer">
+        <div class="tm-top"><span class="tm-lbl" id="tmStatus">tap once on every word as it's sung</span><button type="button" id="tmStart">start</button></div>
+        <div class="tm-word idle" id="tmWord">press start, then tap along</div>
+        <div class="tm-bar"><i id="tmBar"></i></div>
+        <button type="button" id="tmTap" disabled>tap</button>
+      </div>
+      <input type="hidden" name="word_times" id="wordTimes">
+    </div>
+    <div class="step">
+      <div class="st-h"><b>4</b>publish</div>
+      <label>order # (optional)<input type="text" name="order_id" placeholder="from the order email" autocomplete="off"></label>
+      <div class="key-row" id="keyRow" hidden><span>admin key <span class="ok">✓</span></span><button type="button" id="keyChange">change</button></div>
+      <label id="keyLbl">admin key<input type="password" name="key" required autocomplete="current-password"></label>
+      <button type="submit" id="go">publish the page</button>
+    </div>
   </form>
 
   <div class="done" id="done">
-    <div class="tiny">their page is live</div>
+    <div class="tiny">their page is live ✓</div>
     <div class="lnk" id="lnk"></div>
     <div class="row"><button type="button" class="pill" id="copy">copy link</button><a class="pill" id="open" target="_blank" rel="noopener">open it</a></div>
   </div>
@@ -77,9 +124,19 @@
   const $ = (s) => document.querySelector(s);
   const f = $('#mk');
   let saved = ''; try { saved = localStorage.getItem('sw_admin') || ''; } catch (_) {}
-  if (saved) f.key.value = saved;
+  const keyUI = (has) => { $('#keyRow').hidden = !has; $('#keyLbl').style.display = has ? 'none' : ''; };
+  if (saved) { f.key.value = saved; keyUI(true); }
+  $('#keyChange').addEventListener('click', () => { keyUI(false); f.key.focus(); f.key.select(); });
+  const fileReset = () => { $('#fileLbl').classList.remove('has'); $('#fileName').textContent = 'choose song'; $('#fileMeta').textContent = 'mp3, m4a, wav or video · up to 50 MB'; };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  f.file.addEventListener('change', () => { const x = f.file.files[0]; $('#fileLbl').firstChild.textContent = x ? x.name + ' ' : 'choose the song (lyric video or audio)'; });
+  f.file.addEventListener('change', () => {
+    const x = f.file.files[0]; if (!x) return fileReset();
+    $('#fileLbl').classList.add('has'); $('#fileName').textContent = x.name;
+    const mb = (x.size / 1048576).toFixed(1) + ' MB'; $('#fileMeta').textContent = mb;
+    const u = URL.createObjectURL(x), m = document.createElement(x.type.startsWith('video') ? 'video' : 'audio'); m.preload = 'metadata';
+    m.onloadedmetadata = () => { const d = Math.round(m.duration); if (isFinite(d)) $('#fileMeta').textContent = `${Math.floor(d / 60)}:${String(d % 60).padStart(2, '0')} · ${mb}`; URL.revokeObjectURL(u); };
+    m.src = u;
+  });
 
   const list = async () => {
     const key = f.key.value.trim(); if (!key) return;
@@ -94,37 +151,41 @@
     const fd = new FormData(); fd.append('toggle', b.dataset.s); fd.append('published', String(b.dataset.p !== 'true'));
     await fetch(FN, { method: 'POST', headers: { 'x-admin-key': f.key.value.trim() }, body: fd }); list();
   });
-  f.key.addEventListener('change', () => { try { localStorage.setItem('sw_admin', f.key.value.trim()); } catch (_) {} list(); });
+  f.key.addEventListener('change', () => { const k = f.key.value.trim(); try { localStorage.setItem('sw_admin', k); } catch (_) {} if (k) keyUI(true); list(); });
   list();
 
   // tap-along timer: play the song, tap once per word as it's sung -> the gift page lights each word on time
   const tm = { audio: null, times: [], words: [], url: '' };
   const words = () => f.lyrics.value.split(/\s+/).filter(Boolean);
   const setStatus = (t) => { $('#tmStatus').textContent = t; };
-  const stopTiming = (done) => { if (tm.audio) tm.audio.pause(); $('#tmTap').disabled = true; $('#tmStart').textContent = 'start timing';
-    if (done) { $('#wordTimes').value = JSON.stringify(tm.times); $('#tmWord').textContent = '✓ timed'; setStatus(`all ${tm.times.length} words timed. publish when ready, or time it again.`); }
-    else { $('#wordTimes').value = ''; setStatus(`stopped at word ${tm.times.length} of ${tm.words.length}. start again to redo it.`); } };
+  const bar = (n) => { $('#tmBar').style.width = (tm.words.length ? n / tm.words.length * 100 : 0) + '%'; };
+  const showWord = (n) => { const w = $('#tmWord'); w.classList.remove('idle'); w.innerHTML = `<span>${esc(tm.words[n])}</span>` + (tm.words[n + 1] ? `<span class="nx">${esc(tm.words[n + 1])}</span>` : ''); };
+  const idle = (t) => { const w = $('#tmWord'); w.classList.add('idle'); w.textContent = t; };
+  const stopTiming = (done) => { if (tm.audio) tm.audio.pause(); $('#tmTap').disabled = true; $('#tmStart').textContent = 'start';
+    if (done) { $('#wordTimes').value = JSON.stringify(tm.times); idle('✓ all timed'); bar(tm.times.length); $('#tmStart').textContent = 'redo'; setStatus(`${tm.times.length} words timed`); }
+    else { $('#wordTimes').value = ''; idle('stopped. press start to redo it'); bar(0); setStatus(`stopped at word ${tm.times.length} of ${tm.words.length}`); } };
   $('#tmStart').addEventListener('click', () => {
     const file = f.file.files[0]; tm.words = words();
     if (!file || !file.type.startsWith('audio/')) { alert('choose an audio file first (the lyric scroll is made from audio + lyrics)'); return; }
     if (!tm.words.length) { alert('paste the lyrics first'); return; }
     if (tm.audio && !tm.audio.paused) { stopTiming(false); return; }
     if (tm.url) URL.revokeObjectURL(tm.url); tm.url = URL.createObjectURL(file);
-    tm.audio = new Audio(tm.url); tm.times = []; $('#wordTimes').value = '';
+    tm.audio = new Audio(tm.url); tm.times = []; $('#wordTimes').value = ''; bar(0);
     tm.audio.addEventListener('ended', () => { if (tm.times.length < tm.words.length) stopTiming(false); });
-    tm.audio.play().then(() => { $('#tmTap').disabled = false; $('#tmStart').textContent = 'stop'; $('#tmWord').textContent = tm.words[0]; setStatus(`word 1 of ${tm.words.length}: tap when you hear it (space bar works too)`); $('#tmTap').focus(); });
+    tm.audio.play().then(() => { $('#tmTap').disabled = false; $('#tmStart').textContent = 'stop'; showWord(0); setStatus(`word 1 of ${tm.words.length}`); $('#tmTap').focus(); });
   });
   const tap = () => {
     if (!tm.audio || tm.audio.paused || tm.times.length >= tm.words.length) return;
     // a tap lands a split second after you hear the word; pull it back so the words light on time
     tm.times.push(Math.max(0, Math.round((tm.audio.currentTime - 0.15) * 1000) / 1000));
     const n = tm.times.length;
-    if (n >= tm.words.length) { setTimeout(() => stopTiming(true), 1200); return; }
-    $('#tmWord').textContent = tm.words[n]; setStatus(`word ${n + 1} of ${tm.words.length}`);
+    bar(n); if (navigator.vibrate) navigator.vibrate(8);
+    if (n >= tm.words.length) { idle('✓'); setTimeout(() => stopTiming(true), 1200); return; }
+    showWord(n); setStatus(`word ${n + 1} of ${tm.words.length}`);
   };
   $('#tmTap').addEventListener('pointerdown', (e) => { e.preventDefault(); tap(); });
   addEventListener('keydown', (e) => { if (e.code === 'Space' && tm.audio && !tm.audio.paused && document.activeElement && document.activeElement.tagName !== 'TEXTAREA' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); tap(); } });
-  f.lyrics.addEventListener('input', () => { if ($('#wordTimes').value) { $('#wordTimes').value = ''; $('#tmWord').textContent = ''; setStatus('lyrics changed, time the words again.'); } });
+  f.lyrics.addEventListener('input', () => { if ($('#wordTimes').value) { $('#wordTimes').value = ''; idle('lyrics changed. time it again'); bar(0); $('#tmStart').textContent = 'start'; setStatus('tap once on every word as it\'s sung'); } });
 
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -136,7 +197,7 @@
       const r = await fetch(FN, { method: 'POST', headers: { 'x-admin-key': key }, body: fd }); const j = await r.json();
       if (!j.ok) { alert(j.error || 'that didn’t work'); return; }
       $('#lnk').textContent = j.link; $('#open').href = j.link; $('#done').classList.add('on');
-      f.reset(); f.key.value = key; $('#wordTimes').value = ''; $('#tmWord').textContent = ''; setStatus(''); $('#fileLbl').firstChild.textContent = 'choose the song (lyric video or audio)'; list();
+      f.reset(); f.key.value = key; $('#wordTimes').value = ''; idle('press start, then tap along'); bar(0); $('#tmStart').textContent = 'start'; setStatus('tap once on every word as it\'s sung'); fileReset(); keyUI(true); list();
       $('#done').scrollIntoView({ behavior: 'smooth', block: 'center' });
     } catch (_) { alert('couldn’t upload. check your connection and try again'); }
     finally { go.disabled = false; go.textContent = 'publish the page'; }
