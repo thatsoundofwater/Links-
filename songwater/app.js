@@ -445,18 +445,11 @@
   // "songs" (footer) and the music-note circle start an order: open the full song form and glide to it
   const startOrder = (e) => {
     if (e) e.preventDefault(); hap();
-    // from up top: one calm glide down to the cards, then the full song form opens the same way it does when you tap the card
-    const card = $('.tier[data-id="song"]');
-    if (!order.tier && card && !reduced.matches) {
-      const target = Math.max(0, card.getBoundingClientRect().top + scrollY - Math.min(140, innerHeight * 0.2));
-      scrollTo({ top: target, behavior: 'smooth' });
-      let last = -1, still = 0; const t0 = performance.now();
-      const wait = () => { const y = scrollY; still = Math.abs(y - last) < 1 ? still + 1 : 0; last = y;
-        if (still >= 6 || performance.now() - t0 > 1800) {
-          setTimeout(() => { order.tier = 'song'; renderOrder();
-            setTimeout(() => { const top = $('#orderForm .form-title').getBoundingClientRect().top; if (top > innerHeight * 0.55) scrollTo({ top: scrollY + top - Math.min(140, innerHeight * 0.18), behavior: 'smooth' }); }, 380); }, 150);
-        } else requestAnimationFrame(wait); };
-      requestAnimationFrame(wait); return;
+    // from up top: no wait. the form starts opening and the page glides straight to it in one move
+    if (!order.tier && !reduced.matches) {
+      order.tier = 'song'; renderOrder();
+      const p = $('#orderPanel'); const target = Math.max(0, p.getBoundingClientRect().top + scrollY - Math.min(120, innerHeight * 0.15));
+      scrollTo({ top: target, behavior: 'smooth' }); return;
     }
     if (!order.tier) { order.tier = 'song'; renderOrder(); }
     setTimeout(() => {
