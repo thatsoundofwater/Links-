@@ -979,19 +979,3 @@ html,body{overflow-x:clip!important}
 .stack.vibe .vc-q.empty{color:var(--grey)}
 .stack.vibe .vc-s{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--grey)}
 .stack.vibe .vc-s span{color:var(--blue);font-weight:500}
-/* ── three water moments ───────────────────── */
-/* 1. tap a card: ripple from the finger */
-.tier{position:relative;overflow:hidden;isolation:isolate}
-.tier .rip{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;pointer-events:none;z-index:-1;border:1px solid rgba(0,102,204,.28);background:radial-gradient(closest-side,rgba(0,102,204,.08),rgba(0,102,204,0));transform:scale(0)}
-.tier .rip.r2{border-color:rgba(0,102,204,.16);background:none}
-/* 2. "use this beat": the row splits like a droplet, the two choices rise out of it */
-.choose-in>button{transition:background-color .3s ease,transform .7s cubic-bezier(.22,1,.36,1),opacity .5s ease,border-radius .7s cubic-bezier(.22,1,.36,1)}
-.brow:not(.choosing) .choose-in>button:first-child{transform:translateX(calc(50% + 5px)) translateY(-10px) scale(.86);border-radius:999px;opacity:0}
-.brow:not(.choosing) .choose-in>button:nth-child(2){transform:translateX(calc(-50% - 5px)) translateY(-10px) scale(.86);border-radius:999px;opacity:0}
-.brow.choosing .choose-in>button:first-child,.brow.choosing .choose-in>button:nth-child(2){transition-delay:.1s}
-.brow.choosing .choose-in>button:active{transform:scale(.97)}
-/* 3. questions: the answer fills like a water level */
-.qa{position:relative}
-.qa .lvl{position:absolute;left:0;right:0;bottom:0;height:0;border-radius:18px;pointer-events:none;z-index:0;border-top:1.5px solid rgba(0,102,204,0);background:linear-gradient(180deg,rgba(130,168,214,.10),rgba(130,168,214,.03))}
-.qa summary,.qa .ans{position:relative;z-index:1}
-@media (prefers-reduced-motion:reduce){.brow:not(.choosing) .choose-in>button{transform:none!important}}

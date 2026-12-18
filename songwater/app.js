@@ -216,27 +216,11 @@
   };
   $('#formClose').addEventListener('click', closeOrder);
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && order.tier && !document.querySelector('.sheet.on')) closeOrder(); });
-  // tap a card: a soft ripple spreads from your finger
-  const ripple = (t, e) => {
-    if (reduced.matches) return; const r = t.getBoundingClientRect();
-    const x = (e && e.clientX ? e.clientX : r.left + r.width / 2) - r.left, y = (e && e.clientY ? e.clientY : r.top + r.height / 2) - r.top;
-    const R = Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y)) / 10;
-    [0, 160].forEach((dl, k) => { const s = document.createElement('span'); s.className = 'rip' + (k ? ' r2' : ''); s.style.left = x + 'px'; s.style.top = y + 'px'; t.appendChild(s);
-      s.animate([{ transform: 'scale(0)', opacity: k ? .5 : .9 }, { transform: `scale(${R})`, opacity: 0 }], { duration: 1300, delay: dl, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'both' }).onfinish = () => s.remove(); });
-  };
-  // ...and the form pours down out of that card, widening as it falls
-  const pour = (t) => {
-    if (reduced.matches) return; const inner = $('#orderPanel .panel-inner'); if (!inner) return;
-    requestAnimationFrame(() => { const pr = inner.getBoundingClientRect(), tr = t.getBoundingClientRect();
-      const x = Math.round(tr.left + tr.width / 2 - pr.left), h = inner.scrollHeight, R = Math.ceil(Math.hypot(Math.max(x, pr.width - x), h));
-      inner.animate([{ clipPath: `ellipse(${Math.round(tr.width / 2)}px 0px at ${x}px 0px)` }, { clipPath: `ellipse(${Math.round(tr.width / 2 + 40)}px 520px at ${x}px 0px)`, offset: .35 }, { clipPath: `ellipse(${R}px ${R}px at ${x}px 0px)` }], { duration: 1500, easing: 'cubic-bezier(.45,0,.25,1)' }); });
-  };
-  $$('.tier').forEach((t) => t.addEventListener('click', (e) => {
-    hap(); const was = order.tier; ripple(t, e); order.tier = order.tier === t.dataset.id ? null : t.dataset.id;
+  $$('.tier').forEach((t) => t.addEventListener('click', () => {
+    hap(); const was = order.tier; order.tier = order.tier === t.dataset.id ? null : t.dataset.id;
     if (was && order.tier) $$('#chosenLine, #checkoutBtn').forEach((el) => el.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 500, easing: 'ease' }));
     renderOrder(); panel._fresh = false;
     // opening: once the form starts to open, glide down so its title sits near the top of the screen
-    if (!was && order.tier) pour(t);
     if (!was && order.tier && !reduced.matches) setTimeout(() => {
       const top = $('#orderForm .form-title').getBoundingClientRect().top;
       if (top > innerHeight * 0.55) scrollTo({ top: scrollY + top - Math.min(140, innerHeight * 0.18), behavior: 'smooth' });
@@ -461,19 +445,6 @@
   // "songs" (footer) and the music-note circle start an order: open the full song form and glide to it
   const startOrder = (e) => {
     if (e) e.preventDefault(); hap();
-    // from up top: glide down to the cards, then the full song card ripples and pours the form open, same as tapping it
-    const card = $('.tier[data-id="song"]');
-    if (!order.tier && card && !reduced.matches) {
-      const target = Math.max(0, card.getBoundingClientRect().top + scrollY - Math.min(140, innerHeight * 0.2));
-      scrollTo({ top: target, behavior: 'smooth' });
-      let last = -1, still = 0; const t0 = performance.now();
-      const wait = () => { const y = scrollY; still = Math.abs(y - last) < 1 ? still + 1 : 0; last = y;
-        if (still >= 6 || performance.now() - t0 > 1800) {
-          setTimeout(() => { ripple(card); order.tier = 'song'; renderOrder(); pour(card);
-            setTimeout(() => { const top = $('#orderForm .form-title').getBoundingClientRect().top; if (top > innerHeight * 0.55) scrollTo({ top: scrollY + top - Math.min(140, innerHeight * 0.18), behavior: 'smooth' }); }, 520); }, 120);
-        } else requestAnimationFrame(wait); };
-      requestAnimationFrame(wait); return;
-    }
     if (!order.tier) { order.tier = 'song'; renderOrder(); }
     setTimeout(() => {
       $('#orderPanel').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
@@ -887,11 +858,6 @@
       d._anim.onfinish = () => { d._anim = null; d.style.overflow = ''; if (!open) d.open = false; d.classList.toggle('opening', false); };
       d._anim.oncancel = () => { d.style.overflow = ''; };
       d.classList.toggle('is-open', open);
-      // the answer fills in like water rising, a faint blue line on top that settles
-      if (dur) { let lv = $('.lvl', d); if (!lv) { lv = document.createElement('span'); lv.className = 'lvl'; lv.setAttribute('aria-hidden', 'true'); d.prepend(lv); }
-        if (lv._a) lv._a.cancel();
-        lv._a = lv.animate(open ? [{ height: '0%', borderTopColor: 'rgba(0,102,204,.4)' }, { height: '100%', borderTopColor: 'rgba(0,102,204,.3)', offset: .75 }, { height: '100%', borderTopColor: 'rgba(0,102,204,0)' }]
-          : [{ height: '100%', borderTopColor: 'rgba(0,102,204,0)' }, { height: '0%', borderTopColor: 'rgba(0,102,204,.25)' }], { duration: open ? dur * 2 : dur, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' }); }
     };
     qs.forEach((d) => $('summary', d).addEventListener('click', (e) => {
       e.preventDefault(); hap();
