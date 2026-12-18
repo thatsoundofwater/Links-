@@ -17,7 +17,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/styles.css?v=12180829">
+<link rel="stylesheet" href="/styles.css?v=12180833">
 <style>
   html,body{min-height:100%}
   body{min-height:100svh;display:flex;flex-direction:column;overflow-x:hidden}
@@ -26,8 +26,10 @@
   .g{flex:1;display:flex;flex-direction:column;align-items:center;padding:0 0 calc(56px + env(safe-area-inset-bottom));position:relative;z-index:2;text-align:center}
   /* the stage: full screen, the homepage mist behind, the words on top */
   .g-stage{position:relative;width:100%;height:min(76svh,760px);cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
-  .g-stage .mist{inset:-60px 0;opacity:0;transition:opacity 1.6s ease .2s}
-  .g.in .g-stage .mist{opacity:1}
+  /* the mist sits on the line, like the homepage */
+  .g-lmist{position:absolute!important;left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;width:100vw;height:340px;transform:translate(-50%,-50%);z-index:-1;opacity:0;transition:opacity 1.6s ease .2s}
+  .g-hline .line-wrap{position:relative;z-index:1}
+  .g.in .g-lmist{opacity:1}
   .g-stage{display:flex;flex-direction:column}
   .g-hline{position:relative;z-index:2;width:min(600px,88%);height:110px;margin:0 auto 6px;flex:0 0 auto;--beat:.5s}
   /* same motion as the homepage line (vibrates on the beat); the bass just makes the swing a little bigger */
@@ -82,7 +84,6 @@
 <header class="g-top"><a href="/" class="wordmark small" aria-label="songw@ter home">songw<span class="at">@</span>ter</a></header>
 <main class="g" id="g">
   <section class="g-stage" id="gScreen" role="button" tabindex="0" aria-label="play your song">
-    <div class="mist" id="gMist" aria-hidden="true"></div>
     <div class="lv" id="gLv">
       <div class="card" id="gIntro">
         <div class="a">a song for</div>
@@ -94,6 +95,7 @@
       <div class="card" id="gOutro" style="opacity:0"><div class="w">songw<span class="at">@</span>ter</div><div class="t">songs that flow</div></div>
     </div>
     <div class="g-hline">
+      <div class="mist g-lmist" id="gMist" aria-hidden="true"></div>
       <div class="line-wrap">
         <svg viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
           <path class="s1 ink" fill="none" stroke="#1D1D1F" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
@@ -256,7 +258,7 @@
             // linen + color mist (same as the phone)
             const g1 = c.createRadialGradient(W / 2, H * 0.4, 0, W / 2, H * 0.4, H * 0.75); g1.addColorStop(0, '#F3EFEA'); g1.addColorStop(0.55, '#ECE8E3'); g1.addColorStop(1, '#E2DDD7'); c.fillStyle = g1; c.fillRect(0, 0, W, H);
             const mist = (x, y, r, col) => { const m = c.createRadialGradient(x, y, 0, x, y, r); m.addColorStop(0, col); m.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = m; c.fillRect(0, 0, W, H); };
-            mist(W * 0.2 + Math.sin(t * 0.21) * 60, H * 0.1, 900, 'rgba(176,158,214,.20)'); mist(W * 0.85 + Math.cos(t * 0.17) * 60, H * 0.95, 950, 'rgba(130,168,214,.20)');
+            const my = H - 250; mist(W * 0.5 + Math.sin(t * 0.21) * 80, my, 620, 'rgba(255,255,255,.75)'); mist(W * 0.3 + Math.sin(t * 0.17) * 90, my - 20, 520, 'rgba(176,158,214,.34)'); mist(W * 0.72 + Math.cos(t * 0.19) * 90, my + 30, 540, 'rgba(214,166,118,.30)'); mist(W * 0.55 + Math.cos(t * 0.23) * 70, my + 10, 380, 'rgba(130,168,214,.26)');
             const cl = (v) => Math.max(0, Math.min(1, v));
             const aIntro = lyric ? cl((first - 0.35 - t) / 0.6 + 1) * (t < first - 0.35 ? 1 : cl(1 - (t - (first - 0.35)) / 0.6)) : 1;
             const aLyr = lyric ? Math.min(cl((t - (first - 0.35)) / 0.6), cl((last + 3 - t) / 0.6)) : 0;
