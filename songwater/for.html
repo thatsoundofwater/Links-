@@ -17,7 +17,7 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/styles.css?v=12180810">
+<link rel="stylesheet" href="/styles.css?v=12180814">
 <style>
   html,body{min-height:100%}
   body{min-height:100svh;display:flex;flex-direction:column;overflow-x:hidden}
@@ -30,8 +30,9 @@
   .g.in .g-stage .mist{opacity:1}
   .g-stage{display:flex;flex-direction:column}
   .g-hline{position:relative;z-index:2;width:min(600px,88%);height:110px;margin:0 auto 6px;flex:0 0 auto;--beat:.5s}
-  .g.reactive.playing .line-wrap .s1{animation:none;transform:scaleY(calc(.05 + var(--kick,0) * 1));transition:transform .09s linear}
-  .g.reactive.playing .line-wrap .s2{animation:none;transform:scaleY(calc(-.05 - var(--kick,0) * .8));transition:transform .09s linear}
+  /* same motion as the homepage line (vibrates on the beat); the bass just makes the swing a little bigger */
+  .g-hline .line-wrap svg{transition:transform .12s linear}
+  .g.reactive.playing .g-hline .line-wrap svg{transform:scaleY(calc(.8 + var(--kick,0) * .45))}
   .g-stage .lv{position:relative;flex:1;width:100%;background:none;max-width:620px;margin:0 auto}
   .g-stage .lv::before{display:none}
   .g .card{gap:10px;transition:opacity .9s ease}
