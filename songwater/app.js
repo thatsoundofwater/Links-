@@ -559,7 +559,10 @@
     const bits = d.mode ? ['for ' + data.for.trim().toLowerCase(), 'i\u2019ll pick the sound', s.id === 'song' ? d.lyrics : ''].filter(Boolean) : ['for ' + data.for.trim().toLowerCase(), genre || (typeof order.used === 'number' ? C.beats[order.used].name : ''), d.era && d.era !== 'today' ? d.era : '',
       d.bpm ? d.bpm + ' bpm' : (d.speed ? d.speed.split(' ')[0] : ''), s.id === 'song' ? (d.voice === 'duet' ? 'duet' : (d.voice || 'female') + ' voice') : '', s.id === 'song' ? d.lyrics : ''].filter(Boolean);
     $('#rSum').innerHTML = bits.map((b) => `<span>${esc(b)}</span>`).join('<i>·</i>');
-    $('#rStack').innerHTML = lanes.map((name, i) => {
+    $('#rStack').classList.toggle('vibe', !!d.mode);
+    if (d.mode) { const v = (d.vibe || '').trim();
+      $('#rStack').innerHTML = `<div class="vc-l">your vibe</div><p class="vc-q${v ? '' : ' empty'}">${v ? '\u201c' + esc(v) + '\u201d' : 'leaving it all to me.'}</p><div class="vc-s">from here, i pick the sound.<span>\u2014 rainy keys</span></div>`;
+    } else $('#rStack').innerHTML = lanes.map((name, i) => {
       const col = MIST_PAL[(i * 2 + 3) % MIST_PAL.length]; const vocal = /vocal|harmon/.test(name); const start = vocal ? (name.startsWith('harmon') ? 38 : 14) : (i % 3 === 2 ? 6 : 0);
       return `<div class="lane" style="--c:${col};--i:${i}"><div class="ln">${esc(name)}</div><div class="lc"><div class="clip" style="left:${start}%"><svg viewBox="0 0 240 22" preserveAspectRatio="none"><path d="${laneWave(i * 7 + 3)}"/></svg></div></div></div>`;
     }).join('') + '<div class="playhead" aria-hidden="true"></div>';
