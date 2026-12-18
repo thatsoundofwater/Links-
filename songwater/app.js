@@ -670,7 +670,7 @@
   $$('.seg [data-mood]').forEach((b) => b.addEventListener('click', () => setTimeout(() => setName(forInput.value), 0)));
 
   /* ---------- headlines light up word by word as you scroll ---------- */
-  const litH = $$('main h2').filter((h) => !h.closest('.thanks'));
+  const litH = $$('main h2').filter((h) => !h.closest('.thanks') && !h.closest('#songs'));
   litH.forEach((h) => {
     const walk = (node) => { [...node.childNodes].forEach((c) => {
       if (c.nodeType === 3) { const frag = document.createDocumentFragment(); c.textContent.split(/(\s+)/).forEach((p) => { if (!p) return; if (/^\s+$/.test(p)) frag.appendChild(document.createTextNode(p)); else { const sp = document.createElement('span'); sp.className = 'lw'; sp.textContent = p; frag.appendChild(sp); } }); c.replaceWith(frag); }
@@ -678,7 +678,7 @@
     }); };
     walk(h); h.classList.add('litup');
   });
-  litH.push(...$$('.litsteps')); $$('.litsteps').forEach((h) => h.classList.add('litup'));
+  const lits = $$('.litsteps').filter((h) => !h.closest('#songs')); litH.push(...lits); lits.forEach((h) => h.classList.add('litup'));
   const litUpdate = () => {
     const vh = innerHeight;
     litH.forEach((h) => {
@@ -803,6 +803,15 @@
     if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) { tps.forEach((t) => t.classList.add('done')); return; }
     const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('filled', e.isIntersecting)), { threshold: .6 });
     tps.forEach((t) => io.observe(t));
+  })();
+
+  // "what are we making?" fills with water like the prices: a wavy waterline rises through each line, and drains when you scroll away
+  (() => {
+    const els = [$('#songs > h2'), ...$$('#songs .litsteps .lw')].filter(Boolean);
+    els.forEach((el, i) => { el.classList.add('wfill'); el.style.setProperty('--wd', (i * 0.22).toFixed(2) + 's'); });
+    if (!('IntersectionObserver' in window) || reduced.matches) { els.forEach((e) => e.classList.add('filled')); return; }
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('filled', e.isIntersecting)), { threshold: .9 });
+    els.forEach((e) => io.observe(e));
   })();
 
   // the top wordmark: once its light sweep finishes, drop the sweep layer so the @ shows its water like the footer one
