@@ -230,11 +230,11 @@
   };
   const formTarget = () => Math.max(0, panel.getBoundingClientRect().top + scrollY - Math.min(120, innerHeight * 0.15));
   $$('.tier').forEach((t) => t.addEventListener('click', () => {
-    hap(); const was = order.tier; order.tier = order.tier === t.dataset.id ? null : t.dataset.id;
+    hap(); const was = order.tier; const target = formTarget(); order.tier = order.tier === t.dataset.id ? null : t.dataset.id;
     if (was && order.tier) $$('#chosenLine, #checkoutBtn').forEach((el) => el.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 500, easing: 'ease' }));
     renderOrder(); panel._fresh = false;
     // opening: once the form starts to open, glide down so its title sits near the top of the screen
-    if (!was && order.tier) glideTo(formTarget());
+    if (!was && order.tier) glideTo(target);
   }));
   $('#rushChips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; hap(); order.rush = b.dataset.r; renderOrder(); });
   const seg = $('.seg');
@@ -459,8 +459,8 @@
     if (e) e.preventDefault(); hap();
     // from up top: no wait. the form starts opening and the page glides straight to it in one move
     if (!order.tier && !reduced.matches) {
-      order.tier = 'song'; renderOrder();
-      glideTo(formTarget(), 1100); return;
+      const target = formTarget(); order.tier = 'song'; renderOrder();
+      glideTo(target, 1000); return;
     }
     if (!order.tier) { order.tier = 'song'; renderOrder(); }
     setTimeout(() => {
