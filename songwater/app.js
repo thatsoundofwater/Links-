@@ -286,6 +286,8 @@
 
   const renderPlayer = () => {
     body.classList.toggle('playing', P.playing); hero.classList.toggle('playing', P.playing);
+    // a row that stops being the playing one closes its "put a song on it / just the beat" choice
+    rows.forEach((r, i) => { if (i !== P.idx && r.classList.contains('choosing')) { r.classList.remove('choosing'); const u = $('.use-in', r); if (u) u.setAttribute('aria-expanded', 'false'); const lf = $('.lease-form', r); if (lf) lf.hidden = true; } });
     rows.forEach((r, i) => { r.classList.toggle('cur', i === P.idx); r.classList.toggle('open', i === P.open); $('.panel', r).classList.toggle('open', i === P.open);
       $('.beat', r).setAttribute('aria-label', (i === P.idx && P.playing ? 'pause ' : 'play ') + C.beats[i].name); });
     $('#descRow').classList.toggle('open', P.open === 'desc'); $('.panel', $('#descRow')).classList.toggle('open', P.open === 'desc'); $('#descBtn').setAttribute('aria-expanded', String(P.open === 'desc'));
