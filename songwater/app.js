@@ -216,15 +216,25 @@
   };
   $('#formClose').addEventListener('click', closeOrder);
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && order.tier && !document.querySelector('.sheet.on')) closeOrder(); });
+  // one motion: the page glides with the same curve and length as the form opening, so it reads as a single move
+  let glideRaf = 0;
+  const glideTo = (target, ms = 900) => {
+    cancelAnimationFrame(glideRaf);
+    if (reduced.matches) { scrollTo({ top: target, behavior: 'instant' }); return; }
+    const y0 = scrollY, dy = target - y0, t0 = performance.now();
+    const ease = (x) => 1 - Math.pow(1 - x, 4);
+    const step = (now) => { const k = Math.min(1, (now - t0) / ms); scrollTo({ top: y0 + dy * ease(k), behavior: 'instant' }); if (k < 1) glideRaf = requestAnimationFrame(step); };
+    glideRaf = requestAnimationFrame(step);
+    const stop = () => { cancelAnimationFrame(glideRaf); removeEventListener('touchstart', stop); removeEventListener('wheel', stop); };
+    addEventListener('touchstart', stop, { passive: true, once: true }); addEventListener('wheel', stop, { passive: true, once: true });
+  };
+  const formTarget = () => Math.max(0, panel.getBoundingClientRect().top + scrollY - Math.min(120, innerHeight * 0.15));
   $$('.tier').forEach((t) => t.addEventListener('click', () => {
     hap(); const was = order.tier; order.tier = order.tier === t.dataset.id ? null : t.dataset.id;
     if (was && order.tier) $$('#chosenLine, #checkoutBtn').forEach((el) => el.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 500, easing: 'ease' }));
     renderOrder(); panel._fresh = false;
     // opening: once the form starts to open, glide down so its title sits near the top of the screen
-    if (!was && order.tier && !reduced.matches) setTimeout(() => {
-      const top = $('#orderForm .form-title').getBoundingClientRect().top;
-      if (top > innerHeight * 0.55) scrollTo({ top: scrollY + top - Math.min(140, innerHeight * 0.18), behavior: 'smooth' });
-    }, 380);
+    if (!was && order.tier) glideTo(formTarget());
   }));
   $('#rushChips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; hap(); order.rush = b.dataset.r; renderOrder(); });
   const seg = $('.seg');
@@ -450,8 +460,7 @@
     // from up top: no wait. the form starts opening and the page glides straight to it in one move
     if (!order.tier && !reduced.matches) {
       order.tier = 'song'; renderOrder();
-      const p = $('#orderPanel'); const target = Math.max(0, p.getBoundingClientRect().top + scrollY - Math.min(120, innerHeight * 0.15));
-      scrollTo({ top: target, behavior: 'smooth' }); return;
+      glideTo(formTarget(), 1100); return;
     }
     if (!order.tier) { order.tier = 'song'; renderOrder(); }
     setTimeout(() => {

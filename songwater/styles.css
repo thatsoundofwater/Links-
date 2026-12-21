@@ -979,3 +979,6 @@ html,body{overflow-x:clip!important}
 .stack.vibe .vc-q.empty{color:var(--grey)}
 .stack.vibe .vc-s{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--grey)}
 .stack.vibe .vc-s span{color:var(--blue);font-weight:500}
+
+/* card tap: the form fades in with the glide, no late start */
+#orderPanel.open .panel-inner{transition-delay:.05s,0s}
