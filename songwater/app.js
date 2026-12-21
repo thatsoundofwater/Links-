@@ -235,6 +235,18 @@
   };
   window.__glide = glideTo;
   const formTarget = () => Math.max(0, panel.getBoundingClientRect().top + scrollY - Math.min(120, innerHeight * 0.15));
+  // card press: soft sink + a faint water ring from the touch point
+  $$('.tier').forEach((t) => {
+    const up = () => t.classList.remove('press');
+    t.addEventListener('pointerdown', (e) => {
+      t.classList.add('press');
+      if (reduced.matches) return;
+      const r = t.getBoundingClientRect(), g = document.createElement('span');
+      g.className = 'ring'; g.style.left = (e.clientX - r.left) + 'px'; g.style.top = (e.clientY - r.top) + 'px';
+      t.appendChild(g); setTimeout(() => g.remove(), 1200);
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => t.addEventListener(ev, up));
+  });
   $$('.tier').forEach((t) => t.addEventListener('click', () => {
     hap(); const was = order.tier; const target = formTarget(); order.tier = order.tier === t.dataset.id ? null : t.dataset.id;
     if (was && order.tier) $$('#chosenLine, #checkoutBtn').forEach((el) => el.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 500, easing: 'ease' }));
