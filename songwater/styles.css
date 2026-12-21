@@ -987,3 +987,6 @@ html,body{overflow-x:clip!important}
 #orderPanel.open{transition:none}
 #orderPanel #orderForm>*{filter:none!important;will-change:opacity,transform}
 #orderPanel.open #orderForm>*{transition:opacity .55s ease,transform .9s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--k,0) * .03s)}
+/* playing row: water is a slim 3px strip along the bottom, not the whole row */
+.brow .rfill{top:auto!important;bottom:0;height:3px;border-radius:0 3px 3px 0;background:linear-gradient(90deg,rgba(0,102,204,.12),rgba(0,102,204,.55))!important;z-index:1}
+.brow .rfill .edge{display:none}
