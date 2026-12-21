@@ -1006,3 +1006,8 @@ html,body{overflow-x:clip!important}
 @media (max-width:480px){.brow.choosing .beat{padding-right:206px}.inl{gap:7px}}
 .brow.choosing .beat .info{overflow:hidden}
 .brow.choosing .beat .meta,.brow.choosing .beat .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* card tap = one motion: the card settles (lift + border), no press-scale bounce fighting it */
+.tier,.tier:active{scale:1!important}
+.tier{transition:border-color .5s ease,transform .7s cubic-bezier(.22,1,.36,1),box-shadow .7s cubic-bezier(.22,1,.36,1)}
+#orderPanel.open #orderForm>*{transition:opacity .6s ease,transform .8s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--k,0) * .02s)}
+#orderPanel #orderForm>*{transform:translateY(10px)}

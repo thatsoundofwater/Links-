@@ -221,6 +221,8 @@
   const glideTo = (target, ms = 900) => {
     cancelAnimationFrame(glideRaf);
     if (reduced.matches) { scrollTo({ top: target, behavior: 'instant' }); return; }
+    // iPhone: let Safari run the glide itself (its own scroller is buttery and runs off the main thread)
+    if (/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document) { scrollTo({ top: target, behavior: 'smooth' }); return; }
     const y0 = scrollY, dy = target - y0, t0 = performance.now();
     const ease = (x) => 1 - Math.pow(1 - x, 4);
     const step = (now) => { const k = Math.min(1, (now - t0) / ms); scrollTo({ top: y0 + dy * ease(k), behavior: 'instant' }); if (k < 1) glideRaf = requestAnimationFrame(step); };
