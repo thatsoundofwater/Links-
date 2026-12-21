@@ -1000,3 +1000,9 @@ html,body{overflow-x:clip!important}
 .brow.choosing .use-in{opacity:0!important;pointer-events:none!important}
 .use-in{top:31px!important}
 @media (max-width:480px){.brow.choosing .beat{padding-right:178px}}
+/* the little ✕ takes the row back to "use this beat" */
+.inl .i-x{display:grid;place-items:center;width:26px;height:26px;margin-left:2px;padding:0;border-radius:50%;color:var(--grey2);background:rgba(70,50,30,.06)}
+.inl .i-x:active{transform:scale(.92)}
+@media (max-width:480px){.brow.choosing .beat{padding-right:206px}.inl{gap:7px}}
+.brow.choosing .beat .info{overflow:hidden}
+.brow.choosing .beat .meta,.brow.choosing .beat .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
