@@ -1020,3 +1020,6 @@ body{animation:pagein .6s ease both}
 .thanks.on .thanks-foot{animation:npw .9s var(--ease) 4.2s both}
 .thanks-line{height:80px;margin:22px 0 10px}
 @media (prefers-reduced-motion:reduce){body{animation:none}}
+/* calm card open: the form drifts in slowly while the page glides */
+#orderPanel #orderForm>*{transform:translateY(14px)}
+#orderPanel.open #orderForm>*{transition:opacity 1s cubic-bezier(.45,0,.25,1),transform 1.2s cubic-bezier(.22,1,.36,1);transition-delay:calc(.08s + var(--k,0) * .045s)}

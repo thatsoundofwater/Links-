@@ -211,25 +211,29 @@
     if (!order.tier) return; hap();
     const tiers = $('.tiers') || $$('.tier')[0];
     const top = tiers.getBoundingClientRect().top + scrollY - Math.min(120, innerHeight * 0.16);
-    if (scrollY > top) scrollTo({ top, behavior: reduced.matches ? 'auto' : 'smooth' });
+    if (scrollY > top) glideTo(top);
     order.tier = null; renderOrder();
   };
   $('#formClose').addEventListener('click', closeOrder);
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && order.tier && !document.querySelector('.sheet.on')) closeOrder(); });
   // one motion: the page glides with the same curve and length as the form opening, so it reads as a single move
   let glideRaf = 0;
-  const glideTo = (target, ms = 900) => {
+  // one calm glide for every move on the page: eases in, eases out, and takes longer the farther it goes
+  const glideTo = (target, ms) => {
     cancelAnimationFrame(glideRaf);
+    target = Math.max(0, Math.min(target, document.documentElement.scrollHeight - innerHeight));
     if (reduced.matches) { scrollTo({ top: target, behavior: 'instant' }); return; }
-    // iPhone: let Safari run the glide itself (its own scroller is buttery and runs off the main thread)
-    if (/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document) { scrollTo({ top: target, behavior: 'smooth' }); return; }
-    const y0 = scrollY, dy = target - y0, t0 = performance.now();
-    const ease = (x) => 1 - Math.pow(1 - x, 4);
-    const step = (now) => { const k = Math.min(1, (now - t0) / ms); scrollTo({ top: y0 + dy * ease(k), behavior: 'instant' }); if (k < 1) glideRaf = requestAnimationFrame(step); };
+    const y0 = scrollY, dy = target - y0; if (Math.abs(dy) < 2) return;
+    const dur = ms || Math.min(1500, 750 + Math.abs(dy) * 0.25), t0 = performance.now();
+    const ease = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    const root = document.documentElement; root.style.scrollBehavior = 'auto';
+    const done = () => { root.style.scrollBehavior = ''; removeEventListener('touchstart', stop); removeEventListener('wheel', stop); };
+    const stop = () => { cancelAnimationFrame(glideRaf); done(); };
+    const step = (now) => { const k = Math.min(1, (now - t0) / dur); scrollTo(0, y0 + dy * ease(k)); if (k < 1) glideRaf = requestAnimationFrame(step); else done(); };
     glideRaf = requestAnimationFrame(step);
-    const stop = () => { cancelAnimationFrame(glideRaf); removeEventListener('touchstart', stop); removeEventListener('wheel', stop); };
     addEventListener('touchstart', stop, { passive: true, once: true }); addEventListener('wheel', stop, { passive: true, once: true });
   };
+  window.__glide = glideTo;
   const formTarget = () => Math.max(0, panel.getBoundingClientRect().top + scrollY - Math.min(120, innerHeight * 0.15));
   $$('.tier').forEach((t) => t.addEventListener('click', () => {
     hap(); const was = order.tier; const target = formTarget(); order.tier = order.tier === t.dataset.id ? null : t.dataset.id;
@@ -462,14 +466,15 @@
   const onScroll = () => { if (!dockTick) { dockTick = true; requestAnimationFrame(onScrollNow); } };
   addEventListener('scroll', onScroll, { passive: true }); onScrollNow();
   new ResizeObserver(() => { docH = document.documentElement.scrollHeight; heroH = heroEl ? heroEl.offsetHeight : 0; }).observe(document.body);
-  $('#toTop').addEventListener('click', () => { hap(); scrollTo({ top: 0, behavior: reduced.matches ? 'auto' : 'smooth' }); });
+  $('#toTop').addEventListener('click', () => { hap(); glideTo(0); });
+  $$('footer nav a[href="#beats"]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); hap(); const el = $('#beats'); if (el) glideTo(el.getBoundingClientRect().top + scrollY - Math.min(90, innerHeight * 0.1)); }));
   // "songs" (footer) and the music-note circle start an order: open the full song form and glide to it
   const startOrder = (e) => {
     if (e) e.preventDefault(); hap();
     // from up top: no wait. the form starts opening and the page glides straight to it in one move
     if (!order.tier && !reduced.matches) {
       const target = formTarget(); order.tier = 'song'; renderOrder();
-      glideTo(target, 1000); return;
+      glideTo(target); return;
     }
     if (!order.tier) { order.tier = 'song'; renderOrder(); }
     setTimeout(() => {
