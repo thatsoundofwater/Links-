@@ -66,7 +66,7 @@
       </button>
       <div class="bline"><i></i></div>
       <div class="rfill" aria-hidden="true"><span class="edge"><i></i></span></div>
-      <a href="#orderPanel" class="use-in" aria-expanded="false">use this beat ›</a>
+      <a href="#orderPanel" class="use-in" aria-expanded="false">use this beat ›</a> <span class="inl" aria-hidden="true"><button type="button" class="i-song" tabindex="-1">song <b>$149</b></button><i>·</i><button type="button" class="i-beat" tabindex="-1">beat <b>${esc((C.lease || {}).price || '$29')}</b></button></span>
       <div class="choose"><div><div class="choose-in">
         <button type="button" class="pick-song"><span class="pk">put a song on it</span><span class="pp">full song · $149</span></button>
         <button type="button" class="pick-lease"><span class="pk">just the beat</span><span class="pp">as-is · ${esc((C.lease || {}).price || '$29')}</span></button>
@@ -297,7 +297,7 @@
   const renderPlayer = () => {
     body.classList.toggle('playing', P.playing); hero.classList.toggle('playing', P.playing);
     // a row that stops being the playing one closes its "put a song on it / just the beat" choice
-    rows.forEach((r, i) => { if (i !== P.idx && r.classList.contains('choosing')) { r.classList.remove('choosing'); const u = $('.use-in', r); if (u) u.setAttribute('aria-expanded', 'false'); const lf = $('.lease-form', r); if (lf) lf.hidden = true; } });
+    rows.forEach((r, i) => { if (i !== P.idx && r.classList.contains('choosing')) { r.classList.remove('choosing', 'leasing'); const u = $('.use-in', r); if (u) u.setAttribute('aria-expanded', 'false'); const lf = $('.lease-form', r); if (lf) lf.hidden = true; } });
     rows.forEach((r, i) => { r.classList.toggle('cur', i === P.idx); r.classList.toggle('open', i === P.open); $('.panel', r).classList.toggle('open', i === P.open);
       $('.beat', r).setAttribute('aria-label', (i === P.idx && P.playing ? 'pause ' : 'play ') + C.beats[i].name); });
     $('#descRow').classList.toggle('open', P.open === 'desc'); $('.panel', $('#descRow')).classList.toggle('open', P.open === 'desc'); $('#descBtn').setAttribute('aria-expanded', String(P.open === 'desc'));
@@ -345,11 +345,14 @@
     // "use this beat" now asks: put a song on it, or just the beat
     const useIn = $('.use-in', r), ch = $('.choose', r), lf = $('.lease-form', r);
     useIn.addEventListener('click', (e) => { e.preventDefault(); hap(); const on = !r.classList.contains('choosing');
-      rows.forEach((o) => { if (o !== r) { o.classList.remove('choosing'); $('.use-in', o).setAttribute('aria-expanded', 'false'); } });
-      r.classList.toggle('choosing', on); useIn.setAttribute('aria-expanded', String(on)); if (!on) leaseReveal(lf, false); });
-    $('.pick-song', r).addEventListener('click', () => { hap(); r.classList.remove('choosing'); order.used = i; order.tier = 'song'; renderOrder();
+      rows.forEach((o) => { if (o !== r) { o.classList.remove('choosing', 'leasing'); $('.use-in', o).setAttribute('aria-expanded', 'false'); } });
+      r.classList.toggle('choosing', on); useIn.setAttribute('aria-expanded', String(on)); $('.inl', r).setAttribute('aria-hidden', String(!on)); $$('.inl button', r).forEach((x) => (x.tabIndex = on ? 0 : -1)); if (!on) { r.classList.remove('leasing'); leaseReveal(lf, false); } });
+    // inline choice: "song $149 · beat $29" sits where "use this beat" was; the row never grows (only the lease note opens)
+    $('.i-song', r).addEventListener('click', (e) => { e.stopPropagation(); $('.pick-song', r).click(); });
+    $('.i-beat', r).addEventListener('click', (e) => { e.stopPropagation(); $('.pick-lease', r).click(); });
+    $('.pick-song', r).addEventListener('click', () => { hap(); r.classList.remove('choosing', 'leasing'); order.used = i; order.tier = 'song'; renderOrder();
       setTimeout(() => $('#orderPanel').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' }), 300); });
-    $('.pick-lease', r).addEventListener('click', () => { hap(); const show = lf.hidden; leaseReveal(lf, show); if (show) setTimeout(() => { const em = $('input[type=email]', lf); if (matchMedia('(hover:hover)').matches) em.focus({ preventScroll: true }); }, 500); });
+    $('.pick-lease', r).addEventListener('click', () => { hap(); const show = lf.hidden; r.classList.toggle('leasing', show); leaseReveal(lf, show); if (show) setTimeout(() => { const em = $('input[type=email]', lf); if (matchMedia('(hover:hover)').matches) em.focus({ preventScroll: true }); }, 500); });
     lf.addEventListener('submit', async (e) => {
       e.preventDefault(); const em = $('input[type=email]', lf), go = $('.lease-go', lf);
       const ok = $('.lease-ok input', lf); if (!ok.checked) { ok.focus(); $('.lease-ok', lf).animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { duration: 320, easing: 'ease' }); toast('tick the box: it\u2019s a lease, not the rights'); return; }
@@ -374,6 +377,8 @@
       setTimeout(() => m.animate([{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,.9), 0 0 0 0 rgba(0,102,204,0)' }, { boxShadow: 'inset 0 1px 0 rgba(255,255,255,.9), 0 0 0 3px rgba(0,102,204,.22)' }, { boxShadow: 'inset 0 1px 0 rgba(255,255,255,.9), 0 0 0 0 rgba(0,102,204,0)' }], { duration: 1600, easing: 'ease' }), 700);
     }, 450);
   });
+  // tap anywhere else closes the inline choice (not while the lease note is open)
+  document.addEventListener('pointerdown', (e) => { rows.forEach((r) => { if (r.classList.contains('choosing') && !r.classList.contains('leasing') && !r.contains(e.target)) { r.classList.remove('choosing'); $('.use-in', r).setAttribute('aria-expanded', 'false'); $('.inl', r).setAttribute('aria-hidden', 'true'); } }); }, true);
   $('#barPlay').addEventListener('click', () => { hap(); P.playing ? pause() : play(); });
   $('#barNext').addEventListener('click', () => { hap(); next(); });
   $('#seek').addEventListener('input', (e) => seekTo(e.target.value / 1000));
