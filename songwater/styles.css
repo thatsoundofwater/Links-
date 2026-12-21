@@ -1011,3 +1011,12 @@ html,body{overflow-x:clip!important}
 .tier{transition:border-color .5s ease,transform .7s cubic-bezier(.22,1,.36,1),box-shadow .7s cubic-bezier(.22,1,.36,1)}
 #orderPanel.open #orderForm>*{transition:opacity .6s ease,transform .8s cubic-bezier(.22,1,.36,1);transition-delay:calc(var(--k,0) * .02s)}
 #orderPanel #orderForm>*{transform:translateY(10px)}
+/* first open: linen is there from the first frame, the page breathes in softly */
+@keyframes pagein{from{opacity:0}to{opacity:1}}
+body{animation:pagein .6s ease both}
+/* thank-you: quiet footer, order number in grey */
+.thanks-foot{display:flex;gap:14px;margin-top:22px;font-size:12px;color:var(--grey2);letter-spacing:.02em;opacity:0}
+.thanks-foot span:empty{display:none}
+.thanks.on .thanks-foot{animation:npw .9s var(--ease) 4.2s both}
+.thanks-line{height:80px;margin:22px 0 10px}
+@media (prefers-reduced-motion:reduce){body{animation:none}}

@@ -365,6 +365,7 @@
       const saved = await send('order', { song: 'lease', price: (C.lease || {}).price || '$29', for: C.beats[i].name, email: em.value, beat: C.beats[i].name, details: { genre: C.beats[i].mood, bpm: String(C.beats[i].bpm), mode: 'lease \u00b7 agreed: no rights' } });
       if (!saved || !saved.id) { go.classList.remove('filling'); toast('couldn\u2019t start checkout. try again in a sec'); return; }
       document.documentElement.classList.add('leaving'); await new Promise((res) => setTimeout(res, reduced.matches ? 0 : 420));
+      try { sessionStorage.setItem('sw_last', JSON.stringify({ kind: 'lease', id: saved.id, name: C.beats[i].name })); } catch (_) {}
       location.href = link + (link.includes('?') ? '&' : '?') + 'prefilled_email=' + encodeURIComponent(em.value) + '&client_reference_id=' + encodeURIComponent(saved.id);
     });
   });
@@ -606,6 +607,7 @@
     if (!saved) { go.classList.remove('filling'); toast('couldn’t send that. check your connection and try again'); return; }
     setTimeout(() => go.classList.remove('filling'), 1600);
     const link = order.rush ? rushLink(s.id, order.rush) : C.checkout[s.id];
+    try { const rr0 = RUSH.find((x) => x.id === order.rush) || RUSH[0]; sessionStorage.setItem('sw_last', JSON.stringify({ kind: s.id, id: saved.id, name: data.for || '', when: rr0.label })); } catch (_) {}
     if (link) { document.documentElement.classList.add('leaving'); await new Promise((r) => setTimeout(r, reduced.matches ? 0 : 420)); location.href = link + (link.includes('?') ? '&' : '?') + 'prefilled_email=' + encodeURIComponent(f.email.value) + '&client_reference_id=' + encodeURIComponent(saved.id); }
     else { closeR(); toast('got it · checkout opens soon'); }
   });
@@ -729,14 +731,26 @@
 
   /* ---------- thank-you screen (Stripe sends buyers back to /?thanks=1) ---------- */
   if (/[?&]thanks=1\b/.test(location.search)) {
-    const th = $('#thanks'); const words = ['thank', 'you.', 'your', 'song', 'is', 'in', 'the', 'works.'];
-    $('#thanksH').innerHTML = words.map((w, i) => `<span class="w" style="--i:${i}">${esc(w)}</span>`).join(' ');
+    const th = $('#thanks'); let last = {}; try { last = JSON.parse(sessionStorage.getItem('sw_last') || '{}'); } catch (_) {}
+    const kind = last.kind || 'song', when = last.when || '5–7 days';
+    const head = kind === 'lease' ? 'thank you. your beat is on the way.' : kind === 'beat' ? 'thank you. your beat is in the works.' : 'thank you. your song is in the works.';
+    const sub = kind === 'lease' ? 'your receipt is on its way to your email, and i’ll send the beat shortly. remember: it’s a lease, Rainy Keys keeps the rights.'
+      : `your receipt is on its way to your email. i’ll send your ${kind === 'beat' ? 'beat' : 'song'} in ${when}${kind === 'song' ? ', with its own gift page to share' : ''}.`;
+    $('#thanksH').innerHTML = head.split(' ').map((w, i) => `<span class="w" style="--i:${i}">${esc(w)}</span>`).join(' ');
+    $('.thanks-sub').textContent = sub;
+    if (last.id) { const o = $('#thanksOrder'); if (o) o.textContent = 'order #' + String(last.id).slice(0, 8); }
     th.hidden = false; requestAnimationFrame(() => th.classList.add('on'));
-    const tp = $('#thanksPath'); const t0 = performance.now();
-    const thStep = (now) => { const t = (now - t0) / 1000; const amp = 9 * Math.exp(-t / 1.6) + 1.2; let d = '';
-      for (let x = 0; x <= 600; x += 6) d += (x ? ' L' : 'M') + x + ' ' + (50 + amp * Math.sin(3 * Math.PI * x / 600) * Math.sin(t * 5)).toFixed(2);
-      tp.setAttribute('d', d); if (!th.hidden) requestAnimationFrame(thStep); };
-    if (!reduced.matches) requestAnimationFrame(thStep);
+    // the homepage line plays one gentle breath, the blue fills across once, then it settles to still water
+    const t1 = $('#thL1'), t2 = $('#thL2'), tb = $('#thLB'); const t0 = performance.now();
+    const wv = (n, A) => { let d = ''; for (let x = 0; x <= 600; x += 5) d += (x ? ' L' : 'M') + x + ' ' + (50 + A * Math.sin(n * Math.PI * x / 600)).toFixed(2); return d; };
+    const thStep = (now) => { const t = (now - t0) / 1000; const breath = Math.sin(t * 2.2) * Math.exp(-t / 1.9);
+      const a1 = 30 * breath, a2 = 11 * Math.sin(t * 4.4) * Math.exp(-t / 1.5);
+      const d1 = wv(3, a1); t1.setAttribute('d', d1); tb.setAttribute('d', d1); t2.setAttribute('d', wv(8, a2));
+      const fill = Math.min(1, Math.max(0, (t - .3) / 2.6)); const e = 1 - Math.pow(1 - fill, 3);
+      tb.style.clipPath = `inset(-60px ${(100 - e * 100).toFixed(2)}% -60px 0)`;
+      if (!th.hidden && t < 7) requestAnimationFrame(thStep); };
+    if (!reduced.matches) requestAnimationFrame(thStep); else { tb.style.clipPath = 'none'; }
+    try { sessionStorage.removeItem('sw_last'); } catch (_) {}
     history.replaceState(null, '', location.pathname);
     $('#thanksBack').addEventListener('click', (e) => { e.preventDefault(); hap(); th.classList.remove('on'); setTimeout(() => { th.hidden = true; }, 700); });
   }

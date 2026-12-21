@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<style>html{background:#F1EDE8}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>songw@ter: songs that flow</title>
 <meta name="description" content="custom beats and full songs, made for anyone or anything. written and produced by Rainy Keys.">
@@ -17,7 +18,9 @@
 <meta name="twitter:image" content="https://songwater.studio/og.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=12201846">
+<link rel="manifest" href="site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="songw@ter">
+<link rel="stylesheet" href="styles.css?v=12201929">
 </head>
 <body>
 <div class="pool" id="pool" aria-hidden="true"><i></i><i></i><i class="t"></i><b class="lamp"></b></div>
@@ -252,15 +255,16 @@
 <div class="thanks" id="thanks" hidden role="dialog" aria-modal="true" aria-labelledby="thanksH">
   <div class="thanks-in">
     <div class="wordmark small">songw<span class="at">@</span>ter</div>
-    <svg class="thanks-line" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true"><path id="thanksPath" fill="none" stroke="#0066CC" stroke-width="1.8" stroke-linecap="round" vector-effect="non-scaling-stroke" d="M0 50 L600 50"/></svg>
+    <svg class="thanks-line" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true"><path id="thL2" fill="none" stroke="#1D1D1F" stroke-opacity=".28" stroke-width="1.2" vector-effect="non-scaling-stroke" d="M0 50 L600 50"/><path id="thL1" fill="none" stroke="#1D1D1F" stroke-width="1.7" stroke-linecap="round" vector-effect="non-scaling-stroke" d="M0 50 L600 50"/><path id="thLB" fill="none" stroke="#0066CC" stroke-width="1.9" stroke-linecap="round" vector-effect="non-scaling-stroke" d="M0 50 L600 50" style="clip-path:inset(-60px 100% -60px 0)"/></svg>
     <h2 id="thanksH" class="thanks-h"></h2>
     <p class="thanks-sub">your receipt is on its way to your email. i'll send your song in 5–7 days.</p>
     <a href="/" class="pill" id="thanksBack">back to songw@ter</a>
+    <div class="thanks-foot"><span id="thanksOrder"></span><span>songs that flow</span></div>
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="config.js?v=12201846"></script>
-<script src="app.js?v=12201846"></script>
+<script src="config.js?v=12201929"></script>
+<script src="app.js?v=12201929"></script>
 </body>
 </html>
