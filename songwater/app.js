@@ -61,7 +61,7 @@
           <svg class="pi" width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.8 L10 6 L3 10.2 Z" fill="#0066CC"/></svg>
           <span class="beq"><svg viewBox="0 0 20 16" preserveAspectRatio="none" aria-hidden="true"><g class="bw2"><path d="M0 10.02 L2 9.86 L4 7.13 L6 5.60 L8 7.39 L10 10.02 L12 9.86 L14 7.13 L16 5.60 L18 7.39 L20 10.02 L22 9.86 L24 7.13 L26 5.60 L28 7.39 L30 10.02 L32 9.86 L34 7.13 L36 5.60 L38 7.39 L40 10.02 L42 9.86 L44 7.13 L46 5.60 L48 7.39 L50 10.02 L52 9.86 L54 7.13 L56 5.60 L58 7.39 L60 10.02 L62 9.86 L64 7.13 L66 5.60 L68 7.39 L70 10.02 L72 9.86 L74 7.13 L76 5.60 L78 7.39 L80 10.02" fill="none" stroke="#0066CC" stroke-opacity=".35" stroke-width="1.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></g><g class="bw1"><path d="M0 8.00 L2 10.47 L4 11.99 L6 11.99 L8 10.47 L10 8.00 L12 5.53 L14 4.01 L16 4.01 L18 5.53 L20 8.00 L22 10.47 L24 11.99 L26 11.99 L28 10.47 L30 8.00 L32 5.53 L34 4.01 L36 4.01 L38 5.53 L40 8.00 L42 10.47 L44 11.99 L46 11.99 L48 10.47 L50 8.00 L52 5.53 L54 4.01 L56 4.01 L58 5.53 L60 8.00 L62 10.47 L64 11.99 L66 11.99 L68 10.47 L70 8.00 L72 5.53 L74 4.01 L76 4.01 L78 5.53 L80 8.00" fill="none" stroke="#0066CC" stroke-width="1.7" stroke-linecap="round" vector-effect="non-scaling-stroke"/></g></svg></span>
         </span>
-        <span class="info"><span class="nm" style="display:block">${esc(b.name)}</span><span class="meta" style="display:block">${esc(b.mood)} · ${b.bpm} bpm</span></span>
+        <span class="info"><span class="nm" style="display:block">${esc(b.name)}</span>${b.mood ? `<span class="meta" style="display:block">${esc(b.mood)}</span>` : ''}</span>
         <span class="len">${esc(b.len)}</span>
       </button>
       <div class="bline"><i></i></div>
@@ -378,7 +378,7 @@
       if (!/^\S+@\S+\.\S+$/.test(em.value)) { em.focus(); toast('add your email so i can send the beat'); return; }
       const link = (C.checkout || {}).lease; if (!link) { toast('beat leases open soon. message me and i\u2019ll send it'); return; }
       if (go.classList.contains('filling')) return; hap(); go.classList.add('filling');
-      const saved = await send('order', { song: 'lease', price: (C.lease || {}).price || '$29', for: C.beats[i].name, email: em.value, beat: C.beats[i].name, details: { genre: C.beats[i].mood, bpm: String(C.beats[i].bpm), mode: 'lease \u00b7 agreed: no rights' } });
+      const saved = await send('order', { song: 'lease', price: (C.lease || {}).price || '$29', for: C.beats[i].name, email: em.value, beat: C.beats[i].name, details: { mode: 'lease \u00b7 agreed: no rights' } });
       if (!saved || !saved.id) { go.classList.remove('filling'); toast('couldn\u2019t start checkout. try again in a sec'); return; }
       document.documentElement.classList.add('leaving'); await new Promise((res) => setTimeout(res, reduced.matches ? 0 : 420));
       try { sessionStorage.setItem('sw_last', JSON.stringify({ kind: 'lease', id: saved.id, name: C.beats[i].name })); } catch (_) {}

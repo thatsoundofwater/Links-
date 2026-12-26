@@ -2,12 +2,13 @@
 window.SONGWATER = {
   // Beats: drop each mp3 in /beats and set `file`. Leave file empty to run the silent demo.
   beats: [
-    { name: 'pacific',    mood: 'r&b',        bpm: 84,  len: '2:10', file: '', tint: '74,128,196' },
-    { name: 'drift',  mood: 'lo-fi',      bpm: 78,  len: '1:54', file: '', tint: '168,160,210' },
-    { name: 'blue river', mood: 'piano soul', bpm: 72,  len: '2:22', file: '', tint: '92,168,186' },
-    { name: 'flow',      mood: 'pop',        bpm: 104, len: '2:01', file: '', tint: '104,178,226' },
-    { name: 'low tide',     mood: 'r&b',        bpm: 68,  len: '2:30', file: '', tint: '196,150,172' },
-    { name: 'still water',    mood: 'gospel',     bpm: 92,  len: '2:14', file: '', tint: '206,184,138' }
+    // bpm is never shown; it only paces the soft mist pulse
+    { name: 'flow',     len: '2:21', bpm: 96, file: 'beats/flow.mp3',     tint: '104,178,226' },
+    { name: 'deep',     len: '2:24', bpm: 86, file: 'beats/deep.mp3',     tint: '74,128,196' },
+    { name: 'river',    len: '2:01', bpm: 72, file: 'beats/river.mp3',    tint: '92,168,186' },
+    { name: 'depth',    len: '2:07', bpm: 76, file: 'beats/depth.mp3',    tint: '168,160,210' },
+    { name: 'waves',    len: '2:12', bpm: 70, file: 'beats/waves.mp3',    tint: '196,150,172' },
+    { name: 'drifting', len: '2:16', bpm: 70, file: 'beats/drifting.mp3', tint: '206,184,138' }
   ],
 
   // the lyric video demo (top of the page). when the real "ava" song is done:

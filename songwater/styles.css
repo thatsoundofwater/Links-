@@ -1031,3 +1031,5 @@ body{animation:pagein .6s ease both}
 @media (prefers-reduced-motion:reduce){.tier.press{scale:1!important}.tier .ring{display:none}}
 /* footer glow: fades all the way out before its edge, so there's no oval border */
 .foot-mark::before{border-radius:0;width:460px;height:200px;margin:-100px 0 0 -230px;background:radial-gradient(closest-side at 38% 50%,color-mix(in srgb,var(--tint) 40%,transparent),transparent),radial-gradient(closest-side at 64% 50%,color-mix(in srgb,var(--tint2) 34%,transparent),transparent)}
+/* one-line beat rows (no genre line): link sits on the name's line */
+.use-in{top:26px!important}.inl{top:26px}
