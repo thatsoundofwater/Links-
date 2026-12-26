@@ -40,10 +40,10 @@
   /* ---------- mist ---------- */
   const mistDefs = [
     { x: 50, y: 50, w: 700, h: 260, c: 'rgba(255,255,255,0.95)', dx: 40, dy: 14, d: 23, k: 1 },
-    { x: 34, y: 46, w: 440, h: 230, c: 'rgba(130,168,214,0.36)', t: 36, v: '--tint', dx: 46, dy: 18, d: 29, k: 2 },
-    { x: 68, y: 56, w: 480, h: 240, c: 'rgba(130,168,214,0.32)', t: 32, v: '--tint2', dx: -38, dy: 16, d: 26, k: 2 },
+    { x: 34, y: 46, w: 440, h: 230, c: 'rgba(130,168,214,0.36)', t: 62, v: '--tint', dx: 46, dy: 18, d: 29, k: 2 },
+    { x: 68, y: 56, w: 480, h: 240, c: 'rgba(130,168,214,0.32)', t: 56, v: '--tint2', dx: -38, dy: 16, d: 26, k: 2 },
     { x: 44, y: 60, w: 300, h: 150, c: 'rgba(255,250,243,0.80)', dx: 30, dy: -12, d: 19, k: 4 },
-    { x: 58, y: 42, w: 340, h: 170, c: 'rgba(125,162,210,0.22)', t: 22, v: '--tint3', dx: -26, dy: 10, d: 21, k: 4 }
+    { x: 58, y: 42, w: 340, h: 170, c: 'rgba(125,162,210,0.22)', t: 40, v: '--tint3', dx: -26, dy: 10, d: 21, k: 4 }
   ];
   const mist = $('#mist');
   mist.innerHTML = mistDefs.map((b, i) =>
@@ -339,7 +339,7 @@
   };
 
   // frame loop: progress + audio-reactive mist
-  let kick = 0, bassAvg = 0, bassPk = 0;
+  let kick = 0, bassAvg = 0, bassPk = 0, deadFrames = 0;
   const loop = (now) => {
     if (P.playing && !P.scrub && !bar.classList.contains('scrubbing')) {
       if (cur().file && audio.duration) P.prog = audio.currentTime / audio.duration;
@@ -351,6 +351,8 @@
       // follow the kick, not the loudness: compare the bass to its own recent average so every beat breathes, loud or soft
       analyser.getByteFrequencyData(freq);
       let s = 0; for (let i = 1; i < 5; i++) s += freq[i];
+      // some phones hand back silence to the analyser: then fall back to the tempo pulse so the mist still moves
+      if (!audio.paused && audio.currentTime > 1.5) { deadFrames = s === 0 ? deadFrames + 1 : 0; if (deadFrames > 90) { hero.classList.remove('reactive'); document.body.classList.remove('reactive-audio'); analyser = null; } }
       const lvl = s / (4 * 255);
       bassAvg = bassAvg ? bassAvg * 0.96 + lvl * 0.04 : lvl;
       bassPk = Math.max(lvl, bassPk * 0.995);

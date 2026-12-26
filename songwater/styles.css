@@ -1033,3 +1033,9 @@ body{animation:pagein .6s ease both}
 .foot-mark::before{border-radius:0;width:460px;height:200px;margin:-100px 0 0 -230px;background:radial-gradient(closest-side at 38% 50%,color-mix(in srgb,var(--tint) 40%,transparent),transparent),radial-gradient(closest-side at 64% 50%,color-mix(in srgb,var(--tint2) 34%,transparent),transparent)}
 /* one-line beat rows (no genre line): link sits on the name's line */
 .use-in{top:26px!important}.inl{top:26px}
+/* mist breathes harder on each kick */
+.reactive.playing .mist .b{opacity:calc(.3 + var(--kick,0) * .7);transform:scale(calc(.93 + var(--kick,0) * .3));transition:opacity .09s linear,transform .12s ease-out}
+.reactive.playing .mist .b[data-i="0"],.reactive.playing .mist .b[data-i="3"]{opacity:.5;transform:none}
+.reactive.playing .mist .b[data-i="1"],.reactive.playing .mist .b[data-i="2"],.reactive.playing .mist .b[data-i="4"]{opacity:calc(.25 + var(--kick,0) * 1.1);transform:scale(calc(.9 + var(--kick,0) * .4))}
+/* stronger colour in the mist, held back at rest so the calm look is unchanged; kicks bring it up */
+.mist .b[data-i="1"],.mist .b[data-i="2"],.mist .b[data-i="4"]{opacity:.26}
