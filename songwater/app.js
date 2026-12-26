@@ -339,7 +339,7 @@
   };
 
   // frame loop: progress + audio-reactive mist
-  let kick = 0;
+  let kick = 0, bassAvg = 0, bassPk = 0;
   const loop = (now) => {
     if (P.playing && !P.scrub && !bar.classList.contains('scrubbing')) {
       if (cur().file && audio.duration) P.prog = audio.currentTime / audio.duration;
@@ -348,9 +348,15 @@
     }
     demoLast = now;
     if (analyser && P.playing) {
+      // follow the kick, not the loudness: compare the bass to its own recent average so every beat breathes, loud or soft
       analyser.getByteFrequencyData(freq);
-      let s = 0; for (let i = 1; i < 10; i++) s += freq[i]; const lvl = s / (9 * 255);
-      kick = Math.max(lvl > kick ? lvl : kick * 0.9, 0); document.documentElement.style.setProperty('--kick', Math.min(1, Math.max(0, (kick - 0.35) * 2.2)).toFixed(3));
+      let s = 0; for (let i = 1; i < 5; i++) s += freq[i];
+      const lvl = s / (4 * 255);
+      bassAvg = bassAvg ? bassAvg * 0.96 + lvl * 0.04 : lvl;
+      bassPk = Math.max(lvl, bassPk * 0.995);
+      const v = Math.min(1, Math.max(0, (lvl - bassAvg) / Math.max(0.04, bassPk - bassAvg)));
+      kick = v > kick ? v : kick * 0.9;
+      document.documentElement.style.setProperty('--kick', kick.toFixed(3));
     }
     requestAnimationFrame(loop);
   };
