@@ -366,7 +366,19 @@
 
   // controls
   rows.forEach((r, i) => {
-    $('.beat', r).addEventListener('click', () => { hap(); if (i === P.idx && P.playing) pause(); else play(i, i !== P.idx); });
+    // drag sideways across the playing row to skim it (like the line up top); a plain tap still plays / pauses
+    let rd = null, rowSkip = false;
+    const beatBtn = $('.beat', r);
+    beatBtn.addEventListener('pointerdown', (e) => { if (i !== P.idx) return; rd = { x: e.clientX, y: e.clientY, rect: r.getBoundingClientRect(), on: false, id: e.pointerId }; });
+    beatBtn.addEventListener('pointermove', (e) => {
+      if (!rd) return;
+      const dx = e.clientX - rd.x, dy = e.clientY - rd.y;
+      if (!rd.on) { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { rd = null; return; } if (Math.abs(dx) > 8) { rd.on = true; P.scrub = true; r.classList.add('skimming'); try { beatBtn.setPointerCapture(rd.id); } catch (_) {} } }
+      if (rd && rd.on) seekTo((e.clientX - rd.rect.left) / rd.rect.width);
+    });
+    const rowUp = () => { if (rd && rd.on) { rowSkip = true; setTimeout(() => (rowSkip = false), 400); P.scrub = false; r.classList.remove('skimming'); paint(); } rd = null; };
+    beatBtn.addEventListener('pointerup', rowUp); beatBtn.addEventListener('pointercancel', rowUp);
+    beatBtn.addEventListener('click', () => { if (rowSkip) return; hap(); if (i === P.idx && P.playing) pause(); else play(i, i !== P.idx); });
     $('.use', r) && $('.use', r).addEventListener('click', () => { order.used = i; order.tier = 'song'; renderOrder(); });
     // "use this beat" now asks: put a song on it, or just the beat
     const useIn = $('.use-in', r), ch = $('.choose', r), lf = $('.lease-form', r);

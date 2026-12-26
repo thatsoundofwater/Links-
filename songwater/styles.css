@@ -1039,3 +1039,7 @@ body{animation:pagein .6s ease both}
 .reactive.playing .mist .b[data-i="1"],.reactive.playing .mist .b[data-i="2"],.reactive.playing .mist .b[data-i="4"]{opacity:calc(.25 + var(--kick,0) * 1.1);transform:scale(calc(.9 + var(--kick,0) * .4))}
 /* stronger colour in the mist, held back at rest so the calm look is unchanged; kicks bring it up */
 .mist .b[data-i="1"],.mist .b[data-i="2"],.mist .b[data-i="4"]{opacity:.26}
+/* skim the playing row: vertical scrolling stays, sideways drag moves the water */
+.brow.cur .beat{touch-action:pan-y}
+.brow.skimming .rfill{transition:opacity .6s ease!important}
+.brow.skimming .beat .len{display:none}
