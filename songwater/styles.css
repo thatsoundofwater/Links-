@@ -1043,3 +1043,8 @@ body{animation:pagein .6s ease both}
 .brow.cur .beat{touch-action:pan-y}
 .brow.skimming .rfill{transition:opacity .6s ease!important}
 .brow.skimming .beat .len{display:none}
+/* beat list polish: calm grey numbers, a full little wave, length kept on the playing row */
+.brow .num{color:var(--warm);font-weight:500}
+.beq{width:24px;height:20px;overflow:visible;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+.beat .lead{width:24px;height:20px;align-items:center}
+@media (max-width:480px){.brow.cur .beat .len{display:block!important;margin-right:0}}
