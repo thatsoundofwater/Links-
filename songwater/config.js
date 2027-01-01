@@ -12,7 +12,8 @@ window.SONGWATER = {
     { name: 'tide',     len: '1:53', bpm: 89, file: 'beats/tide.mp3',     tint: '122,170,200' },
     { name: 'rainfall', len: '2:00', bpm: 86, file: 'beats/rainfall.mp3', tint: '150,160,196' },
     { name: 'undertow', len: '2:00', bpm: 108, file: 'beats/undertow.mp3', tint: '96,140,170' },
-    { name: 'ripple',   len: '2:00', bpm: 70, file: 'beats/ripple.mp3',   tint: '176,196,206' }
+    { name: 'ripple',   len: '2:00', bpm: 70, file: 'beats/ripple.mp3',   tint: '176,196,206' },
+    { name: 'current',  len: '2:00', bpm: 90, file: 'beats/current.mp3',  tint: '110,176,168' }
   ],
 
   // the lyric video demo (top of the page). when the real "ava" song is done:
