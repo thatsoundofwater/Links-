@@ -3,12 +3,6 @@ window.SONGWATER = {
   // Beats: drop each mp3 in /beats and set `file`. Leave file empty to run the silent demo.
   beats: [
     // bpm is never shown; it only paces the soft mist pulse
-    { name: 'flow',     len: '2:21', bpm: 96, file: 'beats/flow.mp3',     tint: '104,178,226' },
-    { name: 'deep',     len: '2:24', bpm: 86, file: 'beats/deep.mp3',     tint: '74,128,196' },
-    { name: 'river',    len: '2:01', bpm: 72, file: 'beats/river.mp3',    tint: '92,168,186' },
-    { name: 'depth',    len: '2:07', bpm: 76, file: 'beats/depth.mp3',    tint: '168,160,210' },
-    { name: 'waves',    len: '2:12', bpm: 70, file: 'beats/waves.mp3',    tint: '196,150,172' },
-    { name: 'drifting', len: '2:16', bpm: 70, file: 'beats/drifting.mp3', tint: '206,184,138' },
     { name: 'tide',     len: '1:53', bpm: 89, file: 'beats/tide.mp3',     tint: '122,170,200' },
     { name: 'rainfall', len: '2:00', bpm: 86, file: 'beats/rainfall.mp3', tint: '150,160,196' },
     { name: 'undertow', len: '2:00', bpm: 108, file: 'beats/undertow.mp3', tint: '96,140,170' },
