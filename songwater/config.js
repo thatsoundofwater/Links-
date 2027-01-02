@@ -9,6 +9,7 @@ window.SONGWATER = {
     { name: 'lagoon',   len: '2:00', bpm: 108, file: 'beats/lagoon.mp3', tint: '96,140,170' },
     { name: 'ripple',   len: '2:00', bpm: 70, file: 'beats/ripple.mp3',   tint: '176,196,206' },
     { name: 'the ocean', len: '2:00', bpm: 80, file: 'beats/ocean.mp3', tint: '90,150,196' },
+    { name: 'firewater', len: '2:00', bpm: 136, file: 'beats/firewater.mp3', tint: '214,160,120' },
   ],
 
   // the lyric video demo (top of the page). when the real "ava" song is done:
