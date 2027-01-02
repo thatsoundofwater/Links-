@@ -15,7 +15,43 @@ window.SONGWATER = {
   // the lyric video demo (top of the page). when the real "ava" song is done:
   // drop it in /beats (or anywhere) and set file; words = the second each word starts, in order (48 words).
   // empty = the silent demo keeps running on its own.
-  lyric: { file: '', words: [] },
+  lyric: {
+    file: 'beats/pause-cafe.mp3', name: 'pause café',
+    lines: [
+      'pause café',
+      'pause café my favorite',
+      'on my way to work',
+      'i need my latte',
+      'so i\'m stopping at',
+      'pause café',
+      'to get my caffeine',
+      'now i',
+      'i\'m running out of time',
+      'i need my latte',
+      'and it\'s so good',
+      'so good',
+      'so good',
+      'i need my',
+      'pause café',
+      'pause café',
+      'pause café',
+      'give me my',
+      'give me my',
+      'give me my',
+      'pause café',
+      'pause café my favorite',
+      'pause café',
+      'need my',
+      'give me my',
+      'give me my',
+      'give me my',
+      'pause café',
+      'pause café',
+      'give me my',
+      'give me my pause café'
+    ],
+    words: [14.58, 15.08, 17.94, 18.54, 19.48, 19.74, 23.34, 23.54, 24.84, 25.06, 25.3, 26.4, 26.6, 28.02, 28.26, 29.56, 29.76, 29.94, 30.5, 31.7, 32.18, 33.2, 33.46, 33.84, 35.98, 36.88, 37.16, 39.26, 39.46, 39.92, 40.12, 40.32, 41.84, 42.02, 42.22, 42.46, 43.32, 43.52, 44.14, 44.7, 45.88, 46.4, 47.6, 48.46, 50.44, 50.64, 51.04, 52.32, 52.76, 55.76, 56.2, 59.2, 59.76, 60.94, 61.14, 61.36, 63.5, 63.72, 63.94, 64.36, 64.58, 64.8, 66.08, 66.52, 69.5, 69.96, 71.0, 71.24, 72.96, 73.42, 78.12, 78.54, 88.42, 88.62, 88.84, 90.14, 90.34, 90.48, 90.98, 91.22, 91.4, 93.66, 94.06, 96.98, 97.5, 100.4, 100.76, 101.2, 104.56, 104.62, 104.68, 104.9, 105.2]
+  },
 
   // leasing a beat from the list as-is (no song). you keep ownership and can lease it again.
   lease: { price: '$29' },

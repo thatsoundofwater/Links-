@@ -519,10 +519,12 @@
 
   /* ---------- lyric video in the phone ---------- */
   const lv = $('#lv');
-  const lines = ['ava, you walked in like morning', 'and the whole room learned your name', 'you laugh before the joke is over', 'and somehow i do the same', 'so here is a song, only yours', 'nobody else gets this one', 'ava, ava', 'you are my favorite kind of sun'].map((l) => l.split(' '));
+  const LY = C.lyric || {};
+  const lyName = LY.name || 'ava', nameW = lyName.split(' ').map((x) => x.replace(/[^a-zé]/g, ''));
+  const lines = (LY.lines || ['ava, you walked in like morning', 'and the whole room learned your name', 'you laugh before the joke is over', 'and somehow i do the same', 'so here is a song, only yours', 'nobody else gets this one', 'ava, ava', 'you are my favorite kind of sun']).map((l) => l.split(' '));
   const total = lines.reduce((n, l) => n + l.length, 0);
-  lv.innerHTML = `<div class="card" id="lvIntro"><div class="a">a song for</div><div class="n">ava</div></div>
-    <div class="scroll" id="lvScroll"><div class="rows" id="lvRows">${lines.map((l) => `<div class="row">${l.map((w) => `<span class="${w.replace(/[^a-z]/g, '') === 'ava' ? 'name' : ''}">${esc(w)}</span>`).join('')}</div>`).join('')}</div></div>
+  lv.innerHTML = `<div class="card" id="lvIntro"><div class="a">a song for</div><div class="n">${esc(lyName)}</div></div>
+    <div class="scroll" id="lvScroll"><div class="rows" id="lvRows">${lines.map((l) => `<div class="row">${l.map((w) => `<span class="${nameW.includes(w.replace(/[^a-zé]/g, '')) ? 'name' : ''}">${esc(w)}</span>`).join('')}</div>`).join('')}</div></div>
     <div class="card" id="lvOutro"><div class="w">songw<span class="at">@</span>ter</div><div class="t">songs that flow</div></div>`;
   const words = $$('#lvRows span'), lrows = $$('#lvRows .row');
   let t = 0; const introEnd = 8, lyricEnd = introEnd + total + 10, end = lyricEnd + 10;
@@ -535,7 +537,6 @@
     $('#lvRows').style.transform = `translateY(${160 - curLine * 73}px)`;
     $('#lvIntro').style.opacity = t < introEnd ? 1 : 0; $('#lvScroll').style.opacity = t >= introEnd && t < lyricEnd ? 1 : 0; $('#lvOutro').style.opacity = t >= lyricEnd ? 1 : 0;
   };
-  const LY = C.lyric || {};
   if (LY.file && LY.words && LY.words.length === total) {
     // the real song: words light exactly when they're sung. tap the phone to hear it (fades in and out)
     const la = new Audio(LY.file); la.preload = 'metadata'; let fadeT = null, demoTimer = null;
@@ -546,7 +547,7 @@
       t = ct < first - 0.3 ? 0 : (ct > last + 4 ? lyricEnd : introEnd + n); lvPaint();
       if (!la.paused) requestAnimationFrame(syncPaint);
     };
-    const scr = $('#lyricScreen'); scr.classList.add('hearable'); scr.setAttribute('role', 'button'); scr.setAttribute('tabindex', '0'); scr.setAttribute('aria-label', 'hear the ava song');
+    const scr = $('#lyricScreen'); scr.classList.add('hearable'); scr.setAttribute('role', 'button'); scr.setAttribute('tabindex', '0'); scr.setAttribute('aria-label', 'hear the ' + lyName + ' song');
     const toggle = () => {
       hap();
       if (la.paused) { if (P.playing) pause(); clearInterval(demoTimer); la.volume = 0; la.play().then(() => { fade(1, 900); scr.classList.add('on'); requestAnimationFrame(syncPaint); }).catch(() => {}); }
@@ -725,13 +726,14 @@
     if (n.length > 16) n = (n.slice(0, 17).replace(/\s+\S*$/, '') || n.slice(0, 16));
     return n;
   };
-  const nameSpans = $$('#lvRows span.name').map((el) => ({ el, tail: el.textContent.replace(/^[a-z]+/i, '') }));
+  // a real example song sings its own name, so the phone keeps it; the live name still shows under the field
+  const nameSpans = (LY.lines ? [] : $$('#lvRows span.name')).map((el) => ({ el, tail: el.textContent.replace(/^[a-z]+/i, '') }));
   const PREV = { cry: ['you', 'walked', 'in', 'like', 'morning'], laugh: ['you', 'ate', 'my', 'fries', 'again'] };
   const namePrev = $('#namePrev'); let npT;
   const setName = (raw) => {
     const n = cleanName(raw); const show = n || 'ava';
     nameSpans.forEach(({ el, tail }) => { el.textContent = show + tail; });
-    const intro = $('#lvIntro .n'); if (intro) intro.textContent = show;
+    const intro = $('#lvIntro .n'); if (intro && !LY.lines) intro.textContent = show;
     $$('.tname').forEach((el) => { el.textContent = show + ', '; });
     clearTimeout(npT);
     if (!n) { namePrev.classList.remove('on'); return; }
