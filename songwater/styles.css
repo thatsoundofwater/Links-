@@ -1056,3 +1056,9 @@ body{background:linear-gradient(180deg,#E9F3F7 0%,#DCEAF1 40%,#CBDFE9 100%) fixe
 .seg{background:#D2E2EA}
 .lv{background:radial-gradient(ellipse at 50% 40%,#EAF3F7 0%,#DCEAF1 55%,#CBDFE9 100%)}
 .screen{background:#DCEAF1}
+
+/* two example songs: small dots to switch (inside the phone, above "tap to hear it") */
+.lvdots{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);z-index:6;display:flex;gap:2px}
+.lvdots button{width:22px;height:22px;padding:0;border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.lvdots i{display:block;width:6px;height:6px;border-radius:50%;background:rgba(29,29,31,.18);transition:background .5s ease,transform .5s var(--ease)}
+.lvdots button.on i{background:rgba(29,29,31,.55);transform:scale(1.1)}

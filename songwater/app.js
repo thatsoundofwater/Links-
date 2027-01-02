@@ -517,17 +517,35 @@
   $('#toOrder').addEventListener('click', startOrder);
   $$('footer nav a[href="#songs"], .hero-cta').forEach((a) => a.addEventListener('click', startOrder));
 
-  /* ---------- lyric video in the phone ---------- */
-  const lv = $('#lv');
-  const LY = C.lyric || {};
-  const lyName = LY.name || 'ava', nameW = lyName.split(' ').map((x) => x.replace(/[^a-zé]/g, ''));
-  const lines = (LY.lines || ['ava, you walked in like morning', 'and the whole room learned your name', 'you laugh before the joke is over', 'and somehow i do the same', 'so here is a song, only yours', 'nobody else gets this one', 'ava, ava', 'you are my favorite kind of sun']).map((l) => l.split(' '));
-  const total = lines.reduce((n, l) => n + l.length, 0);
-  lv.innerHTML = `<div class="card" id="lvIntro"><div class="a">a song for</div><div class="n">${esc(lyName)}</div></div>
+  /* ---------- lyric video in the phone (one or more example songs) ---------- */
+  const lv = $('#lv'), scr = $('#lyricScreen');
+  const AVA = { name: 'ava', lines: ['ava, you walked in like morning', 'and the whole room learned your name', 'you laugh before the joke is over', 'and somehow i do the same', 'so here is a song, only yours', 'nobody else gets this one', 'ava, ava', 'you are my favorite kind of sun'] };
+  const SONGS = (Array.isArray(C.lyric) ? C.lyric : [C.lyric || {}]).map((s) => (s && s.lines ? s : Object.assign({}, AVA, s)));
+  // a real example song sings its own name, so the phone keeps it (the live name still shows under the field)
+  const LY = { lines: SONGS.some((s) => s.file && s !== AVA && (Array.isArray(C.lyric) || (C.lyric && C.lyric.lines))) };
+  let si = 0, lines = [], total = 0, words = [], lrows = [], t = 0, lyricEnd = 0, end = 0; const introEnd = 8;
+  const la = new Audio(); la.preload = 'metadata'; let fadeT = null, demoTimer = null, playing = false;
+  const playable = () => { const S = SONGS[si]; return !!(S.file && S.words && S.words.length === total); };
+  let dots = [];
+  if (SONGS.length > 1) {
+    const d = document.createElement('div'); d.className = 'lvdots';
+    d.innerHTML = SONGS.map((S, i) => `<button type="button" aria-label="${esc(S.name)} song"><i></i></button>`).join('');
+    scr.appendChild(d); dots = [...d.children];
+    dots.forEach((btn, i) => btn.addEventListener('click', (e) => { e.stopPropagation(); if (i !== si) { hap(); go(i); } }));
+  }
+  const build = () => {
+    const S = SONGS[si], nameW = S.name.split(' ').map((x) => x.replace(/[^a-zé]/g, ''));
+    lines = S.lines.map((l) => l.split(' ')); total = lines.reduce((n, l) => n + l.length, 0);
+    lv.innerHTML = `<div class="card" id="lvIntro"><div class="a">a song for</div><div class="n">${esc(S.name)}</div></div>
     <div class="scroll" id="lvScroll"><div class="rows" id="lvRows">${lines.map((l) => `<div class="row">${l.map((w) => `<span class="${nameW.includes(w.replace(/[^a-zé]/g, '')) ? 'name' : ''}">${esc(w)}</span>`).join('')}</div>`).join('')}</div></div>
     <div class="card" id="lvOutro"><div class="w">songw<span class="at">@</span>ter</div><div class="t">songs that flow</div></div>`;
-  const words = $$('#lvRows span'), lrows = $$('#lvRows .row');
-  let t = 0; const introEnd = 8, lyricEnd = introEnd + total + 10, end = lyricEnd + 10;
+    words = $$('#lvRows span'); lrows = $$('#lvRows .row'); lyricEnd = introEnd + total + 10; end = lyricEnd + 10;
+    dots.forEach((btn, i) => btn.classList.toggle('on', i === si));
+    if (playable()) {
+      if (la.getAttribute('src') !== S.file) la.src = S.file;
+      scr.classList.add('hearable'); scr.setAttribute('role', 'button'); scr.setAttribute('tabindex', '0'); scr.setAttribute('aria-label', 'hear the ' + S.name + ' song');
+    } else { scr.classList.remove('hearable'); scr.removeAttribute('role'); scr.removeAttribute('tabindex'); scr.removeAttribute('aria-label'); }
+  };
   const lvPaint = () => {
     const sung = Math.max(0, t - introEnd); let count = 0, curLine = 0;
     lines.forEach((l, li) => { if (sung > count) curLine = li; count += l.length; });
@@ -537,26 +555,36 @@
     $('#lvRows').style.transform = `translateY(${160 - curLine * 73}px)`;
     $('#lvIntro').style.opacity = t < introEnd ? 1 : 0; $('#lvScroll').style.opacity = t >= introEnd && t < lyricEnd ? 1 : 0; $('#lvOutro').style.opacity = t >= lyricEnd ? 1 : 0;
   };
-  if (LY.file && LY.words && LY.words.length === total) {
-    // the real song: words light exactly when they're sung. tap the phone to hear it (fades in and out)
-    const la = new Audio(LY.file); la.preload = 'metadata'; let fadeT = null, demoTimer = null;
-    const ws = LY.words, first = ws[0], last = ws[ws.length - 1];
-    const fade = (to, ms, done) => { clearInterval(fadeT); const from = la.volume, t0 = performance.now(); fadeT = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); la.volume = from + (to - from) * k; if (k >= 1) { clearInterval(fadeT); done && done(); } }, 30); };
-    const syncPaint = () => {
-      const ct = la.currentTime; let n = 0; while (n < ws.length && ws[n] <= ct) n++;
-      t = ct < first - 0.3 ? 0 : (ct > last + 4 ? lyricEnd : introEnd + n); lvPaint();
-      if (!la.paused) requestAnimationFrame(syncPaint);
-    };
-    const scr = $('#lyricScreen'); scr.classList.add('hearable'); scr.setAttribute('role', 'button'); scr.setAttribute('tabindex', '0'); scr.setAttribute('aria-label', 'hear the ' + lyName + ' song');
-    const toggle = () => {
-      hap();
-      if (la.paused) { if (P.playing) pause(); clearInterval(demoTimer); la.volume = 0; la.play().then(() => { fade(1, 900); scr.classList.add('on'); requestAnimationFrame(syncPaint); }).catch(() => {}); }
-      else fade(0, 700, () => { la.pause(); scr.classList.remove('on'); });
-    };
-    scr.addEventListener('click', toggle); scr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
-    la.addEventListener('ended', () => { scr.classList.remove('on'); t = lyricEnd; lvPaint(); });
-    if (reduced.matches) { t = introEnd + total; lvPaint(); } else { lvPaint(); demoTimer = setInterval(() => { t = t >= end ? 0 : t + 1; lvPaint(); }, 360); }
-  } else if (reduced.matches) { t = introEnd + total; lvPaint(); } else { lvPaint(); setInterval(() => { t = t >= end ? 0 : t + 1; lvPaint(); }, 360); }
+  const lfade = (to, ms, done) => { clearInterval(fadeT); const from = la.volume, t0 = performance.now(); fadeT = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); la.volume = from + (to - from) * k; if (k >= 1) { clearInterval(fadeT); done && done(); } }, 30); };
+  const syncPaint = () => {
+    if (!playing) return;
+    const ws = SONGS[si].words, ct = la.currentTime; let n = 0; while (n < ws.length && ws[n] <= ct) n++;
+    t = ct < ws[0] - 0.3 ? 0 : (ct > ws[ws.length - 1] + 4 ? lyricEnd : introEnd + n); lvPaint();
+    if (!la.paused) requestAnimationFrame(syncPaint);
+  };
+  const startDemo = () => {
+    clearInterval(demoTimer);
+    if (reduced.matches) { t = introEnd + total; lvPaint(); return; }
+    demoTimer = setInterval(() => {
+      if (t >= end) { if (SONGS.length > 1) { go((si + 1) % SONGS.length); return; } t = 0; } else t += 1;
+      lvPaint();
+    }, 360);
+  };
+  // switch songs: fade any playing audio, cross-fade the screen, start the new song's loop
+  const go = (i) => {
+    clearInterval(demoTimer);
+    const swap = () => { lv.style.opacity = 0; setTimeout(() => { si = i; build(); t = 0; lvPaint(); lv.style.opacity = 1; startDemo(); }, 450); };
+    if (!la.paused) lfade(0, 500, () => { la.pause(); playing = false; scr.classList.remove('on'); swap(); }); else swap();
+  };
+  const toggle = () => {
+    if (!playable()) return; hap();
+    if (la.paused) { if (P.playing) pause(); clearInterval(demoTimer); la.volume = 0; la.play().then(() => { playing = true; lfade(1, 900); scr.classList.add('on'); requestAnimationFrame(syncPaint); }).catch(() => {}); }
+    else lfade(0, 700, () => { la.pause(); playing = false; scr.classList.remove('on'); startDemo(); });
+  };
+  scr.addEventListener('click', toggle); scr.addEventListener('keydown', (e) => { if (e.target === scr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(); } });
+  la.addEventListener('ended', () => { playing = false; scr.classList.remove('on'); t = lyricEnd; lvPaint(); startDemo(); });
+  lv.style.transition = 'opacity .45s ease';
+  build(); lvPaint(); startDemo();
 
   /* ---------- forms ---------- */
   // sends to the songw@ter function; returns { id, ref } on success, null on failure
@@ -726,7 +754,6 @@
     if (n.length > 16) n = (n.slice(0, 17).replace(/\s+\S*$/, '') || n.slice(0, 16));
     return n;
   };
-  // a real example song sings its own name, so the phone keeps it; the live name still shows under the field
   const nameSpans = (LY.lines ? [] : $$('#lvRows span.name')).map((el) => ({ el, tail: el.textContent.replace(/^[a-z]+/i, '') }));
   const PREV = { cry: ['you', 'walked', 'in', 'like', 'morning'], laugh: ['you', 'ate', 'my', 'fries', 'again'] };
   const namePrev = $('#namePrev'); let npT;
